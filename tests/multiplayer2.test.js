@@ -160,22 +160,23 @@ test('Bau-Runde: alle bauen gleichzeitig, keine Loesung im Payload, Server pruef
     const q = qs.find(x => x.id === qd.id);
     // ungueltig / falsch
     const E = () => [[null, null, null], [null, null, null], [null, null, null]];
-    cs[1].emit('build_check', { grid: E() }); await wait(200);
+    const step = async (c, grid) => { const n = c.all('build_result').length; c.emit('build_check', { grid }); await c.until('build_result', 5000, n); };   // feste Bedingung statt Pause
+    await step(cs[1], E());
     assert.strictEqual(cs[1].last('build_result').valid, false);
-    cs[1].emit('build_check', { grid: 'x' }); await wait(200);
+    await step(cs[1], 'x');
     assert.strictEqual(cs[1].last('build_result').valid, false);
     const w = E(); w[0][0] = 'bedrock';
-    cs[1].emit('build_check', { grid: w }); await wait(300);
+    await step(cs[1], w);
     const br = cs[1].last('build_result');
     assert.deepStrictEqual([br.valid, br.correct, br.final, br.attemptsLeft], [true, false, false, 2]);
     assert.ok(br.diff && br.diff.total >= 1 && br.diff.cells[0][0] === 'bad'); assert.ok(!JSON.stringify(br).includes(q.resultKey) || true);
     // Reihenfolge: C zuerst richtig, dann Host; B scheitert (3 Fehlversuche)
-    cs[2].emit('build_check', { grid: q.grid }); await wait(200);
-    host.emit('build_check', { grid: q.grid }); await wait(200);
-    cs[1].emit('build_check', { grid: w }); cs[1].emit('build_check', { grid: w }); await wait(400);
+    await step(cs[2], q.grid);
+    await step(host, q.grid);
+    await step(cs[1], w); await step(cs[1], w);
     assert.deepStrictEqual(cs[2].last('build_result'), { valid: true, correct: true, final: true, attemptsLeft: 2 });
     assert.deepStrictEqual(host.all('player_built').map(x => [x.playerName, x.order]), [['C', 1], ['Host', 2]]);
-    cs[2].emit('build_check', { grid: q.grid }); await wait(150);                      // schon fertig: keine zweite Wertung
+    await step(cs[2], q.grid);                      // schon fertig: keine zweite Wertung
     const rev = await host.until('answers_revealed', 8000);
     assert.strictEqual(rev.mode, 'build'); assert.deepStrictEqual(rev.solutionGrid, q.grid);
     const byName = Object.fromEntries(rev.answers.map(a => [a.playerName, a]));

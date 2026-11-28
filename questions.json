@@ -10214,14 +10214,14 @@
   {
     "id": 955,
     "type": "number",
-    "question": "Wie viele Blöcke hoch ist der Mob „Magmawürfel“?",
-    "answer": 0.52,
+    "question": "Wie viele Blöcke hoch ist der Spieler?",
+    "answer": 1.8,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Magmawürfel“ ist 0,52 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
+    "funFact": "Der Spieler ist 1,8 Blöcke hoch.",
     "gen": "mob_height",
     "rating": 2450,
     "tier": 3
@@ -10469,14 +10469,14 @@
   {
     "id": 972,
     "type": "number",
-    "question": "Wie viele Blöcke breit ist der Mob „Schleim“?",
-    "answer": 0.52,
+    "question": "Wie viele Blöcke breit ist der Spieler?",
+    "answer": 0.6,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Schleim“ ist 0,52 Blöcke breit. Der Spieler misst 0,6 Blöcke.",
+    "funFact": "Der Spieler ist 0,6 Blöcke breit.",
     "gen": "mob_width",
     "rating": 2250,
     "tier": 3
@@ -10514,14 +10514,14 @@
   {
     "id": 975,
     "type": "number",
-    "question": "Wie viele Blöcke breit ist der Mob „Magmawürfel“?",
-    "answer": 0.52,
+    "question": "Wie viele Blöcke breit ist ein Pfeil?",
+    "answer": 0.5,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Magmawürfel“ ist 0,52 Blöcke breit. Der Spieler misst 0,6 Blöcke.",
+    "funFact": "Ein Pfeil ist 0,5 Blöcke breit.",
     "gen": "mob_width",
     "rating": 2400,
     "tier": 3
@@ -10689,13 +10689,13 @@
   {
     "id": 987,
     "type": "entity",
-    "question": "Welcher Mob ist 1,7 Blöcke breit und 2,38 Blöcke hoch?",
+    "question": "Welcher Mob ist 1,7 Blöcke breit und 2,375 Blöcke hoch?",
     "answer": "Dromedar",
     "acceptedAnswers": [
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ misst 1,7 x 2,38 Blöcke.",
+    "funFact": "„Dromedar“ misst 1,7 x 2,375 Blöcke.",
     "gen": "mob_by_size",
     "rating": 1250,
     "tier": 2
@@ -12945,7 +12945,7 @@
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch, „Papagei“ nur 0,9.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch, „Papagei“ nur 0,9.",
     "choices": [
       "Papagei",
       "Dromedar"
@@ -13011,16 +13011,16 @@
   {
     "id": 1111,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Schleim“ oder „Enderman“?",
+    "question": "Welcher Mob ist höher: „Frosch“ oder „Enderman“?",
     "answer": "Enderman",
     "acceptedAnswers": [
       "Enderman",
       "endermen"
     ],
     "category": "Mobs",
-    "funFact": "„Enderman“ ist 2,9 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Enderman“ ist 2,9 Blöcke hoch, „Frosch“ nur 0,5.",
     "choices": [
-      "Schleim",
+      "Frosch",
       "Enderman"
     ],
     "gen": "cmp_height",
@@ -13104,17 +13104,17 @@
   {
     "id": 1116,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Schaf“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Schaf“ oder „Höhlenspinne“?",
     "answer": "Schaf",
     "acceptedAnswers": [
       "Schaf",
       "schafe"
     ],
     "category": "Mobs",
-    "funFact": "„Schaf“ ist 1,3 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Schaf“ ist 1,3 Blöcke hoch, „Höhlenspinne“ nur 0,5.",
     "choices": [
       "Schaf",
-      "Schleim"
+      "Höhlenspinne"
     ],
     "gen": "cmp_height",
     "rating": 1900,
@@ -13324,15 +13324,15 @@
   {
     "id": 1128,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Schleim“ oder „Dromedar“?",
+    "question": "Welcher Mob ist höher: „Biene“ oder „Dromedar“?",
     "answer": "Dromedar",
     "acceptedAnswers": [
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch, „Biene“ nur 0,6.",
     "choices": [
-      "Schleim",
+      "Biene",
       "Dromedar"
     ],
     "gen": "cmp_height",
@@ -13492,15 +13492,15 @@
   {
     "id": 1137,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Magmawürfel“ oder „Großwächter“?",
+    "question": "Welcher Mob ist höher: „Delfin“ oder „Großwächter“?",
     "answer": "Großwächter",
     "acceptedAnswers": [
       "Großwächter"
     ],
     "category": "Mobs",
-    "funFact": "„Großwächter“ ist 2 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Großwächter“ ist 2 Blöcke hoch, „Delfin“ nur 0,6.",
     "choices": [
-      "Magmawürfel",
+      "Delfin",
       "Großwächter"
     ],
     "gen": "cmp_height",
@@ -13564,17 +13564,17 @@
   {
     "id": 1141,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Papagei“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Papagei“ oder „Hilfsgeist“?",
     "answer": "Papagei",
     "acceptedAnswers": [
       "Papagei",
       "parrot"
     ],
     "category": "Mobs",
-    "funFact": "„Papagei“ ist 0,9 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Papagei“ ist 0,9 Blöcke hoch, „Hilfsgeist“ nur 0,6.",
     "choices": [
       "Papagei",
-      "Magmawürfel"
+      "Hilfsgeist"
     ],
     "gen": "cmp_height",
     "rating": 1300,
@@ -13693,15 +13693,15 @@
   {
     "id": 1148,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Magmawürfel“ oder „Wolf“?",
+    "question": "Welcher Mob ist höher: „Schildkröte“ oder „Wolf“?",
     "answer": "Wolf",
     "acceptedAnswers": [
       "Wolf"
     ],
     "category": "Mobs",
-    "funFact": "„Wolf“ ist 0,85 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Wolf“ ist 0,85 Blöcke hoch, „Schildkröte“ nur 0,4.",
     "choices": [
-      "Magmawürfel",
+      "Schildkröte",
       "Wolf"
     ],
     "gen": "cmp_height",
@@ -13711,15 +13711,15 @@
   {
     "id": 1149,
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Magmawürfel“ oder „Eisbär“?",
+    "question": "Welcher Mob ist höher: „Axolotl“ oder „Eisbär“?",
     "answer": "Eisbär",
     "acceptedAnswers": [
       "Eisbär"
     ],
     "category": "Mobs",
-    "funFact": "„Eisbär“ ist 1,4 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Eisbär“ ist 1,4 Blöcke hoch, „Axolotl“ nur 0,42.",
     "choices": [
-      "Magmawürfel",
+      "Axolotl",
       "Eisbär"
     ],
     "gen": "cmp_height",
@@ -13912,15 +13912,15 @@
   {
     "id": 1160,
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Magmawürfel“ oder „Schnüffler“?",
+    "question": "Welcher Mob ist breiter: „Fledermaus“ oder „Schnüffler“?",
     "answer": "Schnüffler",
     "acceptedAnswers": [
       "Schnüffler"
     ],
     "category": "Mobs",
-    "funFact": "„Schnüffler“ ist 1,9 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Schnüffler“ ist 1,9 Blöcke breit, „Fledermaus“ nur 0,5.",
     "choices": [
-      "Magmawürfel",
+      "Fledermaus",
       "Schnüffler"
     ],
     "gen": "cmp_width",
@@ -19545,9 +19545,9 @@
   {
     "id": 1502,
     "type": "number",
-    "question": "In wie vielen Biomen kommen Dörfer in der Java Edition natürlich vor (Ebene, Alm, Wüste, Savanne, Taiga, Verschneite Tundra)?",
-    "answer": 6,
-    "unit": "Biome",
+    "question": "Wie viele verschiedene Dorf-Bauarten (Ebene, Wüste, Savanne, Taiga, Schnee) gibt es in der Java Edition?",
+    "answer": 5,
+    "unit": "Bauarten",
     "tolerance": 0,
     "category": "Dorfbewohner",
     "funFact": "",
@@ -19704,10 +19704,10 @@
   {
     "id": 1513,
     "type": "number",
-    "question": "Wie viele Mal kann ein Dorfbewohner ein Handelsangebot höchstens wiederholen, bis er es sperrt?",
+    "question": "Wie oft kann ein Bibliothekar das Angebot „24 Papier gegen 1 Smaragd“ höchstens ausführen, bis er es sperrt?",
     "answer": 16,
     "unit": "Mal",
-    "tolerance": 2,
+    "tolerance": 0,
     "category": "Dorfbewohner",
     "funFact": "",
     "source": "Handel",
@@ -54294,7 +54294,7 @@
   {
     "id": 4398,
     "type": "crafting",
-    "question": "Was entsteht hier? (formloses Rezept)",
+    "question": "Was entsteht hier?",
     "answer": "Bambusblock",
     "acceptedAnswers": [
       "Bambusblock",
@@ -54318,38 +54318,44 @@
         "bamboo"
       ]
     ],
-    "shapeless": true,
+    "shapeless": false,
     "resultCount": 1,
     "resultKey": "bamboo_block",
     "solution": {
-      "shapeless": true,
-      "items": [
+      "shapeless": false,
+      "grid": [
         [
-          "bamboo"
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ]
         ],
         [
-          "bamboo"
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ]
         ],
         [
-          "bamboo"
-        ],
-        [
-          "bamboo"
-        ],
-        [
-          "bamboo"
-        ],
-        [
-          "bamboo"
-        ],
-        [
-          "bamboo"
-        ],
-        [
-          "bamboo"
-        ],
-        [
-          "bamboo"
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ],
+          [
+            "bamboo"
+          ]
         ]
       ]
     },
@@ -62243,7 +62249,7 @@
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 2500,
     "tier": 3,
@@ -62476,14 +62482,14 @@
   },
   {
     "type": "number",
-    "question": "Wie viele Blöcke hoch ist der Mob „Schleim“?",
-    "answer": 0.52,
+    "question": "Wie viele Blöcke hoch ist ein schleichender Spieler?",
+    "answer": 1.5,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Schleim“ ist 0,52 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
+    "funFact": "Ein schleichender Spieler ist 1,5 Blöcke hoch (normal 1,8).",
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 2700,
     "tier": 3,
@@ -64806,7 +64812,7 @@
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch, „Esel“ nur 1,5.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch, „Esel“ nur 1,5.",
     "choices": [
       "Dromedar",
       "Esel"
@@ -64884,7 +64890,7 @@
       "ender dragon"
     ],
     "category": "Mobs",
-    "funFact": "„Enderdrache“ ist 8 Blöcke hoch, „Dromedar“ nur 2,38.",
+    "funFact": "„Enderdrache“ ist 8 Blöcke hoch, „Dromedar“ nur 2,375.",
     "choices": [
       "Dromedar",
       "Enderdrache"
@@ -64937,15 +64943,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Großwächter“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Großwächter“ oder „Gürteltier“?",
     "answer": "Großwächter",
     "acceptedAnswers": [
       "Großwächter"
     ],
     "category": "Mobs",
-    "funFact": "„Großwächter“ ist 2 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Großwächter“ ist 2 Blöcke hoch, „Gürteltier“ nur 0,65.",
     "choices": [
-      "Schleim",
+      "Gürteltier",
       "Großwächter"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -65323,16 +65329,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Knarz“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Knarz“ oder „Fuchs“?",
     "answer": "Knarz",
     "acceptedAnswers": [
       "Knarz"
     ],
     "category": "Mobs",
-    "funFact": "„Knarz“ ist 2,7 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Knarz“ ist 2,7 Blöcke hoch, „Fuchs“ nur 0,7.",
     "choices": [
       "Knarz",
-      "Magmawürfel"
+      "Fuchs"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 2700,
@@ -65494,16 +65500,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Creeper“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Creeper“ oder „Katze“?",
     "answer": "Creeper",
     "acceptedAnswers": [
       "Creeper"
     ],
     "category": "Mobs",
-    "funFact": "„Creeper“ ist 1,7 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Creeper“ ist 1,7 Blöcke hoch, „Katze“ nur 0,7.",
     "choices": [
       "Creeper",
-      "Schleim"
+      "Katze"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 1500,
@@ -65551,15 +65557,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Illusionist“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Illusionist“ oder „Ozelot“?",
     "answer": "Illusionist",
     "acceptedAnswers": [
       "Illusionist"
     ],
     "category": "Mobs",
-    "funFact": "„Illusionist“ ist 1,95 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Illusionist“ ist 1,95 Blöcke hoch, „Ozelot“ nur 0,7.",
     "choices": [
-      "Magmawürfel",
+      "Ozelot",
       "Illusionist"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -65696,7 +65702,7 @@
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch, „Fledermaus“ nur 0,9.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch, „Fledermaus“ nur 0,9.",
     "choices": [
       "Dromedar",
       "Fledermaus"
@@ -66132,15 +66138,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Shulker“ oder „Schleim“?",
+    "question": "Welcher Mob ist breiter: „Shulker“ oder „Papagei“?",
     "answer": "Shulker",
     "acceptedAnswers": [
       "Shulker"
     ],
     "category": "Mobs",
-    "funFact": "„Shulker“ ist 1 Blöcke breit, „Schleim“ nur 0,52.",
+    "funFact": "„Shulker“ ist 1 Blöcke breit, „Papagei“ nur 0,5.",
     "choices": [
-      "Schleim",
+      "Papagei",
       "Shulker"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -66479,15 +66485,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Schleim“ oder „Zombiepferd“?",
+    "question": "Welcher Mob ist breiter: „Böe“ oder „Zombiepferd“?",
     "answer": "Zombiepferd",
     "acceptedAnswers": [
       "Zombiepferd"
     ],
     "category": "Mobs",
-    "funFact": "„Zombiepferd“ ist 1,4 Blöcke breit, „Schleim“ nur 0,52.",
+    "funFact": "„Zombiepferd“ ist 1,4 Blöcke breit, „Böe“ nur 0,6.",
     "choices": [
-      "Schleim",
+      "Böe",
       "Zombiepferd"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -66517,15 +66523,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Schleim“ oder „Zoglin“?",
+    "question": "Welcher Mob ist breiter: „Diener“ oder „Zoglin“?",
     "answer": "Zoglin",
     "acceptedAnswers": [
       "Zoglin"
     ],
     "category": "Mobs",
-    "funFact": "„Zoglin“ ist 1,4 Blöcke breit, „Schleim“ nur 0,52.",
+    "funFact": "„Zoglin“ ist 1,4 Blöcke breit, „Diener“ nur 0,6.",
     "choices": [
-      "Schleim",
+      "Diener",
       "Zoglin"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -67111,16 +67117,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Axolotl“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist breiter: „Axolotl“ oder „Creeper“?",
     "answer": "Axolotl",
     "acceptedAnswers": [
       "Axolotl"
     ],
     "category": "Mobs",
-    "funFact": "„Axolotl“ ist 0,75 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Axolotl“ ist 0,75 Blöcke breit, „Creeper“ nur 0,6.",
     "choices": [
       "Axolotl",
-      "Magmawürfel"
+      "Creeper"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 3800,
@@ -67401,16 +67407,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Magmawürfel“ oder „Maultier“?",
+    "question": "Welcher Mob ist breiter: „Dorfbewohner“ oder „Maultier“?",
     "answer": "Maultier",
     "acceptedAnswers": [
       "Maultier",
       "mule"
     ],
     "category": "Mobs",
-    "funFact": "„Maultier“ ist 1,4 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Maultier“ ist 1,4 Blöcke breit, „Dorfbewohner“ nur 0,6.",
     "choices": [
-      "Magmawürfel",
+      "Dorfbewohner",
       "Maultier"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -67441,16 +67447,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Magmawürfel“ oder „Panda“?",
+    "question": "Welcher Mob ist breiter: „Eiswanderer“ oder „Panda“?",
     "answer": "Panda",
     "acceptedAnswers": [
       "Panda"
     ],
     "category": "Mobs",
-    "funFact": "„Panda“ ist 1,3 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Panda“ ist 1,3 Blöcke breit, „Eiswanderer“ nur 0,6.",
     "choices": [
       "Panda",
-      "Magmawürfel"
+      "Eiswanderer"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 2700,
@@ -83058,17 +83064,17 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Lohe“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Lohe“ oder „Endermite“?",
     "answer": "Lohe",
     "acceptedAnswers": [
       "Lohe",
       "blaze"
     ],
     "category": "Mobs",
-    "funFact": "„Lohe“ ist 1,8 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Lohe“ ist 1,8 Blöcke hoch, „Endermite“ nur 0,3.",
     "choices": [
       "Lohe",
-      "Magmawürfel"
+      "Endermite"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 1300,
@@ -83116,16 +83122,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Skelett“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Skelett“ oder „Kaulquappe“?",
     "answer": "Skelett",
     "acceptedAnswers": [
       "Skelett"
     ],
     "category": "Mobs",
-    "funFact": "„Skelett“ ist 1,99 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Skelett“ ist 1,99 Blöcke hoch, „Kaulquappe“ nur 0,3.",
     "choices": [
       "Skelett",
-      "Schleim"
+      "Kaulquappe"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 1500,
@@ -91869,15 +91875,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Pferd“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Pferd“ oder „Leuchttintenfisch“?",
     "answer": "Pferd",
     "acceptedAnswers": [
       "Pferd"
     ],
     "category": "Mobs",
-    "funFact": "„Pferd“ ist 1,6 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Pferd“ ist 1,6 Blöcke hoch, „Leuchttintenfisch“ nur 0,8.",
     "choices": [
-      "Schleim",
+      "Leuchttintenfisch",
       "Pferd"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -91928,16 +91934,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Creeper“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Creeper“ oder „Plagegeist“?",
     "answer": "Creeper",
     "acceptedAnswers": [
       "Creeper"
     ],
     "category": "Mobs",
-    "funFact": "„Creeper“ ist 1,7 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Creeper“ ist 1,7 Blöcke hoch, „Plagegeist“ nur 0,8.",
     "choices": [
       "Creeper",
-      "Magmawürfel"
+      "Plagegeist"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 1900,
@@ -92283,7 +92289,7 @@
       "Dromedar"
     ],
     "category": "Mobs",
-    "funFact": "„Dromedar“ ist 2,38 Blöcke hoch, „Hoglin“ nur 1,4.",
+    "funFact": "„Dromedar“ ist 2,375 Blöcke hoch, „Hoglin“ nur 1,4.",
     "choices": [
       "Dromedar",
       "Hoglin"
@@ -92544,16 +92550,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Pferd“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist breiter: „Pferd“ oder „Enderman“?",
     "answer": "Pferd",
     "acceptedAnswers": [
       "Pferd"
     ],
     "category": "Mobs",
-    "funFact": "„Pferd“ ist 1,4 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Pferd“ ist 1,4 Blöcke breit, „Enderman“ nur 0,6.",
     "choices": [
       "Pferd",
-      "Magmawürfel"
+      "Enderman"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 3000,
@@ -92743,15 +92749,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Eisengolem“ oder „Schleim“?",
+    "question": "Welcher Mob ist breiter: „Eisengolem“ oder „Ertrunkener“?",
     "answer": "Eisengolem",
     "acceptedAnswers": [
       "Eisengolem"
     ],
     "category": "Mobs",
-    "funFact": "„Eisengolem“ ist 1,4 Blöcke breit, „Schleim“ nur 0,52.",
+    "funFact": "„Eisengolem“ ist 1,4 Blöcke breit, „Ertrunkener“ nur 0,6.",
     "choices": [
-      "Schleim",
+      "Ertrunkener",
       "Eisengolem"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -98013,7 +98019,7 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Mooshroom“ oder „Schleim“?",
+    "question": "Welcher Mob ist höher: „Mooshroom“ oder „Silberfischchen“?",
     "answer": "Mooshroom",
     "acceptedAnswers": [
       "Mooshroom",
@@ -98021,9 +98027,9 @@
       "mushroom cow"
     ],
     "category": "Mobs",
-    "funFact": "„Mooshroom“ ist 1,4 Blöcke hoch, „Schleim“ nur 0,52.",
+    "funFact": "„Mooshroom“ ist 1,4 Blöcke hoch, „Silberfischchen“ nur 0,3.",
     "choices": [
-      "Schleim",
+      "Silberfischchen",
       "Mooshroom"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -98034,16 +98040,16 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist höher: „Kuh“ oder „Magmawürfel“?",
+    "question": "Welcher Mob ist höher: „Kuh“ oder „Tintenfisch“?",
     "answer": "Kuh",
     "acceptedAnswers": [
       "Kuh"
     ],
     "category": "Mobs",
-    "funFact": "„Kuh“ ist 1,4 Blöcke hoch, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Kuh“ ist 1,4 Blöcke hoch, „Tintenfisch“ nur 0,8.",
     "choices": [
       "Kuh",
-      "Magmawürfel"
+      "Tintenfisch"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 2700,
@@ -98174,7 +98180,7 @@
       "ghasts"
     ],
     "category": "Mobs",
-    "funFact": "„Ghast“ ist 4 Blöcke hoch, „Dromedar“ nur 2,38.",
+    "funFact": "„Ghast“ ist 4 Blöcke hoch, „Dromedar“ nur 2,375.",
     "choices": [
       "Dromedar",
       "Ghast"
@@ -98745,15 +98751,15 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Magmawürfel“ oder „Phantom“?",
+    "question": "Welcher Mob ist breiter: „Fahrender Händler“ oder „Phantom“?",
     "answer": "Phantom",
     "acceptedAnswers": [
       "Phantom"
     ],
     "category": "Mobs",
-    "funFact": "„Phantom“ ist 0,9 Blöcke breit, „Magmawürfel“ nur 0,52.",
+    "funFact": "„Phantom“ ist 0,9 Blöcke breit, „Fahrender Händler“ nur 0,6.",
     "choices": [
-      "Magmawürfel",
+      "Fahrender Händler",
       "Phantom"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
@@ -98764,17 +98770,17 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Mob ist breiter: „Schwein“ oder „Schleim“?",
+    "question": "Welcher Mob ist breiter: „Schwein“ oder „Hexe“?",
     "answer": "Schwein",
     "acceptedAnswers": [
       "Schwein",
       "pig"
     ],
     "category": "Mobs",
-    "funFact": "„Schwein“ ist 0,9 Blöcke breit, „Schleim“ nur 0,52.",
+    "funFact": "„Schwein“ ist 0,9 Blöcke breit, „Hexe“ nur 0,6.",
     "choices": [
       "Schwein",
-      "Schleim"
+      "Hexe"
     ],
     "source": "Mob-Maße (minecraft-data 1.21.4)",
     "rating": 3600,

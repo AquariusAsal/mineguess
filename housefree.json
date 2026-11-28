@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "note": "Spielerhaeuser: Bloecke aus fester Liste. free = von Anfang an nutzbar (8). unlock = Freischaltung ueber Abzeichen/Rang/Statistik (gleiche requires-Syntax wie Titel/Banner in lib/social.js; serverseitig geprueft).",
+  "blocks": [
+    { "id": "oak_planks", "de": "Eichenholzbretter", "en": "Oak Planks", "free": true },
+    { "id": "cobblestone", "de": "Bruchstein", "en": "Cobblestone", "free": true },
+    { "id": "stone", "de": "Stein", "en": "Stone", "free": true },
+    { "id": "glass", "de": "Glas", "en": "Glass", "free": true },
+    { "id": "dirt", "de": "Erde", "en": "Dirt", "free": true },
+    { "id": "grass_block", "de": "Grasblock", "en": "Grass Block", "free": true },
+    { "id": "oak_door", "de": "Eichentür", "en": "Oak Door", "free": true },
+    { "id": "torch", "de": "Fackel", "en": "Torch", "free": true },
+    { "id": "spruce_planks", "de": "Fichtenholzbretter", "en": "Spruce Planks", "requires": { "badge": "first_correct" } },
+    { "id": "birch_planks", "de": "Birkenholzbretter", "en": "Birch Planks", "requires": { "stat": "answered", "min": 50 } },
+    { "id": "oak_log", "de": "Eichenstamm", "en": "Oak Log", "requires": { "badge": "redstone_guru" } },
+    { "id": "bricks", "de": "Ziegelsteine", "en": "Bricks", "requires": { "badge": "craft_master" } },
+    { "id": "white_wool", "de": "Weiße Wolle", "en": "White Wool", "requires": { "badge": "blitz_rookie" } },
+    { "id": "red_wool", "de": "Rote Wolle", "en": "Red Wool", "requires": { "badge": "streak_5" } },
+    { "id": "blue_wool", "de": "Blaue Wolle", "en": "Blue Wool", "requires": { "badge": "daily_3" } },
+    { "id": "yellow_wool", "de": "Gelbe Wolle", "en": "Yellow Wool", "requires": { "badge": "mob_expert" } },
+    { "id": "flower_pot", "de": "Blumentopf", "en": "Flower Pot", "requires": { "badge": "daily_7" } },
+    { "id": "crafting_table", "de": "Werkbank", "en": "Crafting Table", "requires": { "stat": "answered", "min": 100 } },
+    { "id": "chest", "de": "Truhe", "en": "Chest", "requires": { "stat": "answered", "min": 500 } },
+    { "id": "bookshelf", "de": "Bücherregal", "en": "Bookshelf", "requires": { "badge": "potion_master" } },
+    { "id": "glowstone", "de": "Glowstone", "en": "Glowstone", "requires": { "badge": "nether_lord" } },
+    { "id": "lantern", "de": "Laterne", "en": "Lantern", "requires": { "rank": "iron" } },
+    { "id": "sand", "de": "Sand", "en": "Sand", "requires": { "badge": "100_played" } },
+    { "id": "snow_block", "de": "Schneeblock", "en": "Snow Block", "requires": { "rank": "gold" } }
+  ]
+}

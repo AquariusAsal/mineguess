@@ -1034,3 +1034,6 @@ html[data-contrast="high"] .mgs-cat.on { outline:3px solid currentColor; }
 .mgs-sidehead .mg-close { display:none; }
 @media (max-width:700px) { .mgs-sidehead .mg-close { display:inline-block; } }
 #mg-settings select.form-input { background:var(--bg); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); min-height:38px; padding:2px 8px; font:600 .85rem var(--font); }
+
+/* Wer wuerde eher: markiertes Ziel (Zeigen) */
+.mg-fig-label.marked { outline: 3px solid var(--gold, #fc3); outline-offset: 2px; background: #5a4600; color: #fff; }

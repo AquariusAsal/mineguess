@@ -32,7 +32,7 @@ test('Profil: Einwilligung 14+ Pflicht, Token Pflicht, Standard alles privat, ke
   assert.strictEqual((await post(S.url + '/api/profile/create', { token, name: 'Admin', age14: true })).status, 400);
   const a = await post(S.url + '/api/profile/create', { token, name: 'steve_1', age14: true, bio: 'Freitext', email: 'a@b.de' });
   assert.strictEqual(a.status, 200); assert.ok(a.body.pt && a.body.me.friendCode.length === 9);
-  assert.deepStrictEqual(a.body.me.visibility, { header: 'private', stats: 'private', badges: 'private', rank: 'private', feed: 'private' });
+  assert.deepStrictEqual(a.body.me.visibility, { header: 'private', stats: 'private', badges: 'private', rank: 'private', feed: 'private', house: 'private' });
   assert.strictEqual(a.body.me.consent.age14, true); assert.ok(a.body.me.consent.at > 0);
   assert.ok(!('bio' in a.body.me) && !JSON.stringify(a.body.me).includes('a@b.de'));
   assert.strictEqual((await post(S.url + '/api/profile/create', { token, name: 'steve_2', age14: true })).status, 409);       // ein Konto je Schluessel

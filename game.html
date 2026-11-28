@@ -1305,6 +1305,7 @@ header h1 { flex-shrink:0; }
 <script src="mg-rounds.js"></script>
 <script src="mg-social.js"></script>
 <script src="mg-social2.js"></script>
+<script src="mg-house.js"></script>
   <script src="mg-icons.js"></script>
   <script src="mg-iso.js"></script>
   <script src="mg-audio.js"></script>
@@ -1663,9 +1664,9 @@ header h1 { flex-shrink:0; }
   </div>
 
   <div class="result-panel" id="result-panel">
-    <div class="result-title" id="result-title"></div>
+    <div class="result-title" id="result-title" role="status" aria-live="polite"></div>
     <div class="pts-earned" id="pts-earned"></div>
-    <div class="result-answer" id="result-answer"></div>
+    <div class="result-answer" id="result-answer" role="status" aria-live="polite"></div>
     <div class="funfact-box">
       <div class="funfact-label">Fun Fact</div>
       <div id="funfact-text"></div>
@@ -2105,7 +2106,7 @@ function startTimer() {
           if (!tr) { showToast('Verbindung zum Ranked-Server verloren. Lauf wird beendet.', 3000); setTimeout(() => location.reload(), 2500); return; }
         }
         // Time's up – count as wrong guess
-        addGuessRow('Zeit abgelaufen', '', { arrow: MGIcon.html('ui.clock', 16), text: 'Zeit abgelaufen!', cls: 'fb-wrong', correct: false });
+        addGuessRow('–', '', { arrow: MGIcon.html('ui.clock', 16), text: 'Zeit abgelaufen!', cls: 'fb-wrong', correct: false });
         markDot(attempts, 'used');
         attempts++;
 
@@ -3876,18 +3877,6 @@ function initBgCanvas() {
   tick();
 }
 
-// ── User menu toggle ──────────────────────────────────────────────────────────
-function toggleUserMenu() {
-  const menu = document.getElementById('user-menu');
-  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
-}
-document.addEventListener('click', function(e) {
-  const chip = document.getElementById('user-chip');
-  const menu = document.getElementById('user-menu');
-  if (menu && chip && !chip.contains(e.target) && !menu.contains(e.target)) {
-    menu.style.display = 'none';
-  }
-});
 
 // ── Auth button listeners ─────────────────────────────────────────────────────
 document.getElementById('btn-google-signin').addEventListener('click', signInGoogle);
@@ -4111,6 +4100,7 @@ if ('serviceWorker' in navigator) {
     try { scene = MGScene.create(host, { solo: true }); scene.setPlayers(players()); } catch (e) { scene = null; }
     if (scene && window.MGEmote) MGEmote.init({ getScene: () => scene, selfId: () => 'player', solo: true });   // Emote-Rad (Taste B): nur die eigene Figur
     window.addEventListener('mg-skin-change', function () { if (scene) scene.setPlayers(players()); });
+    if (scene && window.MGHouse) MGHouse.loadOwn(function (h) { try { if (scene) scene.setHouse('player', h); } catch (e) {} });   // eigenes Spielerhaus hinter der Figur (nur angemeldet, nur wenn vorhanden)
     return scene;
   }
   var _load = window.loadNextQuestion;
@@ -4136,7 +4126,7 @@ if ('serviceWorker' in navigator) {
     try {
       if (scene && fb) {
         var ok = !!fb.correct, txt = String(unit ? value + ' ' + unit : value);
-        const tmo = String(value) === 'Zeit abgelaufen';   // gleiche Reaktionen wie im Multiplayer: Sprechblase sofort, Pose nach 350 ms, Timeout-Pose
+        const tmo = /Zeit abgelaufen/.test(String(fb.text || ''));   // gleiche Reaktionen wie im Multiplayer: Sprechblase sofort, Pose nach 350 ms, Timeout-Pose
         scene.say('player', tmo ? 'Zeit abgelaufen' : txt, ok ? 'correct' : 'wrong');
         setTimeout(() => { try { scene.react('player', tmo ? 'timeout' : (ok ? 'correct' : 'wrong')); scene.react('reporter', ok ? 'correct' : 'wrong'); } catch (e) {} }, 350);
       }

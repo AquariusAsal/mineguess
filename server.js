@@ -17,6 +17,8 @@ const MGAnswer   = require('./answer-check.js');
 const MGRanked   = require('./ranked.js');
 const store      = require('./lib/store.js');
 const { clientIp } = require('./lib/clientip.js');
+const WWE = require('./lib/wwe.js');
+const WWE_STATEMENTS = WWE.load();                       // wwe.json (Wer wuerde eher); Clients bekommen nur die Texte der laufenden Runde
 const CraftCheck = require('./craft-check.js');
 const { badText } = require('./lib/profiles.js');
 const { redactText, purgeReports } = require('./lib/privacy.js');
@@ -225,6 +227,7 @@ const reportsApi = require('./lib/reports.js').create({
   store, cleanText, redactText, mailer, log,
   profileOfToken: (t) => (profilesApi ? profilesApi.pidOfToken(t) : null),
   onConfirm: (pid) => (profilesApi ? profilesApi.addHunter(pid) : false),
+  knownStatement: (id) => { const x = WWE_STATEMENTS.find(t => t.id === id); return x ? x.de : ''; },
   knownQuestion: (id) => { const q = Array.isArray(allQuestions) ? allQuestions.find(x => x.id === id) : null; return q ? String(q.question || 'Frage') : ''; },
 });
 app.post('/api/report', express.json({ limit: '6kb' }), (req, res) => {
@@ -530,6 +533,8 @@ function makeRoom({ id, displayName, isPublic, password, categories, permanent, 
     history:       [],          // Rundenuebersicht (Verlaufseintraege)
     teams:         null,        // { list:[{id,name,symbol,color}] } wenn Teams aktiv
     teamCarry:     {},          // Punkte ausgeschiedener Spieler je Team
+    mode:          'quiz',      // Raum-Modus: quiz | wwe (Wer wuerde eher)
+    wweMode: 'off', wweShare: 4, wweOpen: false, prevWwe: false, openAsked: false, wweRounds: 10, wweTime: 20, wweTag: 'all', wweState: null, wweUsed: new Set(),
     build:         'off',       // Bau-Runden: off | mix | only
     tf:            'mix',       // Wahr oder Mythos: mix | only | off
     emotes:        'on',        // Emotes im Raum: on | off (Klassenraum: off)
@@ -698,7 +703,7 @@ function broadcastPublicRooms() {
 
 function settingsOf(room) {
   return { rounds: room.rounds, answerTime: room.answerTime, categories: room.categories, difficulty: room.difficulty,
-           maxPlayers: room.maxPlayers, isPublic: room.isPublic, hasPassword: !!room.password, teams: teamsOf(room), build: room.build, buildSeconds: room.buildSeconds, tf: room.tf, emotes: room.emotes, fpv: room.fpv, isClass: !!room.isClass };
+           maxPlayers: room.maxPlayers, isPublic: room.isPublic, hasPassword: !!room.password, teams: teamsOf(room), build: room.build, buildSeconds: room.buildSeconds, tf: room.tf, emotes: room.emotes, fpv: room.fpv, isClass: !!room.isClass, mode: room.wweMode === 'only' ? 'wwe' : 'quiz', wwe: room.wweMode, wweShare: room.wweShare, wwe_open: !!room.wweOpen, wweRounds: room.wweRounds, wweTime: room.wweTime, wweTag: room.wweTag };
 }
 
 // ── Teams ─────────────────────────────────────────────────────────────────────
@@ -736,21 +741,45 @@ function passHost(room) {
   if (next) io.to(room.id).emit('host_changed', { hostId: next.id, name: next.name });
 }
 
+// Spielerhaeuser im Raum: nur fuer angemeldete Profile, je Empfaenger einzeln nach Sichtbarkeit (nichts im Raum gespeichert)
+function ownerPidOf(p) { const s = io.sockets.sockets.get(p.id); return s && s.data ? s.data.pid || null : null; }
+function houseRecipients(room) {
+  if (!profilesApi) return null;
+  const owners = Object.values(room.players).filter(p => p.connected).map(p => [p, ownerPidOf(p)]).filter(x => x[1]);
+  if (!owners.length) return null;
+  const P = profilesApi.profiles();
+  return owners.some(x => P[x[1]] && P[x[1]].house) ? owners : null;
+}
 function broadcastLobby(room) {
-  io.to(room.id).emit('room_state', {
+  const state = {
     players: Object.values(room.players).map(p => publicPlayer(p, room)),
     phase: room.phase,
     lockedOut: [...room.lockedOut],
     currentBuzzer: room.currentBuzzer,
     firstBuzzer: room.firstBuzzer,
-    maxRounds: room.rounds,
+    maxRounds: room.wweMode === 'only' ? room.wweRounds : room.rounds,
     hostId: room.hostId,
     settings: settingsOf(room),
     answered: room.buildRound && room.builds ? [...room.builds.entries()].filter(([, b]) => b.done || b.attempts >= BUILD_CHECKS).map(([id]) => id) : [...room.answers.keys()],
     teams: teamsOf(room), teamScores: teamScoresOf(room),
     readyCount: room.ready.size,
     totalCount: connectedIds(room).length,
-  });
+  };
+  const owners = houseRecipients(room);
+  if (!owners) io.to(room.id).emit('room_state', state);
+  else {
+    const members = io.sockets.adapter.rooms.get(room.id) || new Set();
+    members.forEach((sid) => {
+      const ts = io.sockets.sockets.get(sid); if (!ts) return;
+      const viewer = ts.data && ts.data.pid;
+      const players = state.players.map((pp) => {
+        const own = owners.find(x => x[0].id === pp.id); if (!own) return pp;
+        const h = profilesApi.houseFor(viewer, own[1]);
+        return h ? Object.assign({}, pp, { house: h }) : pp;
+      });
+      ts.emit('room_state', Object.assign({}, state, { players }));
+    });
+  }
   broadcastPublicRooms();
 }
 
@@ -821,6 +850,12 @@ function questionPayload(room) {
 
 // ── Frage starten ─────────────────────────────────────────────────────────────
 function nextQuestion(room) {
+  if (room.wweMode !== 'off') {
+    if (room.wweOpen && !room.openAsked && room.roundNum === 0 && connectedIds(room).length >= WWE.MIN_PLAYERS) return wweAskOpen(room);
+    if (room.wweMode === 'only') return wweNext(room);
+    if (WWE.isMixRound(room.roundNum + 1, room.wweShare, room.prevWwe) && connectedIds(room).length >= WWE.MIN_PLAYERS && wweMixRound(room)) { room.prevWwe = true; return; }
+  }
+  room.prevWwe = false;
   stopTimers(room);
   room.lockedOut     = new Set();
   room.currentBuzzer = null;
@@ -1186,10 +1221,112 @@ function revealResult(room, winnerId) {
   }
 }
 
+// ── Wer wuerde eher (mode 'wwe'): geheime Stimmen, nur Zaehlungen nach aussen, keine Punkte/Ranked ──
+const wweRoundChoices = () => FAST_TEST ? [2, ...WWE.ROUND_CHOICES] : WWE.ROUND_CHOICES;
+const wweTimeChoices  = () => FAST_TEST ? [2, ...WWE.TIME_CHOICES] : WWE.TIME_CHOICES;
+function wweDenied(room, reason) { io.to(room.id).emit('wwe_denied', { reason }); }
+function wweNext(room) {
+  stopTimers(room);
+  const ids = connectedIds(room);
+  if (!room.wweState) room.wweState = { n: 0, cat: {}, votes: new Map(), round: null, lastResult: null };
+  if (ids.length < WWE.MIN_PLAYERS) {
+    if (room.wweState.n > 0) return wweFinish(room);
+    room.phase = 'waiting'; room.starting = false; room.wweState = null; wweDenied(room, 'players'); return broadcastLobby(room);
+  }
+  if (room.wweState.n >= room.wweRounds) return wweFinish(room);
+  const st = WWE.pick(WWE_STATEMENTS, room.wweUsed, room.wweTag);
+  if (!st) { room.phase = 'waiting'; room.wweState = null; wweDenied(room, 'empty'); return broadcastLobby(room); }
+  const opts = ids.map(id => room.players[id]).filter(Boolean).map(p => ({ pid: p.id, name: p.name, skin: p.skin || null, skinId: p.skinId || null }));
+  const w = room.wweState; w.n++; w.votes = new Map();
+  w.round = { id: st.id, kategorie: st.kategorie, options: opts, text: { de: st.de, en: st.en }, endAt: Date.now() + room.wweTime * 1000 };
+  room.roundNum = w.n; room.phase = 'wwe_vote';
+  io.to(room.id).emit('wwe_round', wweRoundPayload(room));
+  broadcastLobby(room);
+  later(room, () => wweResult(room), room.wweTime * 1000);
+}
+function quizGameOver(room) {
+  room.phase = 'game_over';
+  const ts = teamScoresOf(room);
+  room.lastGameOver = { scores: scoreList(room), rounds: room.roundNum, history: room.history, ...(ts ? { teamScores: ts, winnerTeamId: ts[0] ? ts[0].id : null } : {}) };
+  io.to(room.id).emit('game_over', room.lastGameOver);
+  sendHostReport(room);
+  broadcastLobby(room);
+}
+// Eine WWE-Runde mitten im Quiz (wwe = mix): zaehlt als Runde, keine Punkte. Gibt false zurueck, wenn keine Aussage verfuegbar ist.
+function wweMixRound(room) {
+  const st = WWE.pick(WWE_STATEMENTS, room.wweUsed, room.wweTag);
+  if (!st) return false;
+  stopTimers(room);
+  room.lockedOut = new Set(); room.currentBuzzer = null; room.firstBuzzer = null; room.answers = new Map(); room.answered = false; room.resolving = false; room.buildRound = false; room.builds = null; room.question = null; room.options = null;
+  const ids = connectedIds(room);
+  const opts = ids.map(id => room.players[id]).filter(Boolean).map(p => ({ pid: p.id, name: p.name, skin: p.skin || null, skinId: p.skinId || null }));
+  room.roundNum++;
+  room.wweState = { n: room.roundNum, mix: true, cat: {}, votes: new Map(), lastResult: null,
+    round: { id: st.id, kategorie: st.kategorie, options: opts, text: { de: st.de, en: st.en }, endAt: Date.now() + room.wweTime * 1000 } };
+  room.phase = 'wwe_vote';
+  io.to(room.id).emit('wwe_round', wweRoundPayload(room));
+  broadcastLobby(room);
+  later(room, () => wweResult(room), room.wweTime * 1000);
+  return true;
+}
+// Offene Abstimmung: vor dem ersten Start jeden einzeln fragen (Standard geheim)
+function wweAskOpen(room) {
+  stopTimers(room);
+  room.phase = 'wwe_ask'; room.wweConsent = new Set(); room.starting = false;
+  Object.values(room.players).forEach(p => { p.wweOpen = false; });
+  io.to(room.id).emit('wwe_open_offer', { by: (room.players[room.hostId] || {}).name || 'Host', timeout: FAST_TEST ? 2 : 20 });
+  later(room, () => wweAskDone(room), (FAST_TEST ? 2 : 20) * 1000);
+  broadcastLobby(room);
+}
+function wweAskDone(room) {
+  if (room.phase !== 'wwe_ask') return;
+  stopTimers(room);
+  room.openAsked = true; room.phase = 'waiting';
+  const yes = Object.values(room.players).filter(p => p.wweOpen).map(p => p.id);
+  io.to(room.id).emit('wwe_open_state', { open: yes.length > 0, consent: yes });
+  nextQuestion(room);
+}
+function wweRoundPayload(room) {
+  const r = room.wweState.round;
+  return { id: r.id, n: room.wweState.mix ? room.roundNum : room.wweState.n, of: room.wweState.mix ? room.rounds : room.wweRounds, mix: !!room.wweState.mix, endsIn: Math.max(1, Math.round((r.endAt - Date.now()) / 1000)), time: room.wweTime, text: r.text, options: r.options };
+}
+function wweResult(room) {
+  if (room.dead || room.phase !== 'wwe_vote' || !room.wweState || !room.wweState.round) return;
+  stopTimers(room);
+  const w = room.wweState, r = w.round;
+  const t = WWE.tally(w.votes, r.options.map(o => o.pid));
+  r.options.forEach(o => { if (t.counts[o.pid]) { const c = w.cat[o.pid] || (w.cat[o.pid] = {}); c[r.kategorie] = (c[r.kategorie] || 0) + t.counts[o.pid]; } });
+  room.phase = 'wwe_result';
+  w.lastResult = { id: r.id, counts: t.counts, winners: t.winners, voted: w.votes.size, point: WWE.pointing(w.votes, t.winners, room.wweOpen && room.openAsked ? new Set(Object.values(room.players).filter(p => p.wweOpen).map(p => p.id)) : null) };
+  if (room.wweOpen && room.openAsked) { const cons = new Set(Object.values(room.players).filter(p => p.wweOpen).map(p => p.id)); w.lastResult.votes = {}; w.votes.forEach((to, from) => { if (cons.has(from)) w.lastResult.votes[from] = to; }); }
+  io.to(room.id).emit('wwe_result', w.lastResult);
+  broadcastLobby(room);
+  later(room, () => {
+    if (connectedIds(room).length === 0) return resetRoom(room);
+    if (w.mix) { if (room.roundNum >= room.rounds) return quizGameOver(room); return nextQuestion(room); }
+    wweNext(room);
+  }, FAST_TEST ? 300 : 6000);
+}
+function wweFinish(room) {
+  stopTimers(room);
+  const w = room.wweState || { n: 0, cat: {} };
+  room.phase = 'game_over';
+  const tt = WWE.titles(connectedIds(room), w.cat);
+  room.lastGameOver = { wwe: true, rounds: w.n, titles: tt };
+  io.to(room.id).emit('wwe_final', { rounds: w.n, titles: tt });
+  sendHostReport(room);
+  broadcastLobby(room);
+}
+function checkWweDone(room) {
+  if (room.phase !== 'wwe_vote' || !room.wweState) return;
+  const ids = connectedIds(room);
+  if (ids.length && ids.every(id => room.wweState.votes.has(id))) wweResult(room);
+}
+
 // Raum zurueck in die Lobby (z. B. wenn alle weg sind)
 function resetRoom(room) {
   stopTimers(room);
-  room.history = []; room.teamCarry = {}; room.buildRound = false; room.builds = null;
+  room.history = []; room.teamCarry = {}; room.buildRound = false; room.builds = null; room.wweState = null; room.prevWwe = false; room.openAsked = false; room.wweConsent = null; Object.values(room.players).forEach(p => { p.wweOpen = false; });
   room.phase = 'waiting'; room.roundNum = 0; room.question = null; room.options = null;
   room.lockedOut = new Set(); room.currentBuzzer = null; room.answered = false;
   room.ready.clear(); room.lastResult = null; room.lastGameOver = null;
@@ -1278,6 +1415,16 @@ function sendSnapshot(socket, room) {
     if (room.phase === 'answering') socket.emit('answer_phase', { firstBuzzerId: room.firstBuzzer, endsIn: room.timerLeft, answered: [...room.answers.keys()] });
   } else if (room.phase === 'result' && room.lastResult) {
     socket.emit('result', { ...room.lastResult, scores: scoreList(room), teamScores: teamScoresOf(room) });
+  } else if (room.phase === 'wwe_ask') {
+    socket.emit('wwe_open_offer', { by: (room.players[room.hostId] || {}).name || 'Host', timeout: 10 });
+  } else if (room.phase === 'wwe_vote' && room.wweState && room.wweState.round) {
+    if (!room.pending.size) { room.wweState.round.endAt = Date.now() + 8000; later(room, () => wweResult(room), 8000); }
+    socket.emit('wwe_round', wweRoundPayload(room));
+    socket.emit('wwe_vote_state', { id: room.wweState.round.id, voted: room.wweState.votes.size, total: connectedIds(room).length });
+  } else if (room.phase === 'wwe_result' && room.wweState && room.wweState.lastResult) {
+    socket.emit('wwe_result', room.wweState.lastResult);
+  } else if (room.phase === 'game_over' && room.lastGameOver && room.lastGameOver.wwe) {
+    socket.emit('wwe_final', { rounds: room.lastGameOver.rounds, titles: room.lastGameOver.titles });
   } else if (room.phase === 'game_over' && room.lastGameOver) {
     socket.emit('game_over', { ...room.lastGameOver, scores: scoreList(room), ...(room.teams ? { teamScores: teamScoresOf(room) } : {}) });
   }
@@ -1460,7 +1607,7 @@ io.on('connection', (socket) => {
         return;
       }
       if (connectedIds(room).length === 0) resetRoom(room);
-      else { broadcastLobby(room); checkBuzzerDeadlock(room); maybeAutoStart(room); checkAnswerPhaseDone(room); checkBuildDone(room); }
+      else { broadcastLobby(room); checkBuzzerDeadlock(room); maybeAutoStart(room); checkAnswerPhaseDone(room); checkBuildDone(room); checkWweDone(room); }
     };
 
     if (immediate) { finalize(); return; }
@@ -1474,6 +1621,7 @@ io.on('connection', (socket) => {
     maybeAutoStart(room);
     checkAnswerPhaseDone(room);
     checkBuildDone(room);
+    checkWweDone(room);
   }
 
   // Raum erstellen ─────────────────────────────────────────────────────────────
@@ -1626,6 +1774,8 @@ io.on('connection', (socket) => {
     old.id = socket.id; old.connected = true;
     room.players[socket.id] = old;
     if (room.lockedOut.has(oldId)) { room.lockedOut.delete(oldId); room.lockedOut.add(socket.id); }
+    if (room.wweState && room.wweState.votes && room.wweState.votes.has(oldId)) { room.wweState.votes.set(socket.id, room.wweState.votes.get(oldId)); room.wweState.votes.delete(oldId); }
+    if (room.wweConsent && room.wweConsent.delete(oldId)) room.wweConsent.add(socket.id);
     io.to(room.id).emit('player_id_changed', { oldId, newId: socket.id });
     if (room.currentBuzzer === oldId) room.currentBuzzer = socket.id;
     if (room.hostId === oldId) room.hostId = socket.id;
@@ -1768,6 +1918,15 @@ io.on('connection', (socket) => {
     if (d.tf !== undefined && !TF_CHOICES.includes(d.tf)) return deny('tf');
     if (d.emotes !== undefined && !EMOTE_CHOICES.includes(d.emotes)) return deny('emotes');
     if (d.fpv !== undefined && !FPV_CHOICES.includes(d.fpv)) return deny('fpv');
+    if (d.mode !== undefined && d.mode !== 'quiz' && d.mode !== 'wwe') return deny('mode');
+    if (d.wwe !== undefined && !WWE.MODE_CHOICES.includes(d.wwe)) return deny('wwe');
+    if (d.wweShare !== undefined && !WWE.SHARE_CHOICES.includes(d.wweShare)) return deny('wweShare');
+    if (d.wwe_open !== undefined && typeof d.wwe_open !== 'boolean') return deny('wwe_open');
+    const newWwe = d.wwe !== undefined ? d.wwe : d.mode === 'wwe' ? 'only' : d.mode === 'quiz' ? 'off' : undefined;
+    if (newWwe && newWwe !== 'off' && room.isClass && d.confirm !== true) return deny('confirm');          // Klassenraum: nur nach ausdruecklicher Bestaetigung
+    if (d.wweRounds !== undefined && !wweRoundChoices().includes(d.wweRounds)) return deny('wweRounds');
+    if (d.wweTime !== undefined && !wweTimeChoices().includes(d.wweTime)) return deny('wweTime');
+    if (d.wweTag !== undefined && !WWE.TAG_CHOICES.includes(d.wweTag)) return deny('wweTag');
     if (d.rounds !== undefined) room.rounds = d.rounds;
     if (d.answerTime !== undefined) room.answerTime = d.answerTime;
     if (d.difficulty !== undefined) room.difficulty = d.difficulty;
@@ -1776,6 +1935,12 @@ io.on('connection', (socket) => {
     if (d.tf !== undefined) room.tf = d.tf;
     if (d.emotes !== undefined) room.emotes = d.emotes;
     if (d.fpv !== undefined) setFpvMode(room, d.fpv);
+    if (newWwe !== undefined) room.wweMode = newWwe;
+    if (d.wweShare !== undefined) room.wweShare = d.wweShare;
+    if (d.wwe_open !== undefined) room.wweOpen = d.wwe_open;
+    if (d.wweRounds !== undefined) room.wweRounds = d.wweRounds;
+    if (d.wweTime !== undefined) room.wweTime = d.wweTime;
+    if (d.wweTag !== undefined) room.wweTag = d.wweTag;
     if (d.buildSeconds !== undefined) room.buildSeconds = d.buildSeconds;
     if (d.categories !== undefined) {
       const cats = d.categories.filter(c => typeof c === 'string' && KNOWN_CATEGORIES.has(c)).slice(0, 30);
@@ -1786,6 +1951,25 @@ io.on('connection', (socket) => {
     room.questionOrder = shuffle(buildPool(room.categories, room.difficulty, room.build, room.tf)); room.currentIndex = 0;
     io.to(room.id).emit('settings_updated', settingsOf(room));
     broadcastLobby(room);
+  });
+
+  on('wwe_open_respond', (d) => {
+    const room = getRoom(); if (!room || room.phase !== 'wwe_ask' || !room.players[socket.id]) return;
+    room.players[socket.id].wweOpen = !!(d && d.accept === true);
+    room.wweConsent.add(socket.id);
+    if (connectedIds(room).every(id => room.wweConsent.has(id))) wweAskDone(room);
+  });
+  // Wer wuerde eher: geheime Stimme (aenderbar bis Ablauf), keine Rueckmeldung ueber Einzelstimmen
+  on('wwe_vote', (d) => {
+    const room = getRoom(); if (!room || room.phase !== 'wwe_vote' || !room.wweState || !room.wweState.round) return;
+    const p = room.players[socket.id]; if (!p || !p.connected || !d || typeof d !== 'object') return;
+    if (!tokenBucket(p, 'wweB', 5, 400)) return socket.emit('wwe_denied', { reason: 'rate' });
+    const r = room.wweState.round;
+    if (d.id !== r.id || typeof d.pid !== 'string' || !r.options.some(o => o.pid === d.pid)) return socket.emit('wwe_denied', { reason: 'vote' });
+    room.wweState.votes.set(socket.id, d.pid);
+    socket.emit('wwe_voted', { id: r.id });
+    io.to(room.id).emit('wwe_vote_state', { id: r.id, voted: room.wweState.votes.size, total: connectedIds(room).length });
+    checkWweDone(room);
   });
 
   // Emotes: feste ID-Liste, Rate-Limit 1 je 1,5 s (Burst 3), Host-Schalter, geblockte Profile ohne Emotes untereinander
@@ -1964,6 +2148,7 @@ io.on('connection', (socket) => {
     if (!onlinePids.has(p.pid)) onlinePids.set(p.pid, new Set());
     onlinePids.get(p.pid).add(socket.id);
     socket.emit('profile_auth_ok', { pid: p.pid, name: p.name });
+    const hr = getRoom(); if (hr) broadcastLobby(hr);       // Haus/Sichtbarkeit beim naechsten Raum-Update beruecksichtigen
   });
   on('invite_friend', (d) => {
     const deny = (reason) => socket.emit('invite_denied', { reason });

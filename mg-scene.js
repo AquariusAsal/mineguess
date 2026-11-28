@@ -447,7 +447,10 @@
       beam: R.buffer(plainBox(12, 2, 2, { all: [0, 0, 1, 1] })),
       bellBody: R.buffer(boxVerts(6, 7, 6, 0, 0, 0, 32, 32)),
       bellLip: R.buffer(boxVerts(8, 2, 8, 0, 13, 0, 32, 32)),
-      book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] }))
+      book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] })),
+      tItemFlat: R.buffer(plainBox(5, 0.3, 5, { all: [0, 0, 1, 1] })),
+      tItemUp: R.buffer(plainBox(8, 8, 0.3, { all: [0, 0, 1, 1] })),
+      house: R.buffer(plainBox(24, 18, 0.2, { all: [0, 0, 1, 1] }))
     };
     this.tex = { top: null, side: null };
     function img(src, key) {
@@ -459,6 +462,7 @@
     img(BASE + 'block/stone.png', 'stone');
     img(BASE + 'block/oak_log.png', 'log');
     img(BASE + 'entity/bell/bell_body.png', 'bell');
+    img(BASE + 'item/filled_map.png', 'tMap'); img(BASE + 'item/writable_book.png', 'tBook'); img(BASE + 'item/compass_00.png', 'tCompass'); img(BASE + 'item/totem_of_undying.png', 'tTotem');
   };
 
   // ── Ich-Ansicht: Minecraft-Umgebung (Gras-Boden, Grasbueschel, Blumen, Baeume in mehreren Typen, Berge mit Schnee, Block-Wolken, Sonne, Dunst) ──
@@ -501,10 +505,12 @@
   }
   // Blatt-Textur: Loecher werden deckend (dunkler), damit die Kronen dicht und ruhig wirken
   function denseLeaves(im) {
-    try { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (var i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) { p[i] = p[i + 1] = p[i + 2] = 110; } p[i + 3] = 255; } x.putImageData(d, 0, 0); return c; } catch (e) { return im; }
+    try { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (var i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) { p[i] = p[i + 1] = p[i + 2] = 160; } p[i + 3] = 255; } x.putImageData(d, 0, 0); return c; } catch (e) { return im; }
   }
-  Scene.prototype.setBiome = function (name) { if (!name) { this.biomeName = null; this.env = null; return; } if (!BIOMES[name]) name = 'plains'; if (this.biomeName !== name) { this.biomeName = name; this.env = null; } };
-  Scene.prototype.setGfx = function (q) { var m = { high: 0, mid: 1, low: 2 }; if (m[q] != null) { this._gfxFix = m[q]; } else { this._gfxFix = null; this._gfxAuto = null; } this.env = null; };
+  // Umgebung verwerfen; das alte Hintergrundbild blendet 0,9 s weich aus (statt sofort zu verschwinden)
+  Scene.prototype.dropEnv = function () { if (this.env && this.env.bg) this.bgOut = { bg: this.env.bg, sky: this.env.cfg.sky[1], t0: performance.now() / 1000 }; this.env = null; };
+  Scene.prototype.setBiome = function (name) { if (!name) { this.biomeName = null; this.dropEnv(); return; } if (!BIOMES[name]) name = 'plains'; if (this.biomeName !== name) { this.biomeName = name; this.dropEnv(); } };
+  Scene.prototype.setGfx = function (q) { var m = { high: 0, mid: 1, low: 2 }; if (m[q] != null) { this._gfxFix = m[q]; } else { this._gfxFix = null; this._gfxAuto = null; } this.dropEnv(); };
   Scene.prototype.gfxLevel = function () {
     if (this._gfxFix != null) return this._gfxFix;
     var saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {}
@@ -516,7 +522,7 @@
     if (this.env || !this.R || this.preview) return;
     var R = this.R, self = this, q = this.gfxLevel(), qf = [1, 0.5, 0.2][q];
     var pref = ''; try { pref = localStorage.getItem('mg_fpv_biome') || ''; } catch (x) {}
-    var name = this.biomeName || (BIOMES[pref] ? pref : '') || ['plains', 'forest', 'plains', 'forest', 'snow', 'desert'][Math.floor(Math.random() * 7)], cfg = BIOMES[name] || BIOMES.plains;
+    var pool = ['plains', 'forest', 'plains', 'forest', 'snow', 'desert'], name = this.biomeName || (BIOMES[pref] ? pref : '') || pool[Math.floor(Math.random() * pool.length)], cfg = BIOMES[name] || BIOMES.plains;
     this.biomeName = name; this._envQ = q;
     var E = { cfg: cfg, tex: {}, g: {}, clouds: [], trees: {}, q: q }, rnd = rng(name.length * 7919 + (this.biomeSeed || 12345));
     var i, a, r;
@@ -556,6 +562,10 @@
   Scene.prototype.drawEnv = function (fk, now) {
     var R = this.R, E = this.env, cfg, white = R.white; if (!E) return; cfg = E.cfg;
     var T = E.tex, I = M.t(0, 0, 0);
+    if (this.bgOut) {   // altes Bild ausblenden
+      var ok = Math.min(1, (now - this.bgOut.t0) / 0.9);
+      if (ok >= 1) this.bgOut = null; else { R.fog(ok, this.bgOut.sky, [0, 1]); R.draw(this.bgOut.bg.geo, M.t((this.eye ? this.eye[0] : 0), 0, (this.eye ? this.eye[2] : 0)), this.bgOut.bg.tex, [1.0, 1.02, 1.04]); R.fog(0); this.needsRender = true; }
+    }
     if (E.bg) {   // hinterste Ebene: Bild, tiefenmaessig ganz hinten; Einblenden ueber den Nebel-Mix zur Himmelsfarbe
       var bk = Math.min(1, (now - E.bg.t0) / 0.9);
       R.fog(1 - bk, cfg.sky[1], [0, 1]);
@@ -593,7 +603,7 @@
   Scene.prototype.resize = function () {
     var r = this.box.getBoundingClientRect();
     this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
-    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var dpr = Math.min(global.devicePixelRatio || 1, [2, 1.5, 1][this.gfxLevel()] || 2);
     this.canvas.width = Math.round(this.w * dpr); this.canvas.height = Math.round(this.h * dpr);
     this.needsRender = true;
     if (this.players.length) this.layout();
@@ -758,8 +768,58 @@
   Scene.prototype.setLocked = function (ids) {
     var m = {}; (ids || []).forEach(function (i) { m[i] = 1; }); this.locked = m; this.needsRender = true;
   };
+  // Items auf dem Tisch (4 Draw-Calls): Karte, Buch (blaettert bei neuer Frage), Kompass (dreht sich kurz), Totem (leuchtet bei Totem-Event). Niedrige Grafikstufe: aus; reduzierte Animation: statisch.
+  // Zeigen (Wer wuerde eher): from = Spieler-ID oder 'all' (alle ausser dem Ziel), to = Ziel-ID, ms Dauer. Koerper dreht sich zum Ziel, Arm nach vorn, Ziel bekommt eine Markierung.
+  Scene.prototype.pointAt = function (from, to, ms) {
+    var self = this, tf = this.figs[to]; if (!tf) return; ms = ms || 1800; var t0 = performance.now();
+    tf.markUntil = t0 + ms + 400;
+    Object.keys(this.figs).forEach(function (id) {
+      if (id === to || (from !== 'all' && id !== from)) return;
+      var f = self.figs[id], d = Math.atan2(tf.x - f.x, tf.z - f.z) - f.yaw;
+      while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      f.pointing = { t0: t0, ms: ms, yaw: Math.max(-1.3, Math.min(1.3, d)) };
+    });
+    this.needsRender = true; if (this.wake) this.wake();
+  };
+  // Spielerhaus als kleines Diorama (ein Billboard hinter der Figur, 1 Draw-Call je Haus). house = {v:1, layers}; null/leer = entfernen. Bei niedriger Stufe aus.
+  Scene.prototype.setHouse = function (id, house) {
+    var self = this, f = this.figs[id]; this.houses = this.houses || {};
+    if (!house || !house.layers || !global.MGHouse || !this.R) { delete this.houses[id]; return; }
+    var sig = JSON.stringify(house.layers); if (this.houses[id] && this.houses[id].sig === sig) return;
+    var R = this.R, rec = this.houses[id] = { sig: sig, tex: null };
+    function up(cv) { if (self.houses[id] !== rec) return; if (rec.tex) { try { R.gl.deleteTexture(rec.tex); } catch (e) {} } rec.tex = R.texFromCanvas(cv); self.needsRender = true; }
+    up(MGHouse.canvasFor(house, up));
+  };
+  Scene.prototype.drawHouses = function () {
+    if (!this.houses || this.gfxLevel() >= 2 || this.preview) return;
+    var self = this, R = this.R, th = this.eye ? Math.atan2(this.eye[0], this.eye[2]) : 0;
+    Object.keys(this.houses).forEach(function (id) {
+      var h = self.houses[id], f = self.figs[id]; if (!h || !h.tex || !f) return;
+      if ((self.fpvK || 0) > 0.5 && id === self.fpvId) return;   // eigenes Haus liegt in der Ich-Ansicht hinter der Kamera
+      var d = Math.sqrt(f.x * f.x + f.z * f.z) || 1, ux = f.x / d, uz = f.z / d, off = (self.solo ? 0 : 1) * 14 + 16;
+      R.draw(self.geo.house, M.mul(M.t(f.x + ux * off, 12, f.z + uz * off), M.ry(th)), h.tex, [1, 1, 1]);
+    });
+  };
+  Scene.prototype.totemGlow = function () { this.totemT0 = performance.now(); this.needsRender = true; if (this.wake) this.wake(); };
+  Scene.prototype.drawTableItems = function (tsc) {
+    if (this.gfxLevel() >= 2 || this.preview) return;
+    var R = this.R;
+    var now = performance.now(), T = (this.tex), k = 8 * tsc, kz = 7 * tsc, y = 14.2;
+    var bookA = REDUCED ? 0 : Math.max(0, 1 - (now - (this.bookT0 || -1e9)) / 700), spin = REDUCED ? 0.6 : Math.max(0, 1 - (now - (this.bookT0 || -1e9)) / 3500);
+    var glow = REDUCED ? 0 : Math.max(0, 1 - (now - (this.totemT0 || -1e9)) / 2000);
+    if (bookA > 0 || spin > 0 || glow > 0) this.needsRender = true;
+    var by = y + 4.6, bz = -kz * 0.15, X = [-9, -3, 3, 9].map(function (v) { return v * 0.85 * tsc; });   // aufrecht in einer Reihe an der Tisch-Rueckkante: von vorn und aus der Ich-Ansicht sichtbar
+    var sway = REDUCED ? 0 : Math.sin(now / 700) * 0.12;
+    var th = this.eye ? Math.atan2(this.eye[0], this.eye[2]) : 0, ct = Math.cos(th), st = Math.sin(th);   // immer zur Kamera gedreht
+    function at(k, extra) { return M.mul(M.t(X[k] * ct + bz * st, by + (extra || 0), -X[k] * st + bz * ct), M.ry(th)); }
+    if (T.tMap) R.draw(this.geo.tItemUp, at(0), T.tMap, [1, 1, 1]);
+    if (T.tBook) R.draw(this.geo.tItemUp, M.mul(at(1, -bookA * 0.8), M.rx(-bookA * 0.7)), T.tBook, [1, 1, 1]);
+    if (T.tCompass) R.draw(this.geo.tItemUp, M.mul(at(2), M.mul(M.ry(spin * Math.sin(now / 180) * 0.9), M.rz(sway))), T.tCompass, [1, 1, 1]);
+    if (T.tTotem) { var g = 1 + glow * 0.9; R.draw(this.geo.tItemUp, at(3), T.tTotem, [g, g, 1 + glow * 0.2]); }
+  };
   Scene.prototype.resetRound = function () {
     var self = this;
+    this.bookT0 = performance.now();
     Object.keys(this.figs).forEach(function (id) { self.setState(id, 'idle'); self.clearBubble(id); });
     this.activeId = null; this.locked = {};
     this.needsRender = true;
@@ -802,7 +862,10 @@
     var fT = this.fpvOn ? 1 : 0, fK = this.fpvK || 0;
     if (fK !== fT) { fK = REDUCED ? fT : (fT > fK ? Math.min(fT, fK + dt / 0.25) : Math.max(fT, fK - dt / 0.25)); this.fpvK = fK; this.needsRender = true; }
     if (fK > 0 && fK < 1) this.needsRender = true;
-    if (fK > 0.99 && this.env && !REDUCED) { this._ft = (this._ft || 0) + dt; this._fn = (this._fn || 0) + 1; if ((this._fn >= 45 || this._ft >= 1.0)) { var avg = this._ft / this._fn; this._ft = 0; this._fn = 0; this._fpsAvg = Math.round(1 / avg); var lvl = this.gfxLevel(), saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {} if ((saved == null || saved === 'auto') && avg > 0.021 && lvl < 2) { this._gfxAuto = lvl + 1; this.env = null; } } }
+    if (!REDUCED && !this.preview && dt < 0.25) {   // automatische Qualitaetsstufe fuer ALLE Szenen: 2-s-Fenster, nur senken (Hysterese: nie wieder erhoehen)
+      this._ft = (this._ft || 0) + dt; this._fn = (this._fn || 0) + 1;
+      if (this._ft >= 2.0 && this._fn >= 20) { var avg = this._ft / this._fn; this._ft = 0; this._fn = 0; this._fpsAvg = Math.round(1 / avg); MGScene.lastFps = this._fpsAvg; var lvl = this.gfxLevel(), saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {} if ((saved == null || saved === 'auto') && avg > (fK > 0.99 ? 0.024 : 0.034) && lvl < 2) { this._gfxAuto = lvl + 1; this.dropEnv(); this.resize(); this.needsRender = true; } }
+    }
 
     // Glockenrahmen dreht sich weich zum aktiven Spieler (offene Seite zeigt zur Figur)
     var af = this.activeId && this.figs[this.activeId];
@@ -822,6 +885,12 @@
         var te = performance.now() / 1000 - em.t0, sm = MGEmote.sample(em.id, te);
         if (!sm || sm.done) { if (em.keys.yaw) { f.pose.yaw = 0; f.vel.yaw = 0; } f.emote = null; }
         else { direct = {}; for (var ek in sm.v) { var bv = tp[ek] || 0; f.pose[ek] = (sm.abs && sm.abs[ek]) ? sm.v[ek] : bv + (sm.v[ek] - bv) * sm.env; f.vel[ek] = 0; direct[ek] = 1; em.keys[ek] = 1; } }
+      }
+      var pt = f.pointing;
+      if (pt) {
+        var tpn = performance.now() - pt.t0;
+        if (REDUCED || tpn >= pt.ms) { f.pointing = null; f.pose.yaw = 0; f.vel.yaw = 0; }
+        else { var pe = Math.min(1, tpn / 250, (pt.ms - tpn) / 250); direct = direct || {}; f.pose.yaw = pt.yaw * pe; f.pose.armRx = -1.57 * pe; f.pose.armRz = 0; f.pose.headX = 0.05; f.vel.yaw = 0; f.vel.armRx = 0; f.vel.armRz = 0; f.vel.headX = 0; direct.yaw = direct.armRx = direct.armRz = direct.headX = 1; self.needsRender = true; }
       }
       for (key in tp) {
         if (direct && direct[key]) continue;
@@ -878,6 +947,7 @@
       R.draw(this.geo.table, M.mul(M.t(0, 13, 0), M.s(tsc, 1, tsc)), top, tint);
       var lx = [-9 * tsc, 9 * tsc], lz = [-9 * tsc, 9 * tsc];
       for (i = 0; i < 4; i++) R.draw(this.geo.leg, M.t(lx[i & 1], 6, lz[i >> 1]), side, this.tex.side ? [1, 1, 1] : [0.55, 0.45, 0.22]);
+      this.drawTableItems(tsc); this.drawHouses();
       if (this.solo) {
         /* Tischplatte bleibt frei */
       } else {
@@ -907,7 +977,7 @@
       if (self.preview) sc = 1;
       base = M.mul(base, M.s(sc, sc, sc));
       var p = fg.pose, ownFp = (self.fpvK || 0) > 0.5 && fg.id === self.fpvId && !self.preview;
-      if (ownFp) { p = Object.assign({}, p, { armRx: -1.3, armLx: -1.3, armRz: -0.48, armLz: 0.3, hop: 0, bend: 0 }); }
+      if (ownFp) { p = Object.assign({}, p, { armRx: fg.pointing ? -1.57 : -1.3, armLx: -1.3, armRz: -0.48, armLz: 0.3, hop: 0, bend: 0 }); }
       // Schritt zum Tisch (lean) entlang lokaler +z, Hüpfen, Neigung
       base = M.mul(base, M.t(0, p.hop + (p.lift || 0), p.lean));
       base = M.mul(base, M.rz(p.tilt));
@@ -961,7 +1031,7 @@
       var lab = f.label, many = self.players.length > 5, full = !many || id === self.activeId || id === self.myId;
       var want = String(f.name || '') + (id === self.myId ? ' (' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('du') : 'du') + ')' : '');
       if (f.labelText !== want) { f.labelText = want; lab.textContent = want; lab.title = f.name; lab.setAttribute('aria-label', f.name); }
-      lab.classList.toggle('short', !full); lab.style.display = ((self.fpvK || 0) > 0.5 && id === self.fpvId) ? 'none' : '';
+      lab.classList.toggle('short', !full); lab.classList.toggle('marked', !!f.markUntil && performance.now() < f.markUntil); lab.style.display = ((self.fpvK || 0) > 0.5 && id === self.fpvId) ? 'none' : '';
       // Minecraft-Nametag: schwebt ueber dem Kopf, folgt der Figur, skaliert mit ihr (Billboard im DOM)
       var sz = Math.max(30, feet[1] - headP[1]), sc = Math.max(0.7, Math.min(1.25, sz / 95));
       f.labelTop = !self.labelsBelow; f.labelH = self.labelsBelow ? 0 : 24 * sc;
@@ -1006,7 +1076,7 @@
       buzz: function (id) { s.buzz(id); }, think: function (id, on) { s.think(id, on); },
       say: function (id, t, k) { s.say(id, t, k); }, clearBubble: function (id) { s.clearBubble(id); },
       react: function (id, k) { s.react(id, k); }, setLocked: function (ids) { s.setLocked(ids); },
-      resetRound: function () { s.resetRound(); }, setMyId: function (id) { s.myId = id; },
+      resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setHouse: function (i, h) { s.setHouse(i, h); }, pointAt: function (a, b, m) { s.pointAt(a, b, m); }, setMyId: function (id) { s.myId = id; },
       playEmote: function (id, e) { s.playEmote(id, e); }, setFpv: function (on, id) { s.setFpv(on, id); }, setLook: function (id, y, p) { s.setLook(id, y, p); }, setBiome: function (n) { s.setBiome(n); }, get stats() { return s.R ? { calls: s.R.calls || 0, tris: Math.round(s.R.tris || 0), gfx: s.gfxLevel() } : null; }, setGfx: function (q) { s.setGfx(q); }, get fps() { return s._fpsAvg || 0; }, get gfx() { return s.gfxLevel(); }, get fpvYaw() { return s.fpvYaw || 0; }, get fpvPitch() { return s.fpvPitch == null ? -0.36 : s.fpvPitch; }, fpvLook: function (a, b) { s.fpvLook(a, b); }, get fpvOn() { return !!s.fpvOn; }, get fpvAmount() { return s.fpvK || 0; }, get figs() { return s.figs; },
       isGL: function () { return !!s.R; }, setViewYaw: function (v) { s.viewYaw = v; s.needsRender = true; s.wake(); }, destroy: function () { s.destroy(); }
     };

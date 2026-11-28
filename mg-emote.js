@@ -182,6 +182,7 @@
     if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); sel = (sel + segs.length - 1) % segs.length; render(); focusSeg(); return; }
     if (k === 'PageDown' || k === '.') { e.preventDefault(); setPage(page + 1); return; }
     if (k === 'PageUp' || k === ',') { e.preventDefault(); setPage(page - 1); return; }
+    if (k === 'Tab') { e.preventDefault(); var fo = [].filter.call(wheel.querySelectorAll('button'), function (b) { return !b.disabled && b.offsetParent !== null; }), ix = fo.indexOf(document.activeElement); if (fo.length) fo[(ix + (e.shiftKey ? fo.length - 1 : 1)) % fo.length].focus(); return; }   // Fokus bleibt im Rad (keine Tastaturfalle: Esc schliesst und gibt den Fokus zurueck)
     if (/^[1-8]$/.test(k)) { e.preventDefault(); var s = segs[parseInt(k, 10) - 1]; if (s) pick(s.getAttribute('data-id')); return; }
     if (k === 'Enter' || k === ' ') { var f = document.activeElement; if (f && f.classList && f.classList.contains('mge-seg')) { e.preventDefault(); pick(f.getAttribute('data-id')); } }
   }, true);

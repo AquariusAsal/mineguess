@@ -103,7 +103,7 @@
         '<div class="mg-set-row" data-k="einfuehrung tutorial"><span>Einführung</span>' + BTN('mg-set-tutorial', 'Tutorial ansehen') + '</div>',
       fpv:
         R('mg-set-view', 'Ansicht', SEL('mg-set-view', [['normal', 'Normal'], ['fpv', 'Ich-Ansicht']], 150), 'ansicht view first person pov ich') +
-        R('mg-set-gfx', 'Ich-Ansicht Grafik', SEL('mg-set-gfx', [['auto', 'Automatisch'], ['high', 'Hoch'], ['mid', 'Mittel'], ['low', 'Niedrig']], 150), 'grafik graphics quality qualitaet') +
+        R('mg-set-gfx', 'Grafik', SEL('mg-set-gfx', [['auto', 'Automatisch'], ['high', 'Hoch'], ['mid', 'Mittel'], ['low', 'Niedrig']], 150), 'grafik graphics quality qualitaet fps leistung') +
         R('mg-set-biome', 'Biom', SEL('mg-set-biome', [['auto', 'Automatisch'], ['plains', 'Ebene'], ['forest', 'Wald'], ['desert', 'Wüste'], ['snow', 'Schnee']], 150), 'biom biome umgebung') +
         R('mg-set-fov', 'Sichtfeld', RNG('mg-set-fov', 60, 100, 2), 'sichtfeld fov') +
         R('mg-set-sens', 'Maus-Empfindlichkeit', RNG('mg-set-sens', 0.5, 2, 0.1), 'maus empfindlichkeit sensitivity') +
@@ -129,6 +129,7 @@
         '<div class="mg-set-row" data-k="lizenz license"><span>Lizenz</span><a class="btn" href="datenschutz.html#lizenz">Hinweise</a></div>' +
         '<p class="mg-set-note">Alle Einstellungen dieses Fensters werden sofort angewendet und nur lokal im Browser gespeichert (nichts auf dem Server).</p>',
       about:
+        '<div class="mg-set-row" data-k="fps bildrate leistung grafik"><span>Letzte Bildrate (FPS)</span><span id="mg-set-fps" class="mg-set-ver">–</span></div>' +
         '<div class="mg-set-row" data-k="version"><span>Version</span><span id="mg-set-version2" class="mg-set-ver">–</span></div>' +
         '<p class="mg-set-note">MineGuess ist ein inoffizielles Fan-Projekt. © 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>' +
         '<p class="mg-set-note">Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>'
@@ -288,6 +289,7 @@
     $('mg-set-lang').value = (global.MGI18n && MGI18n.lang) || 'de';
     $('mg-set-loader').checked = ls('mg_loader_short') === '1';
     $('mg-set-install-row').hidden = standalone() || !(installEv || isIos());
+    (function () { var f = $('mg-set-fps'); if (f) f.textContent = (global.MGScene && MGScene.lastFps) ? MGScene.lastFps + ' FPS' : '–'; })();
     versionText().then(function (v) { var e = $('mg-set-version'); if (e) e.textContent = v; var e2 = $('mg-set-version2'); if (e2) e2.textContent = v; });
     $('mg-set-time').value = ls('mg_more_time') || '0';
     $('mg-set-numhelp').checked = ls('mg_num_help') === '1';
