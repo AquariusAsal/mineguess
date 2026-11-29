@@ -173,7 +173,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!isOpen()) {
-      if (String(e.key).toLowerCase() === (ls('mg_emote_key') || 'b') && !typing(e) && cfg.getScene && cfg.getScene()) { e.preventDefault(); open(); }
+      if (String(e.key).toLowerCase() === (ls('mg_emote_key') || 'b') && !typing(e) && cfg.getScene && cfg.getScene()) { e.preventDefault(); if (cfg.enabled && !cfg.enabled() && !cfg.solo) { toast(tr('Emotes sind in diesem Raum ausgeschaltet.')); return; } open(); }
       return;
     }
     var k = e.key, segs = wheel.querySelectorAll('.mge-seg');

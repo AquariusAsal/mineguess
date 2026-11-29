@@ -526,6 +526,7 @@ button.chip:hover { background:var(--bg2); color:var(--text); }
 .cm-opt:focus-visible { outline:3px solid var(--green); outline-offset:2px; }
 /* Skin-Hand (mg-hand.js): dekorative Ego-Hand am Crafting-Raster */
 .mgh { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:120; }
+[hidden] { display:none !important; }   /* das hidden-Attribut gilt immer (Klassen mit display wie .btn/.hl-btns/.host-settings ueberschreiben es sonst) */
 .mgh[hidden] { display:none; }
 .mgh-pos { position:absolute; left:0; top:0; width:0; height:0; perspective:520px; will-change:transform; }
 .mgh-bob, .mgh-tilt, .mgh-arm { transform-style:preserve-3d; }
@@ -1035,5 +1036,3 @@ html[data-contrast="high"] .mgs-cat.on { outline:3px solid currentColor; }
 @media (max-width:700px) { .mgs-sidehead .mg-close { display:inline-block; } }
 #mg-settings select.form-input { background:var(--bg); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); min-height:38px; padding:2px 8px; font:600 .85rem var(--font); }
 
-/* Wer wuerde eher: markiertes Ziel (Zeigen) */
-.mg-fig-label.marked { outline: 3px solid var(--gold, #fc3); outline-offset: 2px; background: #5a4600; color: #fff; }

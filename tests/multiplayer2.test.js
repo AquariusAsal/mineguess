@@ -211,3 +211,25 @@ test('Bau-Runde: endet sofort, wenn alle fertig sind; Mix-Modus liefert auch nor
     assert.ok(q1.mode === 'build' || q1.mode === undefined);
   } finally { close(mix.cs); }
 });
+
+test('Antworten werden nie still verworfen: alle Antworten im Fenster zaehlen, zu frueh/doppelt bekommt answer_rejected; fpv_respond in der Lobby wird bestaetigt', async () => {
+  const { cs, host } = await room(['Host', 'B', 'C']);
+  try {
+    // FPV: Zustimmung schon in der Lobby, mit Bestaetigung
+    host.emit('update_settings', { fpv: 'allowed' }); await wait(200);
+    cs[1].emit('fpv_respond', { accept: true }); const ack = await cs[1].until('fpv_ack', 3000);
+    assert.deepStrictEqual(ack, { on: true, mode: 'allowed' }); assert.deepStrictEqual(host.last('fpv_state').on, [cs[1].id]);
+    host.emit('update_settings', { fpv: 'off' }); await wait(150); cs[2].emit('fpv_respond', { accept: true }); await wait(200);
+    assert.ok(cs[2].last('fpv_denied'), 'aus: abgelehnt'); assert.strictEqual(cs[2].all('fpv_ack').length, 0);
+    cs.forEach(c => c.emit('player_ready'));
+    const qd = await host.until('question', 8000); const q = qs.find(x => x.id === qd.id);
+    cs[2].emit('submit_answer', { answer: bad(q) }); const early = await cs[2].until('answer_rejected', 3000);
+    assert.ok(early && early.reason === 'early', 'vor der Glocke: Rueckmeldung statt Stille');
+    host.emit('buzz'); await host.until('answer_phase', 5000);
+    cs.forEach(c => c.emit('submit_answer', { answer: bad(q) }));
+    cs[1].emit('submit_answer', { answer: bad(q) }); const dup = await cs[1].until('answer_rejected', 3000); assert.ok(dup && dup.reason === 'dup');
+    const rev = await host.until('answers_revealed', 8000);
+    assert.strictEqual(rev.answers.length, 3);
+    rev.answers.forEach(a => { assert.ok(!a.noAnswer, a.playerName + ' hat geantwortet, darf nicht "Keine Antwort" sein'); assert.ok(a.text, 'Text da'); });
+  } finally { close(cs); }
+});

@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { watch, real, prep, startChallenge, waitNewQ, solveQ, resultShown, mpGroup, mpStartRound, openMenu } = require('./helpers');
 
-const ALLOW = /Impressum|Datenschutz|Mojang|Cuma Asal|Aquarius|\w+s Raum/;           // rechtliche Seitennamen bleiben deutsch; Standard-Raumname "<Name>s Raum" ist ein bekannter Rest (E2E-FUNDE F9)
+const ALLOW = /Impressum|Datenschutz|Mojang|Cuma Asal|Aquarius/;           // rechtliche Seitennamen bleiben deutsch; der Raumname ist jetzt englisch (F9 behoben)
 /** Sichtbare Textzeilen mit deutschen Resten (Umlaute/ss oder typische Funktionswoerter). */
 async function germanLeft(page) {
   return page.evaluate(() => {

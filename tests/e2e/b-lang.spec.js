@@ -10,15 +10,13 @@ test('Sprachflagge wechselt DE -> EN -> DE, speichert mg_lang und uebersetzt das
   await expect(card).toContainText('Endlosmodus');
   const lsLang = () => page.evaluate(() => localStorage.getItem('mg_lang'));
   expect(await lsLang()).toBe('de');
-  await page.locator('button.mg-lang:visible').first().click();
-  await page.waitForLoadState('load');
+  await Promise.all([page.waitForEvent('load', { timeout: 20000 }), page.locator('button.mg-lang:visible').first().click()]);   // Klick laedt die Seite neu: explizit auf das Laden warten
   await openMenu(page);                                  // die Seite laedt neu (Anmeldefenster erscheint wieder)
   await expect.poll(lsLang).toBe('en');
   await expect(page.locator('.mode-card').first()).not.toContainText('Endlosmodus');
   await expect(page.locator('.mode-card').first()).toContainText(/endless/i);
   await expect(page.locator('button.mg-lang:visible').first()).toContainText('EN');
-  await page.locator('button.mg-lang:visible').first().click();
-  await page.waitForLoadState('load');
+  await Promise.all([page.waitForEvent('load', { timeout: 20000 }), page.locator('button.mg-lang:visible').first().click()]);   // Klick laedt die Seite neu: explizit auf das Laden warten
   await openMenu(page);
   await expect.poll(lsLang).toBe('de');
   await expect(page.locator('.mode-card').first()).toContainText('Endlosmodus');

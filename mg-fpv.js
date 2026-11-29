@@ -106,7 +106,12 @@
     var d = document.createElement('div'); d.id = 'fpv-offer'; d.className = 'fpv-offer'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'fpv-offer-t');
     d.innerHTML = '<div class="fpv-offer-box"><p id="fpv-offer-t">' + tr('Der Host möchte die Ich-Ansicht aktivieren.') + '<br><small>' + tr('Hinweis: Die Ich-Ansicht ist noch in der Alpha-Phase.') + '</small></p><div class="fpv-offer-row"><button type="button" class="btn btn-primary" data-a="1">' + tr('Mitmachen') + '</button><button type="button" class="btn" data-a="0">' + tr('Normale Ansicht') + '</button></div></div>';
     document.body.appendChild(d);
-    var fin = function (yes) { clearTimeout(t); d.remove(); if (yes) { enter(true); } else { if (cfg.onChange) cfg.onChange(false); } };
+    var fin = function (yes) {
+      clearTimeout(t); d.remove();
+      if (!yes) { wantFpv = false; if (cfg.onChange) cfg.onChange(false); return; }
+      if (cfg.onChange) cfg.onChange(true);   // Zusage sofort an den Server (fpv_respond), auch wenn noch keine Frage laeuft
+      if (blocked() || !scene()) { wantFpv = true; toast(tr('Die Ich-Ansicht startet mit der ersten passenden Frage.')); } else enter(true);
+    };
     var t = setTimeout(function () { fin(false); }, 15000);
     d.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) fin(b.getAttribute('data-a') === '1'); });
     var nb = d.querySelector('[data-a="0"]'); if (nb) nb.focus();
@@ -160,8 +165,11 @@
     var sc = scene();
     if (sc && !host) { moveSceneToBody(); sc.setFpv(true, (typeof cfg.id === 'function' ? cfg.id() : cfg.id) || 'player'); }
   }
+  var wantFpv = false;   // Zusage gegeben, Ich-Ansicht startet sobald eine klassische Frage laeuft
   function update() {
-    if (!btn) return; syncMode();
+    if (!btn) return;
+    if (wantFpv && !on && !blocked() && scene() && gameVisible()) { wantFpv = false; enter(false); }
+    syncMode();
     var craftNow = blocked(), vis = gameVisible() && !craftNow && !!scene() && (!cfg.canUse || cfg.canUse());
     btn.hidden = !vis;
     btn.disabled = craftNow; btn.setAttribute('aria-disabled', craftNow ? 'true' : 'false'); btn.title = craftNow ? tr('Bei Crafting-Fragen nicht verfügbar') : '';

@@ -114,11 +114,44 @@ test('Spielerhaus im Raum: room_state.players[].house je Empfaenger (public/frie
     await seen('friends', { self: true, friend: true, other: false, guest: false });
     await send(S, '/api/profile/update', A.pt, { visibility: { house: 'public' } });
     await seen('public', { self: true, friend: true, other: true, guest: true });
-    assert.deepStrictEqual(houseOf(c, a), H, 'validiertes Raster 1:1');
+    assert.deepStrictEqual(houseOf(c, a).layers, H.layers, 'validiertes Raster 1:1'); assert.strictEqual(houseOf(c, a).v, 1);
     assert.strictEqual(houseOf(a, { id: b.id }), undefined, 'Spieler B ohne Haus: kein Feld');
     await send(S, '/api/profile/block', A.pt, { pid: C.pid, block: true });
     await seen('public + C blockiert', { self: true, friend: true, other: false, guest: true });
     // Gast ohne Profil: nie ein Feld
     assert.strictEqual(houseOf(a, g), undefined);
+  } finally { cl.forEach(s => s.close()); S.stop(); }
+});
+
+test('Spielerhaus im Raum: Widerruf (private, Freundschaft beendet, Block, Haus geloescht) wirkt ohne Neubeitritt per neuem room_state', async () => {
+  const { io } = require('socket.io-client');
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const S = await startServer({ PROFILE_RATE_FACTOR: '20' }); const cl = [];
+  const mkc = () => { const s = io(S.url, { transports: ['websocket'] }); s.ev = []; s.onAny((e, d) => s.ev.push([e, d])); cl.push(s); s.rs = () => { const a = s.ev.filter(x => x[0] === 'room_state'); return a.length ? a[a.length - 1][1] : null; }; return s; };
+  try {
+    const A = await mk(S, 'wida'), B = await mk(S, 'widb'), C = await mk(S, 'widc');
+    const H = { layers: grid((l, r, c) => (l === 0 ? 'stone' : null)) };
+    await send(S, '/api/profile/house', A.pt, { house: H }); await send(S, '/api/profile/update', A.pt, { visibility: { header: 'public', house: 'public' } });
+    const code = (await get(S, '/api/profile/me', A.pt)).body.me.friendCode;
+    await send(S, '/api/friends/request', B.pt, { code }); await send(S, '/api/friends/respond', A.pt, { pid: B.pid, accept: true });
+    const [a, b, c, g] = [mkc(), mkc(), mkc(), mkc()]; await wait(400);
+    a.emit('create_room', { playerName: 'Haus' }); let j; for (let i = 0; i < 100 && !j; i++) { const x = a.ev.find(e => e[0] === 'joined'); if (x) j = x[1]; else await wait(50); }
+    [[b, 'B'], [c, 'C'], [g, 'G']].forEach(([k, n]) => k.emit('join_room', { roomId: j.roomId, playerName: n })); await wait(500);
+    a.emit('profile_auth', { pt: A.pt }); b.emit('profile_auth', { pt: B.pt }); c.emit('profile_auth', { pt: C.pt }); await wait(600);
+    const has = (v) => { const p = v.rs().players.find(x => x.id === a.id); return !!(p && p.house); };
+    const until = async (fn, ms) => { for (let i = 0; i < (ms || 3000) / 50; i++) { if (fn()) return true; await wait(50); } return false; };
+    assert.ok(await until(() => has(b) && has(c) && has(g)), 'public: alle sehen es');
+    await send(S, '/api/profile/update', A.pt, { visibility: { house: 'friends' } });         // Widerruf fuer Fremde ohne Zutun der Clients
+    assert.ok(await until(() => has(b) && !has(c) && !has(g)), 'friends: Fremder und Gast verlieren es');
+    await send(S, '/api/friends/remove', A.pt, { pid: B.pid });
+    assert.ok(await until(() => !has(b)), 'Freundschaft beendet: B verliert es');
+    await send(S, '/api/profile/update', A.pt, { visibility: { house: 'public' } });
+    assert.ok(await until(() => has(b) && has(c) && has(g)), 'wieder public');
+    await send(S, '/api/profile/block', A.pt, { pid: C.pid, block: true });
+    assert.ok(await until(() => has(b) && !has(c) && has(g)), 'Blockierter verliert es');
+    await send(S, '/api/profile/update', A.pt, { visibility: { house: 'private' } });
+    assert.ok(await until(() => has(a) && !has(b) && !has(g)), 'private: nur noch der Besitzer');
+    await send(S, '/api/profile/update', A.pt, { visibility: { house: 'public' } }); await send(S, '/api/profile/house', A.pt, { house: null });
+    assert.ok(await until(() => !has(a) && !has(g)), 'Haus geloescht');
   } finally { cl.forEach(s => s.close()); S.stop(); }
 });

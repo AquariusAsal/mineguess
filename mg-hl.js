@@ -110,7 +110,7 @@
     adv = setTimeout(next, reduced() ? 4000 : 2800);
   }
   function next() {
-    if (!st || !st.revealed) return;
+    if (!st || !st.revealed || st.s.lives <= 0) return;   // bei 0 Herzen nie weiter (Ende-Fenster kommt)
     clearTimeout(adv); cancelAnimationFrame(raf);
     st.p = MGPairs.next(pool, st.s);
     round();

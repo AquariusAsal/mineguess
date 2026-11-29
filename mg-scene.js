@@ -769,18 +769,6 @@
     var m = {}; (ids || []).forEach(function (i) { m[i] = 1; }); this.locked = m; this.needsRender = true;
   };
   // Items auf dem Tisch (4 Draw-Calls): Karte, Buch (blaettert bei neuer Frage), Kompass (dreht sich kurz), Totem (leuchtet bei Totem-Event). Niedrige Grafikstufe: aus; reduzierte Animation: statisch.
-  // Zeigen (Wer wuerde eher): from = Spieler-ID oder 'all' (alle ausser dem Ziel), to = Ziel-ID, ms Dauer. Koerper dreht sich zum Ziel, Arm nach vorn, Ziel bekommt eine Markierung.
-  Scene.prototype.pointAt = function (from, to, ms) {
-    var self = this, tf = this.figs[to]; if (!tf) return; ms = ms || 1800; var t0 = performance.now();
-    tf.markUntil = t0 + ms + 400;
-    Object.keys(this.figs).forEach(function (id) {
-      if (id === to || (from !== 'all' && id !== from)) return;
-      var f = self.figs[id], d = Math.atan2(tf.x - f.x, tf.z - f.z) - f.yaw;
-      while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-      f.pointing = { t0: t0, ms: ms, yaw: Math.max(-1.3, Math.min(1.3, d)) };
-    });
-    this.needsRender = true; if (this.wake) this.wake();
-  };
   // Spielerhaus als kleines Diorama (ein Billboard hinter der Figur, 1 Draw-Call je Haus). house = {v:1, layers}; null/leer = entfernen. Bei niedriger Stufe aus.
   Scene.prototype.setHouse = function (id, house) {
     var self = this, f = this.figs[id]; this.houses = this.houses || {};
@@ -886,12 +874,6 @@
         if (!sm || sm.done) { if (em.keys.yaw) { f.pose.yaw = 0; f.vel.yaw = 0; } f.emote = null; }
         else { direct = {}; for (var ek in sm.v) { var bv = tp[ek] || 0; f.pose[ek] = (sm.abs && sm.abs[ek]) ? sm.v[ek] : bv + (sm.v[ek] - bv) * sm.env; f.vel[ek] = 0; direct[ek] = 1; em.keys[ek] = 1; } }
       }
-      var pt = f.pointing;
-      if (pt) {
-        var tpn = performance.now() - pt.t0;
-        if (REDUCED || tpn >= pt.ms) { f.pointing = null; f.pose.yaw = 0; f.vel.yaw = 0; }
-        else { var pe = Math.min(1, tpn / 250, (pt.ms - tpn) / 250); direct = direct || {}; f.pose.yaw = pt.yaw * pe; f.pose.armRx = -1.57 * pe; f.pose.armRz = 0; f.pose.headX = 0.05; f.vel.yaw = 0; f.vel.armRx = 0; f.vel.armRz = 0; f.vel.headX = 0; direct.yaw = direct.armRx = direct.armRz = direct.headX = 1; self.needsRender = true; }
-      }
       for (key in tp) {
         if (direct && direct[key]) continue;
         if (REDUCED) { f.pose[key] = tp[key]; continue; }
@@ -977,7 +959,7 @@
       if (self.preview) sc = 1;
       base = M.mul(base, M.s(sc, sc, sc));
       var p = fg.pose, ownFp = (self.fpvK || 0) > 0.5 && fg.id === self.fpvId && !self.preview;
-      if (ownFp) { p = Object.assign({}, p, { armRx: fg.pointing ? -1.57 : -1.3, armLx: -1.3, armRz: -0.48, armLz: 0.3, hop: 0, bend: 0 }); }
+      if (ownFp) { p = Object.assign({}, p, { armRx: -1.3, armLx: -1.3, armRz: -0.48, armLz: 0.3, hop: 0, bend: 0 }); }
       // Schritt zum Tisch (lean) entlang lokaler +z, Hüpfen, Neigung
       base = M.mul(base, M.t(0, p.hop + (p.lift || 0), p.lean));
       base = M.mul(base, M.rz(p.tilt));
@@ -1031,7 +1013,7 @@
       var lab = f.label, many = self.players.length > 5, full = !many || id === self.activeId || id === self.myId;
       var want = String(f.name || '') + (id === self.myId ? ' (' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('du') : 'du') + ')' : '');
       if (f.labelText !== want) { f.labelText = want; lab.textContent = want; lab.title = f.name; lab.setAttribute('aria-label', f.name); }
-      lab.classList.toggle('short', !full); lab.classList.toggle('marked', !!f.markUntil && performance.now() < f.markUntil); lab.style.display = ((self.fpvK || 0) > 0.5 && id === self.fpvId) ? 'none' : '';
+      lab.classList.toggle('short', !full); lab.style.display = ((self.fpvK || 0) > 0.5 && id === self.fpvId) ? 'none' : '';
       // Minecraft-Nametag: schwebt ueber dem Kopf, folgt der Figur, skaliert mit ihr (Billboard im DOM)
       var sz = Math.max(30, feet[1] - headP[1]), sc = Math.max(0.7, Math.min(1.25, sz / 95));
       f.labelTop = !self.labelsBelow; f.labelH = self.labelsBelow ? 0 : 24 * sc;
@@ -1076,7 +1058,7 @@
       buzz: function (id) { s.buzz(id); }, think: function (id, on) { s.think(id, on); },
       say: function (id, t, k) { s.say(id, t, k); }, clearBubble: function (id) { s.clearBubble(id); },
       react: function (id, k) { s.react(id, k); }, setLocked: function (ids) { s.setLocked(ids); },
-      resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setHouse: function (i, h) { s.setHouse(i, h); }, pointAt: function (a, b, m) { s.pointAt(a, b, m); }, setMyId: function (id) { s.myId = id; },
+      resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setHouse: function (i, h) { s.setHouse(i, h); }, setMyId: function (id) { s.myId = id; },
       playEmote: function (id, e) { s.playEmote(id, e); }, setFpv: function (on, id) { s.setFpv(on, id); }, setLook: function (id, y, p) { s.setLook(id, y, p); }, setBiome: function (n) { s.setBiome(n); }, get stats() { return s.R ? { calls: s.R.calls || 0, tris: Math.round(s.R.tris || 0), gfx: s.gfxLevel() } : null; }, setGfx: function (q) { s.setGfx(q); }, get fps() { return s._fpsAvg || 0; }, get gfx() { return s.gfxLevel(); }, get fpvYaw() { return s.fpvYaw || 0; }, get fpvPitch() { return s.fpvPitch == null ? -0.36 : s.fpvPitch; }, fpvLook: function (a, b) { s.fpvLook(a, b); }, get fpvOn() { return !!s.fpvOn; }, get fpvAmount() { return s.fpvK || 0; }, get figs() { return s.figs; },
       isGL: function () { return !!s.R; }, setViewYaw: function (v) { s.viewYaw = v; s.needsRender = true; s.wake(); }, destroy: function () { s.destroy(); }
     };

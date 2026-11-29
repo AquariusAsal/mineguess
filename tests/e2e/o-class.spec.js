@@ -32,7 +32,7 @@ test('Klassenraum: Lehrkraft erstellt, 2 Schueler treten mit festen Namen bei, S
       await chip.click();
       await S.locator('#cl-join').click();
       await expect(S.locator('#mp2-classnote')).toBeVisible({ timeout: 15000 });
-      await expect(S.locator('#btn-ready')).toHaveAttribute('hidden', '');                  // kein Bereit-Knopf (sichtbar bleibt er wegen CSS: E2E-FUNDE F3)
+      await expect(S.locator('#btn-ready')).toBeHidden();                                    // kein Bereit-Knopf (F3 behoben)
     }
     expect(new Set(names).size).toBe(2);
     // Lehrkraft sieht beide, startet

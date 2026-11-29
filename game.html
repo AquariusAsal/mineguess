@@ -3802,8 +3802,9 @@ document.addEventListener('click', function(e) {
 
 // ── Auth button listeners (v2) ────────────────────────────────────────────────
 document.getElementById('btn-google-signin').addEventListener('click', signInGoogle);
+function guestChosen() { try { return sessionStorage.getItem('mg_guest_chosen') === '1'; } catch (e) { return false; } }
 document.getElementById('btn-guest-play').addEventListener('click', function() {
-  isGuest = true;
+  isGuest = true; try { sessionStorage.setItem('mg_guest_chosen', '1'); } catch (e) {}   // spaete Firebase-Antwort darf das Anmeldefenster nicht wieder oeffnen
   finishAuth();
 });
 
@@ -4062,6 +4063,8 @@ initBgCanvas();
       currentUser = user;
       isGuest = false;
       loadCloudStats().then(finishAuth);
+    } else if (!_authDone && guestChosen()) {
+      isGuest = true; finishAuth();   // in dieser Browser-Sitzung schon als Gast gewaehlt: Fenster nicht erneut oeffnen
     } else if (!_authDone) {
       // Nicht erneut öffnen, wenn der Nutzer schon "Als Gast spielen" gewählt hat (Race)
       document.getElementById('auth-modal').classList.remove('hidden');

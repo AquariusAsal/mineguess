@@ -38,10 +38,10 @@ test('Emotes: Host schaltet im Raum "Aus", dann gibt es weder Knopf noch Rad', a
     await a.keyboard.press('b');
     await a.waitForTimeout(800);
     await expect(a.locator('.mge-fab')).toBeHidden({ timeout: 8000 });
-    // F7: Die Taste B oeffnet das Rad trotzdem; Senden wird abgelehnt (Hinweis), der Mitspieler bekommt nichts
-    await expect(a.locator('#mg-emote')).toBeVisible();
-    await a.locator('#mg-emote .mge-seg').first().click();
+    // Emotes aus: Taste B oeffnet das Rad bewusst nicht, es erscheint der Hinweis; der Mitspieler bekommt nichts
+    await expect(a.locator('#mg-emote')).toBeHidden();
     await expect(a.locator('#mge-toast')).toBeVisible({ timeout: 5000 });
+    await expect(a.locator('#mge-toast')).toContainText(/ausgeschaltet/i);
     await expect(b.locator('.sr-only[aria-live="polite"]').filter({ hasText: /S/ })).toHaveCount(0);
     await expect(b.locator('.mge-fab')).toBeHidden({ timeout: 8000 });
     expect(real(ea)).toEqual([]); expect(real(eb)).toEqual([]);

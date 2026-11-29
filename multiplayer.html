@@ -336,14 +336,6 @@
           <button type="button" class="toggle-opt" data-rounds="100" aria-pressed="false">100</button>
         </div>
       </div>
-      <div class="form-group" id="mode-group">
-        <span class="form-label" id="mode-label">Modus</span>
-        <div class="toggle-row" role="group" aria-labelledby="mode-label" id="mode-row">
-          <button type="button" class="toggle-opt selected" data-mode="quiz" aria-pressed="true"><img class="mc-icon" src="assets/mc/block/bell_side.png" width="20" height="20" alt=""> Quiz mit Glocke</button>
-          <button type="button" class="toggle-opt" data-mode="wwe" aria-pressed="false"><img class="mc-icon" src="assets/mc/item/name_tag.png" width="20" height="20" alt=""> Wer würde eher</button>
-        </div>
-        <div class="hs-note" id="mode-desc" style="color:var(--muted);font-size:.85rem;margin-top:4px">Wer zuerst läutet, antwortet.</div>
-      </div>
       <div class="form-group" id="password-group" style="display:none">
         <label class="form-label" for="input-create-pw">Passwort</label>
         <input class="form-input" type="text" id="input-create-pw" placeholder="Passwort" maxlength="20" autocomplete="off"/>
@@ -401,12 +393,6 @@
         <button type="button" class="toggle-opt" data-v="8">8 s</button><button type="button" class="toggle-opt" data-v="10">10 s</button><button type="button" class="toggle-opt" data-v="15">15 s</button></div></div>
       <div class="hs-row"><span class="form-label" id="hs-l-diff">Schwierigkeit</span><div class="toggle-row" role="group" aria-labelledby="hs-l-diff" data-key="difficulty">
         <button type="button" class="toggle-opt" data-v="mixed">Gemischt</button><button type="button" class="toggle-opt" data-v="easy">Leicht</button><button type="button" class="toggle-opt" data-v="medium">Mittel</button><button type="button" class="toggle-opt" data-v="hard">Schwer</button></div></div>
-      <div class="hs-row"><span class="form-label" id="hs-l-wwe">Wer würde eher</span><div class="toggle-row" role="group" aria-labelledby="hs-l-wwe" data-key="wwe">
-        <button type="button" class="toggle-opt" data-v="off">Aus</button><button type="button" class="toggle-opt" data-v="mix">Gemischt</button><button type="button" class="toggle-opt" data-v="only">Nur</button></div></div>
-      <div class="hs-row"><span class="form-label" id="hs-l-wshare">Gemischt: jede … Runde</span><div class="toggle-row" role="group" aria-labelledby="hs-l-wshare" data-key="wweShare">
-        <button type="button" class="toggle-opt" data-v="3">3.</button><button type="button" class="toggle-opt" data-v="4">4.</button><button type="button" class="toggle-opt" data-v="5">5.</button></div></div>
-      <div class="hs-row"><span class="form-label" id="hs-l-wopen">Offene Abstimmung (nur mit Einverständnis aller)</span><div class="toggle-row" role="group" aria-labelledby="hs-l-wopen" data-key="wwe_open">
-        <button type="button" class="toggle-opt" data-v="false">Aus</button><button type="button" class="toggle-opt" data-v="true">An</button></div></div>
       <div class="hs-row"><label class="form-label" for="hs-max">Max. Spieler</label>
         <select id="hs-max" class="form-input" style="max-width:120px"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
       <div class="hs-row"><span class="form-label" id="hs-l-vis">Sichtbarkeit</span><div class="toggle-row" role="group" aria-labelledby="hs-l-vis" data-key="isPublic">
@@ -651,19 +637,11 @@ document.addEventListener('click', (e) => {
 });
 function createRoom() {
   const name     = el('input-name').value.trim() || 'Spieler';
-  const roomName = el('input-room-name').value.trim() || name + 's Raum';
+  const roomName = el('input-room-name').value.trim() || (((window.MGI18n && MGI18n.lang) || (function () { try { return localStorage.getItem('mg_lang'); } catch (e) { return 'de'; } })()) === 'en' ? name + "'s room" : name + 's Raum');
   const password = roomIsPublic ? null : (el('input-create-pw').value.trim() || null);
   const cats     = (selectedCats.size > 0) ? [...selectedCats] : null;
   socket.emit('create_room', { rounds: selectedRounds, playerName: name, displayName: roomName, isPublic: roomIsPublic, password, categories: cats, skin: mySkin(), character: myChar() });
 }
-
-let wantWwe = false;
-document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('#mode-row [data-mode]'); if (!b) return;
-  wantWwe = b.getAttribute('data-mode') === 'wwe';
-  el('mode-row').querySelectorAll('[data-mode]').forEach(x => { const on = x === b; x.classList.toggle('selected', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  el('mode-desc').textContent = wantWwe ? TT('Eine Aussage, alle wählen geheim eine Person. Keine Punkte, nur Spaß.') : TT('Wer zuerst läutet, antwortet.');
-});
 
 function joinPublicRoom(roomId) {
   socket.emit('join_room', { roomId, playerName: el('input-name').value.trim() || 'Spieler', password: null, skin: mySkin(), character: myChar() });
@@ -826,6 +804,7 @@ socket.on('room_state', ({ players, phase, lockedOut, currentBuzzer, readyCount,
     const old = roster[p.id] || {};
     const keepSkin = old.skin && (!p.skinId || p.skinId === old.skinId) ? old.skin : (p.skin || null);
     roster[p.id] = Object.assign({}, old, p, { skin: keepSkin });
+    if (p.house === undefined) delete roster[p.id].house;   // Haus nicht mehr sichtbar (Widerruf): altes Haus nicht behalten
   });
   Object.keys(roster).forEach(id => { if (!(players || []).some(p => p.id === id)) delete roster[id]; });
   syncRoster();
@@ -1310,7 +1289,7 @@ function sceneInit() {
 }
 function sceneSync() {
   if (!scene) return;
-  try { Object.values(roster).forEach(p => { if (p.house !== undefined && scene.setHouse) scene.setHouse(p.id, p.house); }); } catch (e) {}   // Haeuser der Mitspieler: optionales Feld players[].house (nur bei erlaubter Sichtbarkeit)
+  try { Object.values(roster).forEach(p => { if (scene.setHouse && (p.house !== undefined || p.id !== myId)) scene.setHouse(p.id, p.house || null); }); } catch (e) {}   // Haeuser der Mitspieler: optionales Feld players[].house (nur bei erlaubter Sichtbarkeit)
   scene.setMyId && scene.setMyId(myId);
   const list = Object.values(roster).map(p => ({ id: p.id, name: p.name, skin: p.skin, character: p.character, connected: p.connected !== false }));
   const sig = JSON.stringify(list.map(p => [p.id, p.name, p.character, p.connected, p.skin ? p.skin.length : 0]));
@@ -1464,6 +1443,7 @@ socket.on('answer_submitted', ({ playerId, delta }) => {
   if (playerId === myId) { myPhase = 'waiting'; renderTotem(); }
   sceneLive(nameOf(playerId) + ' hat geantwortet');
 });
+function wrongAns(a, mode) { return !a.winner && !a.correct && !a.noAnswer && !a.skipped && mode !== 'closest'; }
 socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId, answers, correctAnswer, resultCount, solutionGrid }) => {
   if (mode === 'build') { if (window.mpBuildReveal) mpBuildReveal(answers, solutionGrid, correctAnswer); myPhase = 'idle'; return; }
   if (window.MGCraft && currentQ && currentQ.type === 'crafting' && correctAnswer) MGCraft.reveal(el('craft-host'), Object.assign({}, currentQ, { answer: correctAnswer }, resultCount ? { resultCount: resultCount } : {}));
@@ -1478,8 +1458,9 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
     const dev = (typeof a.deviationPct === 'number' && mode !== 'exact') ? ' (\u00b1' + Math.round(a.deviationPct) + ' %)' : '';
     const un = (currentQ && MGQ.unit(currentQ) && /^[-\d.,]+$/.test(String(a.text == null ? '' : a.text).trim())) ? ' ' + MGQ.unit(currentQ) : '';
     if (scene) {
-      scene.say(a.playerId, a.skipped ? 'Totem eingesetzt' : a.noAnswer ? 'Keine Antwort' : 'Die Antwort ist ' + String(a.text == null ? '' : a.text).slice(0, 30) + un + '!' + dev + (a.firstBuzzer && a.points > 0 ? ' \u00b7 +50 Glocke' : ''), a.winner ? 'correct' : (a.correct ? 'correct' : 'neutral'));
+      scene.say(a.playerId, a.skipped ? 'Totem eingesetzt' : a.noAnswer ? 'Keine Antwort' : 'Die Antwort ist ' + String(a.text == null ? '' : a.text).slice(0, 30) + un + '!' + dev + (a.firstBuzzer && a.points > 0 ? ' \u00b7 +50 Glocke' : ''), a.winner ? 'correct' : (a.correct ? 'correct' : (wrongAns(a, mode) ? 'wrong' : 'neutral')));
       if (a.winner) scene.react(a.playerId, 'correct');
+      else if (wrongAns(a, mode)) setTimeout(() => { try { scene && scene.react(a.playerId, 'wrong'); } catch (e) {} }, 350);   // gleiche Reaktion wie im Solo-Modus
     }
   });
   MGAudio.play(mode === 'none' || !Object.keys(wins).length ? 'wrong' : 'correct');
@@ -1564,7 +1545,7 @@ function renderHostUI() {
   hs.querySelectorAll('.toggle-row').forEach(row => {
     const key = row.getAttribute('data-key');
     row.querySelectorAll('.toggle-opt').forEach(b => {
-      const on = String(s[key] == null && key === 'wwe_open' ? false : s[key]) === b.getAttribute('data-v');
+      const on = String(s[key]) === b.getAttribute('data-v');
       b.classList.toggle('selected', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   });
@@ -1589,7 +1570,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('#host-settings .toggle-opt');
   if (!b) return;
   const key = b.parentElement.getAttribute('data-key'), v = b.getAttribute('data-v');
-  const val = (key === 'isPublic' || key === 'wwe_open') ? v === 'true' : key === 'wwe' ? v : (v === 'mixed' || v === 'easy' || v === 'medium' || v === 'hard') ? v : parseInt(v, 10);
+  const val = key === 'isPublic' ? v === 'true' : (v === 'mixed' || v === 'easy' || v === 'medium' || v === 'hard') ? v : parseInt(v, 10);
   pushSettings({ [key]: val });
 });
 document.addEventListener('change', (e) => {
@@ -1597,8 +1578,6 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'hs-pw') pushSettings({ password: e.target.value.trim() });
 });
 socket.on('settings_updated', (st) => applySettings(st));
-socket.on('joined', (d) => { if (wantWwe && d && d.hostId === d.playerId && !d.rejoined) { pushSettings({ wwe: 'only' }); } });
-window.addEventListener('load', () => { if (window.MGWwe) MGWwe.init({ socket, myId: () => myId, head, roster: () => roster, scene: () => scene, hide, show, toast: (t) => showToast(t, 2800) }); });
 socket.on('fpv_offer', (d) => { if (window.MGFpv) MGFpv.offer(d && d.by); });
 socket.on('fpv_state', (d) => { window.__fpvOn = (d && d.on) || []; document.querySelectorAll('.player-row[data-pid]').forEach((r) => { const pid = r.dataset.pid, has = !!r.querySelector('.fpv-tag'), want = window.__fpvOn.includes(pid); if (has && !want) r.querySelector('.fpv-tag').remove(); else if (!has && want) { const t = document.createElement('span'); t.className = 'fpv-tag'; t.title = TT('Ich-Ansicht an'); t.setAttribute('aria-label', TT('Ich-Ansicht an')); t.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; const pn = r.querySelector('.player-name'); if (pn) pn.appendChild(t); } }); });
 socket.on('pose', (d) => { if (scene && d && scene.setLook) scene.setLook(d.pid, d.yaw, d.pitch); });
@@ -1661,6 +1640,5 @@ requestPublicRooms();
 <script src="mg-craft-build.js"></script>
 <script src="mg-mp2.js"></script>
 <script src="mg-house.js"></script>
-<script src="mg-wwe.js"></script>
 </body>
 </html>

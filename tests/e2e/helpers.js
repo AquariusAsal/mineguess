@@ -14,7 +14,7 @@ function watch(page) {
   return errors;
 }
 /** Bekannte, harmlose Fehler ausfiltern (externe Dienste sind in Tests nicht erreichbar/erwuenscht). */
-const harmless = (e) => /firebase|gstatic|googleapis|spotify|accounts\.google|apis\.google|ERR_BLOCKED|favicon/i.test(e);
+const harmless = (e) => /firebase|gstatic|googleapis|spotify|accounts\.google|apis\.google|ERR_BLOCKED|favicon|ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED/i.test(e);
 const real = (errors) => errors.filter((e) => !harmless(e));
 
 /** Vor dem Laden: Tutorial als erledigt, Sprache setzen, optional weitere localStorage-Werte. */
@@ -188,7 +188,7 @@ async function noteExplanation(page, label) {
 }
 module.exports.noteExplanation = noteExplanation;
 
-/** n Spieler in einem Raum. opts: mode ('quiz'|'wwe'), viewport, lang. Rueckgabe { pages:[...], errs:[...], names:[...], close }. Spieler 0 ist Host. */
+/** n Spieler in einem Raum. opts: viewport, lang. Rueckgabe { pages:[...], errs:[...], names:[...], close }. Spieler 0 ist Host. */
 async function mpGroup(browser, n, opts = {}) {
   const o = { serviceWorkers: 'block', locale: 'de-DE' };
   if (opts.viewport) o.viewport = opts.viewport;
@@ -201,7 +201,6 @@ async function mpGroup(browser, n, opts = {}) {
   const close = async () => { for (const c of ctxs) await c.close().catch(() => {}); };
   try {
     await mpEnter(pages[0], names[0]);
-    if (opts.mode === 'wwe') await pages[0].locator('#mode-row [data-mode="wwe"]').click();
     await pages[0].locator('button[onclick="createRoom()"]').click();
     for (let i = 1; i < n; i++) {
       await mpEnter(pages[i], names[i]);

@@ -13,6 +13,7 @@ test('Hoeher oder Tiefer: 3 Herzen, Tasten/Buttons, Ergebnis-Reveal, Ende nach 3
   await expect(page.locator('#hl-hearts .hl-heart.full')).toHaveCount(3);
   await expect(page.locator('#hl-a .hl-val')).not.toHaveText('');
   await expect(page.locator('#hl-b .hl-q-mark')).toBeVisible();           // Wert von B verdeckt
+  await expect(page.locator('#hl-next')).toBeHidden();                     // F1: Weiter erst nach der Antwort
   let rounds = 0;
   while (!(await page.locator('#hl-end').isVisible()) && rounds < 60) {
     await expect(page.locator('#hl-btns')).toBeVisible();

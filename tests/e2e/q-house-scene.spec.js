@@ -70,7 +70,7 @@ test('Mitspieler-Haus in der Szene: public sichtbar fuer alle, friends nur fuer 
     await expectCounts('private', { F: false, S: false, K: false, G: false });
     await expectCounts('friends', { F: true, S: false, K: false, G: false });          // nur Freunde (Fremder, Blockierter, Gast nicht)
     await expectCounts('public', { F: true, S: true, K: false, G: true });             // oeffentlich: auch Fremde und Gast, nicht der Blockierte
-    await expectCounts('private', { F: false, S: false, K: false, G: false }, true);   // Widerruf im laufenden Raum: F8 (altes Haus bleibt bis zum Neubeitritt)
+    await expectCounts('private', { F: false, S: false, K: false, G: false });          // Widerruf im laufenden Raum: Haus verschwindet bei allen (F8 behoben)
     all.forEach((U) => expect(real(U.errors)).toEqual([]));
   } finally { for (const U of all) await U.ctx.close().catch(() => {}); }
 });
