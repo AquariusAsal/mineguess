@@ -2,11 +2,22 @@
    Ruhig, flach, Erdtöne. Ein Grün, ein Gold (Sieg/Akzent), eckige Kanten, Pixel-Akzent nur an Rahmen/Buttons. */
 
 @font-face { font-family:'Inter'; font-style:normal; font-weight:400 800; font-display:swap;
-  src:url('fonts/inter-400-800-latin.woff2') format('woff2'); }
+  src:url('fonts/inter-400-800-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Inter'; font-style:normal; font-weight:400 800; font-display:swap;   /* latin-ext: tuerkische Zeichen (g-breve, dotless i, s-cedilla ...), OFL */
+  src:url('fonts/inter-400-800-latin-ext.woff2') format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family:'Silkscreen'; font-style:normal; font-weight:400; font-display:swap;
-  src:url('fonts/silkscreen-400-latin.woff2') format('woff2'); }
+  src:url('fonts/silkscreen-400-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family:'Silkscreen'; font-style:normal; font-weight:700; font-display:swap;
-  src:url('fonts/silkscreen-700-latin.woff2') format('woff2'); }
+  src:url('fonts/silkscreen-700-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Tuerkisch: Silkscreen hat kein g-breve, dotless i, I-dot, s-cedilla; nur diese Zeichen kommen aus der freien (OFL) Pixelschrift Pixelify Sans, unter dem Namen Silkscreen */
+@font-face { font-family:'Silkscreen'; font-style:normal; font-weight:400; font-display:swap; unicode-range:U+011E-011F,U+0130-0131,U+015E-015F;
+  src:url('fonts/pixelify-400-700-latin-ext.woff2') format('woff2'); }
+@font-face { font-family:'Silkscreen'; font-style:normal; font-weight:700; font-display:swap; unicode-range:U+011E-011F,U+0130,U+015E-015F;
+  src:url('fonts/pixelify-400-700-latin-ext.woff2') format('woff2'); }
+@font-face { font-family:'Silkscreen'; font-style:normal; font-weight:400; font-display:swap; unicode-range:U+0131;
+  src:url('fonts/pixelify-400-700-latin.woff2') format('woff2'); }
+@font-face { font-family:'Silkscreen'; font-style:normal; font-weight:700; font-display:swap; unicode-range:U+0131;
+  src:url('fonts/pixelify-400-700-latin.woff2') format('woff2'); }
 
 :root {
   --bg:      #15171a;
@@ -75,7 +86,6 @@ img.mg-banner.mgb-light, header h1 img.mg-banner.mgb-light { display:none !impor
 html header, html .mg-nav { min-height:calc(72px + var(--safe-t, 0px)); }
 @media (max-width:1024px) { .mg-logo img.mg-banner, img.mg-banner, header h1 img.mg-banner { height:48px !important; } html header, html .mg-nav { min-height:calc(62px + var(--safe-t, 0px)); } }
 @media (max-width:640px) { .mg-logo img.mg-banner, img.mg-banner, header h1 img.mg-banner { height:44px !important; } html header, html .mg-nav { height:auto; min-height:calc(58px + var(--safe-t, 0px)); } }
-.mgl-light .mgl-skip { color:#10192e; text-shadow:none; opacity:1; animation:none; }
 .mg-nav-links { display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:flex-end; }
 .mg-nav-link { color:var(--muted); text-decoration:none; font-size:.9rem; font-weight:600; padding:0 12px;
   min-height:44px; display:inline-flex; align-items:center; border-radius:var(--r); }
@@ -798,38 +808,6 @@ html[data-contrast="high"] .btn, html[data-contrast="high"] .card, html[data-con
 .sc-cmp { display:grid; gap:6px; margin:10px 0; } .sc-priv2 { display:grid; gap:6px; margin-bottom:12px; }
 @media (max-width:640px) { .sc-duel-res { grid-template-columns:1fr; } }
 
-/* Lade-Bildschirm (mg-loader.js, nur Spiel und Multiplayer) */
-.mgl { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:0; background:#0e1116; opacity:1; transition:opacity .3s ease; cursor:pointer; overflow:hidden; }
-.mgl.mgl-light { background:#d6d6d6; }
-.mgl[hidden] { display:none; }
-.mgl.mgl-out { opacity:0; pointer-events:none; }
-.mgl-box { position:relative; width:100%; max-width:min(100vw,960px); display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; text-align:center; gap:10px; margin-bottom:12vh; }
-.mgl-gif { display:block; width:min(100%, calc((100vh - 230px) * 1.7778)); height:auto; aspect-ratio:640/360; object-fit:contain; -webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent); mask-composite:intersect; }
-.mgl-xp { position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); width:min(86vw,520px); display:grid; gap:8px; justify-items:center; }
-.mgl-status { font-family:var(--font-px); font-size:.9rem; letter-spacing:.12em; color:#7ff0c8; text-transform:none; text-shadow:2px 2px 0 #02060a; }
-.mgl-bar { display:grid; grid-template-columns:repeat(20,1fr); gap:2px; width:100%; padding:3px; box-sizing:border-box; background:#0b1230; border:2px solid #4fd1b0; }
-.mgl-bar i { height:12px; background:#1a2550; }
-.mgl-bar i.on { background:#3ee08f; box-shadow:inset 0 2px 0 #9dffd0, inset 0 -3px 0 #1e9e6a; }
-.mgl-light .mgl-status { color:#10192e; text-shadow:none; }
-.mgl-light .mgl-bar { background:#0f1a3a; border:2px solid #10192e; }
-.mgl-light .mgl-bar i { background:#24336a; box-shadow:inset 0 0 0 1px #10192e; }
-.mgl-light .mgl-bar i.on { background:#2fc27d; box-shadow:inset 0 0 0 1px #10192e, inset 0 2px 0 #8cf2c0; }
-.mgl-err { display:grid; gap:10px; justify-items:center; padding:12px; margin:0 16px; background:rgba(0,0,0,.8); color:#fff; border:2px solid #ffb199; border-radius:var(--r); } .mgl-err[hidden] { display:none; }
-.mgl-err .btn { min-height:44px; }
-@media (prefers-reduced-motion: reduce) { .mgl { transition:none; } }
-[data-motion="reduce"] .mgl { transition:none; }
-[data-contrast="high"] .mgl-bar i { background:#333; } [data-contrast="high"] .mgl-bar i.on { background:#8ee35c; box-shadow:none; }
-.mgl-skip { margin-top:6px; min-height:44px; padding:6px 14px; background:none; border:0; color:#e4e4e4; text-decoration:underline; text-shadow:1px 1px 0 #000; font:inherit; font-size:.85rem; cursor:pointer; }
-.mgl-skip:focus-visible { outline:3px solid #ffff55; outline-offset:2px; } [data-contrast="high"] .mgl-skip { color:#fff; }
-.mgl { cursor:pointer; }
-
-/* "tap to skip": Pixelschrift, dezent, unten mittig */
-.mgl-skip { position:fixed; left:50%; bottom:calc(22px + var(--safe-b, 0px)); transform:translateX(-50%); margin:0; z-index:2; font-family:var(--font-px); font-size:.8rem; letter-spacing:.06em; text-decoration:none; text-transform:lowercase; color:#fff; opacity:.55; animation:mglSkip 1.8s ease-in-out infinite alternate; }
-@keyframes mglSkip { from { opacity:.4; } to { opacity:.7; } }
-@media (prefers-reduced-motion: reduce) { .mgl-skip { animation:none; } }
-[data-motion="reduce"] .mgl-skip { animation:none; }
-[data-contrast="high"] .mgl-skip { opacity:1; animation:none; text-decoration:underline; }
-
 /* Raum-Einladungen */
 .mp2-invites { position:fixed; left:50%; top:calc(12px + var(--safe-t, 0px)); transform:translateX(-50%); z-index:1700; width:min(460px,calc(100vw - 24px)); display:grid; gap:8px; }
 .mp2-inv { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 12px; background:var(--bg1); border:2px solid var(--gold); border-radius:var(--r); font-size:.9rem; }
@@ -1036,3 +1014,45 @@ html[data-contrast="high"] .mgs-cat.on { outline:3px solid currentColor; }
 @media (max-width:700px) { .mgs-sidehead .mg-close { display:inline-block; } }
 #mg-settings select.form-input { background:var(--bg); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); min-height:38px; padding:2px 8px; font:600 .85rem var(--font); }
 
+
+/* Sprachmenue (DE / EN / TR) */
+.mg-lang-menu { position:fixed; z-index:2200; display:flex; flex-direction:column; min-width:170px; padding:4px; background:var(--bg1); border:2px solid var(--border2); box-shadow:0 6px 18px rgba(0,0,0,.45); }
+.mg-lang-item { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 12px; background:transparent; color:var(--text, inherit); border:0; font:inherit; font-weight:600; text-align:left; cursor:pointer; }
+.mg-lang-item:hover, .mg-lang-item:focus-visible { background:var(--bg2); outline:none; }
+.mg-lang-item:focus-visible { box-shadow:inset 0 0 0 2px var(--gold, #fc3); }
+.mg-lang-item.on { color:var(--gold, #fc3); }
+.mg-lang-item .mg-flag { width:24px; height:16px; border:1px solid rgba(0,0,0,.45); box-sizing:content-box; flex-shrink:0; }
+
+/* ── Runde 50: Autovervollstaendigung (mg-ac.js) ── */
+.mg-ac-wrap { position:relative; width:100%; }
+.mg-ac { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:40; max-height:min(340px,45vh); overflow-y:auto; background:var(--bg2); border:2px solid var(--border2); border-radius:var(--r); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.mg-ac[hidden] { display:none !important; }
+.mg-ac-item { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 14px; font-size:1.05rem; color:var(--text); cursor:pointer; border-bottom:1px solid var(--border); }
+.mg-ac-item:last-child { border-bottom:0; }
+.mg-ac-item img { width:28px; height:28px; object-fit:contain; image-rendering:pixelated; flex:0 0 auto; }
+.mg-ac-item:hover, .mg-ac-item.selected { background:var(--bg1); box-shadow:inset 4px 0 0 var(--green); }
+.mg-ac-item.selected { outline:2px solid var(--green); outline-offset:-2px; }
+[data-contrast="high"] .mg-ac { border-color:#fff; } [data-contrast="high"] .mg-ac-item.selected { outline-color:#ff0; }
+/* Runde 50: Schwebende Knoepfe (Ich-Ansicht, Emotes) auf dem Handy unten in den Ecken, damit sie keinen Fragetext verdecken */
+@media (max-width:640px) { .fpv-btn { top:auto; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:10px; min-width:48px; width:52px; height:52px; padding:0; justify-content:center; border-radius:50%; } }
+
+/* ── Runde 50: Profil im Stil der Einstellungen (Seitenleiste links, Inhalt rechts; Mobil: Chip-Leiste oben) ── */
+.sc-top { background:var(--bg1); }
+.sc-top h2 { font-family:var(--font-px); font-size:1.05rem; }
+@media (min-width:701px) {
+  .sc-bodywrap { padding:0; }
+  #sc-body { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100%; align-items:stretch; }
+  #sc-body > .sc-tabs { grid-column:1; grid-row:1 / span 4; flex-direction:column; align-items:stretch; gap:4px; padding:14px; background:var(--bg2); border-bottom:0; border-right:2px solid var(--border); overflow:visible; }
+  #sc-body > .sc-tabs .sc-tab { display:flex; align-items:center; min-height:44px; padding:6px 10px; border:2px solid transparent; border-radius:var(--r); text-align:left; font:600 .9rem var(--font); color:var(--text); }
+  #sc-body > .sc-tabs .sc-tab:hover { background:var(--bg3); }
+  #sc-body > .sc-tabs .sc-tab.on { background:var(--bg1); border-color:var(--green); border-bottom-color:var(--green); }
+  #sc-body > :not(.sc-tabs) { grid-column:2; padding-left:18px; padding-right:18px; }
+  #sc-body > .sc-sub, #sc-body > #sc-p { margin:0; }
+  #sc-body > .sc-sub { padding-top:14px; }
+  #sc-body > #sc-p { padding-top:14px; padding-bottom:18px; }
+}
+@media (max-width:700px) {
+  .sc-tabs { gap:6px; padding-bottom:8px; }
+  .sc-tab { border:2px solid var(--border2); border-radius:var(--r); border-bottom-width:2px; min-height:44px; }
+  .sc-tab.on { background:var(--bg1); border-color:var(--green); border-bottom-color:var(--green); }
+}

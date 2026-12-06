@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script src="mg-i18n.js"></script>
 <script src="mg-qen.js"></script>
+<script src="mg-ac.js"></script>
 <meta name="theme-color" content="#15171a">
 <meta name="description" content="MineGuess Multiplayer: Räume bis 8 Spieler, Glocke, Teams und Bau-Runden. Inoffizielles Minecraft-Quiz.">
 <meta property="og:type" content="website">
@@ -273,11 +274,38 @@
       .buzzer-btn { height:84px; min-height:84px; }
       #mp-cd-num { font-size:5rem; }
     }
+
+    /* ── Runde 50: weniger gleichzeitig sichtbar, Frage und Antwort im Vordergrund ── */
+    .mp-fold { border:2px solid var(--border); border-radius:var(--r); padding:0; margin:12px 0; background:var(--bg1); }
+    .mp-fold > summary { min-height:48px; display:flex; align-items:center; padding:8px 14px; cursor:pointer; font:700 .85rem var(--font); color:var(--muted); letter-spacing:.04em; text-transform:uppercase; list-style:none; }
+    .mp-fold > summary::-webkit-details-marker { display:none; }
+    .mp-fold > summary::after { content:'+'; margin-left:auto; font:700 1.2rem var(--font-px); }
+    .mp-fold[open] > summary::after { content:'−'; }
+    .mp-fold > summary:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+    .mp-fold > *:not(summary) { margin:0 14px 14px; }
+    #mp-host-fold:has(#host-settings[hidden]) { display:none; }
+    #mp-host-fold .host-settings { border:0; padding:0; background:none; }
+    #question-text { font-size:clamp(1.35rem,4.4vw,2rem); line-height:1.3; }
+    #mp-scene .mg-scene { aspect-ratio:16/9; max-height:300px; }
+    body.scene-off:not(.fpv-on) #mp-scene { display:none !important; }
+    .scene-toggle { margin-left:auto; min-height:36px; padding:4px 10px; font-size:.8rem; }
+    #num-input, #entity-input { font-size:1.3rem; min-height:60px; }
+    .btn-ok { min-height:60px; font-size:1.1rem; }
+    .num-row .mg-ac-wrap { flex:1; min-width:0; }
+    .entity-opt { min-height:52px; font-size:1.05rem; }
+    @media (max-width:640px) { #mp-scene .mg-scene { aspect-ratio:16/10; max-height:30vh; min-height:150px; } #question-text { font-size:1.3rem; margin-bottom:12px; } }
+    /* ── Runde 51: Erstellen / Beitreten als zwei grosse Karten, Privat als dritte, kleinere Zeile ── */
+    .tab-bar { display:grid; grid-template-columns:1fr 1fr; gap:10px; border:0; border-radius:0; overflow:visible; margin-bottom:22px; }
+    .tab-bar .tab-btn { min-height:76px; font-size:1.15rem; font-weight:700; border:2px solid var(--border2); border-radius:var(--r); background:var(--bg1); color:var(--text); }
+    .tab-bar .tab-btn + .tab-btn { border-left:2px solid var(--border2); }
+    .tab-bar .tab-btn.active { background:var(--green); border-color:var(--green); color:var(--on-green); }
+    .tab-bar .tab-btn:last-child { grid-column:1 / -1; min-height:48px; font-size:.95rem; font-weight:600; color:var(--muted); }
+    .tab-bar .tab-btn:last-child.active { color:var(--on-green); }
+    .form-group { margin-bottom:18px; }
+    #spotify-slot { display:none; }   /* Musik nur ueber die Einstellungen */
   </style>
 </head>
 <body>
-<div id="mg-loader" class="mgl" role="status" aria-live="polite" aria-label="MineGuess lädt" hidden></div>
-<script src="mg-loader.js"></script>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 
 <header class="mg-nav">
@@ -305,10 +333,10 @@
       <label class="form-label" for="input-name">Dein Name</label>
       <input class="form-input" type="text" id="input-name" placeholder="SteveXL" maxlength="20" autocomplete="nickname"/>
     </div>
-    <div class="skin-box">
-      <div class="form-label" style="margin-bottom:6px">Dein Kopf (optional)</div>
+    <details class="skin-box mp-fold">
+      <summary>Dein Kopf (optional)</summary>
       <div id="skin-box"></div>
-    </div>
+    </details>
     <div class="tab-bar" role="tablist" aria-label="Raum-Optionen">
       <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-create" id="tabbtn-create" onclick="switchTab('create')">Erstellen</button>
       <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-public" id="tabbtn-public" onclick="switchTab('public')">Öffentlich</button>
@@ -341,15 +369,13 @@
         <input class="form-input" type="text" id="input-create-pw" placeholder="Passwort" maxlength="20" autocomplete="off"/>
       </div>
       <!-- Kategorien-Filter (für alle Hosts) -->
-      <div class="form-group" id="cat-filter-group">
-        <span class="form-label" style="display:flex;align-items:center;gap:8px">
-          Kategorien-Filter
-        </span>
+      <details class="form-group mp-fold" id="cat-filter-group">
+        <summary>Kategorien-Filter</summary>
         <div id="cat-filter-unlocked">
           <div style="display:flex;flex-wrap:wrap;gap:6px" id="cat-chips"></div>
           <div style="font-size:.78rem;color:var(--muted);margin-top:8px">Nichts gewählt = alle Kategorien</div>
         </div>
-      </div>
+      </details>
       <button class="btn-primary" onclick="createRoom()">Raum erstellen</button>
     </div>
 
@@ -384,10 +410,16 @@
       <div class="room-code-val" id="lobby-code">---</div>
       <button class="copy-btn" onclick="copyRoomCode()">Code kopieren</button>
     </div>
+    <div class="players-list" id="lobby-players"></div>
+    <div class="lobby-actions">
+      <button id="btn-ready" class="btn-primary" aria-pressed="false" onclick="toggleReady()">Bereit</button>
+      <div id="ready-status">Warte auf alle Spieler …</div>
+    </div>
     <div id="settings-summary" class="settings-summary" aria-live="polite"></div>
+    <details class="mp-fold" id="mp-host-fold">
+      <summary>Raum-Einstellungen (Host)</summary>
     <div id="host-settings" class="host-settings" hidden>
-      <h3 class="hs-title">Raum-Einstellungen (Host)</h3>
-      <div class="hs-row"><span class="form-label" id="hs-l-rounds">Runden</span><div class="toggle-row" role="group" aria-labelledby="hs-l-rounds" data-key="rounds">
+            <div class="hs-row"><span class="form-label" id="hs-l-rounds">Runden</span><div class="toggle-row" role="group" aria-labelledby="hs-l-rounds" data-key="rounds">
         <button type="button" class="toggle-opt" data-v="10">10</button><button type="button" class="toggle-opt" data-v="25">25</button><button type="button" class="toggle-opt" data-v="50">50</button><button type="button" class="toggle-opt" data-v="100">100</button></div></div>
       <div class="hs-row"><span class="form-label" id="hs-l-time">Antwortzeit</span><div class="toggle-row" role="group" aria-labelledby="hs-l-time" data-key="answerTime">
         <button type="button" class="toggle-opt" data-v="8">8 s</button><button type="button" class="toggle-opt" data-v="10">10 s</button><button type="button" class="toggle-opt" data-v="15">15 s</button></div></div>
@@ -400,11 +432,7 @@
       <div class="hs-row"><label class="form-label" for="hs-pw">Passwort (privat)</label><input id="hs-pw" class="form-input" type="text" maxlength="20" autocomplete="off" placeholder="leer = keins"></div>
       <div class="hs-row"><span class="form-label">Kategorien (nichts gewählt = alle)</span><div id="hs-cats" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
     </div>
-    <div class="players-list" id="lobby-players"></div>
-    <div class="lobby-actions">
-      <button id="btn-ready" class="btn-primary" aria-pressed="false" onclick="toggleReady()">Bereit</button>
-      <div id="ready-status">Warte auf alle Spieler …</div>
-    </div>
+    </details>
   </div>
 </div>
 
@@ -418,6 +446,7 @@
   <div class="card" style="margin-top:14px">
     <div class="q-head">
       <span class="category-pill" id="q-category">Kategorie</span>
+      <button type="button" class="btn btn-ghost scene-toggle" id="scene-toggle" aria-pressed="false">Szene ausblenden</button>
       <span class="round-counter" id="round-counter" style="display:none">Runde&nbsp;<span id="round-num">1</span>/<span id="round-max">10</span></span>
     </div>
     <div id="question-text">Warte auf Frage …</div>
@@ -637,7 +666,7 @@ document.addEventListener('click', (e) => {
 });
 function createRoom() {
   const name     = el('input-name').value.trim() || 'Spieler';
-  const roomName = el('input-room-name').value.trim() || (((window.MGI18n && MGI18n.lang) || (function () { try { return localStorage.getItem('mg_lang'); } catch (e) { return 'de'; } })()) === 'en' ? name + "'s room" : name + 's Raum');
+  const roomName = el('input-room-name').value.trim() || ((l) => l === 'en' ? name + "'s room" : l === 'tr' ? name + ' odası' : name + 's Raum')((window.MGI18n && MGI18n.lang) || (function () { try { return localStorage.getItem('mg_lang'); } catch (e) { return 'de'; } })());
   const password = roomIsPublic ? null : (el('input-create-pw').value.trim() || null);
   const cats     = (selectedCats.size > 0) ? [...selectedCats] : null;
   socket.emit('create_room', { rounds: selectedRounds, playerName: name, displayName: roomName, isPublic: roomIsPublic, password, categories: cats, skin: mySkin(), character: myChar() });
@@ -656,7 +685,20 @@ function joinPrivateRoom() {
 }
 
 let myReady    = false;
-const TT = (t) => (window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t;   // Text in der gewaehlten Sprache (Woerterbuch i18n-en.json)
+const TT = (t) => (window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t;
+// Antwortname in der aktiven Sprache (Optionen der Frage, sonst Namensliste answers.<lang>.json) und Satz ueber das Woerterbuch (EN/TR)
+function locAns(txt) {
+  const s = String(txt == null ? '' : txt);
+  if (!window.MGQ || !MGQ.en || !s) return s;
+  const q = currentQ, lq = q && q[MGQ.lang];
+  if (q && lq) {
+    const lo = lq.options || lq.choices, de = q.options || q.choices;
+    if (Array.isArray(lo) && Array.isArray(de)) { const i = de.indexOf(s); if (i >= 0 && lo[i]) return lo[i]; }
+    if (q.answer != null && String(q.answer) === s && lq.answer) return lq.answer;
+  }
+  return MGQ.loc ? MGQ.loc(s) : s;
+}
+const ansSay = (txt, extra) => TT('Die Antwort ist ' + locAns(txt) + (extra || '') + '!');   // Text in der gewaehlten Sprache (Woerterbuch i18n-en.json)
 let selectedCats = new Set();
 MGQ.ready.then(() => { if (MGQ.en && selectedCats.size === 0 && typeof buildCatChips === 'function') { try { buildCatChips(); } catch (e) {} } });   // Kategorienamen EN, sobald geladen
 
@@ -1047,7 +1089,7 @@ function buildAnswerInput(q) {
     const names = (q.choices || q.options).slice(0, 2), deOpts = (q.choices || q.options);
     const host = document.createElement('div'); host.id = 'choice-host';
     inner.appendChild(host);
-    let btns; btns = MGIcon.choiceButtons(host, names, (n) => { submitAnswer(n); if (btns && btns.lock) btns.lock('Antwort abgegeben: ' + n); }, { tf: q.fmt === 'tf', label: (n) => MGQ.optEn(q.en && (q.en.options || q.en.choices), deOpts, n) });
+    let btns; btns = MGIcon.choiceButtons(host, names, (n) => { submitAnswer(n); if (btns && btns.lock) btns.lock(TT('Antwort abgegeben: ' + locAns(n))); }, { tf: q.fmt === 'tf', label: (n) => MGQ.optEn(q[MGQ.lang] && ((q[MGQ.lang] || {}).options || (q[MGQ.lang] || {}).choices), deOpts, n) });
     choiceKeys = (e) => {
       if (myPhase !== 'answering') return;
       const t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA') return;
@@ -1071,7 +1113,7 @@ function buildAnswerInput(q) {
       im.src = (window.MGIcon ? MGIcon.base + MGIcon.forLabel(opt, '') : 'assets/mc/item/barrier') + '.png';
       im.onerror = function () { this.onerror = null; this.src = 'assets/mc/item/barrier.png'; };
       btn.appendChild(im);
-      btn.appendChild(document.createTextNode(MGQ.optEn(q.en && q.en.options, opts, opt)));
+      btn.appendChild(document.createTextNode(MGQ.optEn(q[MGQ.lang] && q[MGQ.lang].options, opts, opt)));
       btn.style.display = 'inline-flex'; btn.style.alignItems = 'center'; btn.style.gap = '8px';
       btn.dataset.opt = opt;
       btn.onclick = () => submitAnswer(opt);
@@ -1079,6 +1121,7 @@ function buildAnswerInput(q) {
     });
     el('entity-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(el('entity-input').value); });
     el('entity-input').addEventListener('input', sendTyping);
+    if (window.MGAc) MGAc.attach(el('entity-input'), { cat: () => (q && q.category) || '', enabled: () => true, onPick: (v) => submitAnswer(v) });
   }
 }
 
@@ -1113,7 +1156,8 @@ socket.on('answer_broadcast', ({ playerId, playerName, correct, submitted, score
 
 // ── Result ────────────────────────────────────────────────────────────────────
 let nextInterval = null;
-socket.on('result', ({ answer, funFact, scores, nextIn, winnerId, resultCount, en: resEn }) => {
+socket.on('result', ({ answer, funFact, scores, nextIn, winnerId, resultCount, en: resEnX, tr: resTr }) => {
+  const resEn = MGQ.lang === 'tr' ? resTr : resEnX;
   if (MGQ.en && resEn) { if (resEn.answer) answer = resEn.answer; if (resEn.funFact) funFact = resEn.funFact; }   // englische Aufloesung
   if (window.MGCraft && currentQ && currentQ.type === 'crafting') MGCraft.reveal(el('craft-host'), Object.assign({}, currentQ, { answer: answer }, resultCount ? { resultCount: resultCount } : {}));
   ensureGameScreen();
@@ -1336,25 +1380,26 @@ function giveAnswer(playerId, text, correct, delta, unit) {
     if (delta < 0) penaltyTotal[playerId] = (penaltyTotal[playerId] || 0) + Math.abs(delta);
   }
   const shown = String(text == null ? '' : text).slice(0, 40);
-  const line = 'Die Antwort ist ' + shown + (unit && /^[-\d.,]+$/.test(shown) ? ' ' + unit : '') + '!';
+  const uLoc = (currentQ && MGQ.unit(currentQ)) || unit;   // Einheit in der aktiven Sprache (Server liefert Deutsch)
+  const line = ansSay(shown, uLoc && /^[-\d.,]+$/.test(shown) ? ' ' + uLoc : '');
   if (scene) {
     scene.say(playerId, line, correct ? 'correct' : 'wrong');
     setTimeout(() => scene && scene.react(playerId, correct ? 'correct' : 'wrong'), 350);
   }
-  sceneLive(nameOf(playerId) + ': ' + line + (correct ? ' Richtig.' : ' Falsch.') + (typeof delta === 'number' && delta ? ' ' + fmtDelta(delta) + ' Punkte.' : ''));
+  sceneLive(nameOf(playerId) + ': ' + line + ' ' + (correct ? TT('Richtig.') : TT('Falsch.')) + (typeof delta === 'number' && delta ? ' ' + fmtDelta(delta) + ' ' + TT('Punkte.') : ''));
 }
 socket.on('answer_given', (d) => giveAnswer(d.playerId, d.text, d.correct, d.delta, d.unit));
 socket.on('answer_timeout', ({ playerId, delta }) => {
   if (typeof delta === 'number') { deltas[playerId] = delta; }
   MGAudio.play('wrong');
-  if (scene) { scene.say(playerId, 'Zeit abgelaufen', 'wrong'); scene.react(playerId, 'timeout'); }
+  if (scene) { scene.say(playerId, TT('Zeit abgelaufen'), 'wrong'); scene.react(playerId, 'timeout'); }
   sceneLive(nameOf(playerId) + ': Zeit abgelaufen');
 });
 // Fallback für Server ohne answer_given
 socket.on('answer_broadcast', ({ playerId, correct, submitted, timeout, delta }) => {
   setTimeout(() => {
     if (lastGiven[playerId] && Date.now() - lastGiven[playerId] < 1500) return;
-    if (timeout) { if (scene) { scene.say(playerId, 'Zeit abgelaufen', 'wrong'); scene.react(playerId, 'timeout'); } return; }
+    if (timeout) { if (scene) { scene.say(playerId, TT('Zeit abgelaufen'), 'wrong'); scene.react(playerId, 'timeout'); } return; }
     if (submitted) giveAnswer(playerId, submitted, correct, delta, null);
   }, 120);
 });
@@ -1379,8 +1424,8 @@ socket.on('scene', (s) => {
   if (s.buzzedId) { lastBuzz = { id: s.buzzedId, t: Date.now() }; scene.buzz(s.buzzedId); if (!s.speech) scene.think(s.buzzedId, !!s.typingId || true); }
   if (s.speech && s.speech.playerId) {
     const sp = s.speech;
-    if (sp.timeout) scene.say(sp.playerId, 'Zeit abgelaufen', 'wrong');
-    else scene.say(sp.playerId, 'Die Antwort ist ' + String(sp.text || '').slice(0, 40) + '!', sp.correct ? 'correct' : 'wrong');
+    if (sp.timeout) scene.say(sp.playerId, TT('Zeit abgelaufen'), 'wrong');
+    else scene.say(sp.playerId, ansSay(String(sp.text || '').slice(0, 40)), sp.correct ? 'correct' : 'wrong');
   }
 });
 socket.on('player_joined', ({ player }) => { if (player) { roster[player.id] = player; syncRoster(); sceneSync(); } });
@@ -1439,9 +1484,9 @@ socket.on('answer_phase', ({ firstBuzzerId: fb, endsIn, answered }) => {
 socket.on('answer_submitted', ({ playerId, delta }) => {
   answeredIds[playerId] = 1;
   if (typeof delta === 'number' && delta < 0) { deltas[playerId] = delta; penaltyTotal[playerId] = (penaltyTotal[playerId] || 0) + Math.abs(delta); }
-  if (scene && playerId !== myId) scene.say(playerId, 'hat geantwortet', 'neutral');
+  if (scene && playerId !== myId) scene.say(playerId, TT('hat geantwortet'), 'neutral');
   if (playerId === myId) { myPhase = 'waiting'; renderTotem(); }
-  sceneLive(nameOf(playerId) + ' hat geantwortet');
+  sceneLive(TT(nameOf(playerId) + ' hat geantwortet'));
 });
 function wrongAns(a, mode) { return !a.winner && !a.correct && !a.noAnswer && !a.skipped && mode !== 'closest'; }
 socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId, answers, correctAnswer, resultCount, solutionGrid }) => {
@@ -1458,7 +1503,7 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
     const dev = (typeof a.deviationPct === 'number' && mode !== 'exact') ? ' (\u00b1' + Math.round(a.deviationPct) + ' %)' : '';
     const un = (currentQ && MGQ.unit(currentQ) && /^[-\d.,]+$/.test(String(a.text == null ? '' : a.text).trim())) ? ' ' + MGQ.unit(currentQ) : '';
     if (scene) {
-      scene.say(a.playerId, a.skipped ? 'Totem eingesetzt' : a.noAnswer ? 'Keine Antwort' : 'Die Antwort ist ' + String(a.text == null ? '' : a.text).slice(0, 30) + un + '!' + dev + (a.firstBuzzer && a.points > 0 ? ' \u00b7 +50 Glocke' : ''), a.winner ? 'correct' : (a.correct ? 'correct' : (wrongAns(a, mode) ? 'wrong' : 'neutral')));
+      scene.say(a.playerId, a.skipped ? TT('Totem eingesetzt') : a.noAnswer ? TT('Keine Antwort') : ansSay(String(a.text == null ? '' : a.text).slice(0, 30), un) + dev + (a.firstBuzzer && a.points > 0 ? ' \u00b7 ' + TT('+50 Glocke') : ''), a.winner ? 'correct' : (a.correct ? 'correct' : (wrongAns(a, mode) ? 'wrong' : 'neutral')));
       if (a.winner) scene.react(a.playerId, 'correct');
       else if (wrongAns(a, mode)) setTimeout(() => { try { scene && scene.react(a.playerId, 'wrong'); } catch (e) {} }, 350);   // gleiche Reaktion wie im Solo-Modus
     }
@@ -1474,7 +1519,7 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
 });
 socket.on('totem_used', ({ playerId, playerName }) => {
   if (playerId === myId) MGAudio.play('joker');
-  if (scene) { scene.say(playerId, 'Totem!', 'neutral'); scene.react(playerId, 'correct'); try { scene.totemGlow(); } catch (e) {} }   // wie Jubeln beim Gewinner
+  if (scene) { scene.say(playerId, TT('Totem!'), 'neutral'); scene.react(playerId, 'correct'); try { scene.totemGlow(); } catch (e) {} }   // wie Jubeln beim Gewinner
   if (roster[playerId]) roster[playerId].totem = false;
   renderTotem();
   showToast((playerName || nameOf(playerId)) + ' setzt das Totem ein', 2500);
@@ -1524,7 +1569,7 @@ socket.on('room_state', (s) => { if (s && s.maxRounds) { maxRounds = s.maxRounds
 socket.on('question', () => { answeredIds = {}; firstBuzzerId = null; closeOffer(); renderTotem(); });
 
 try {
-  MGBadges.onUnlock = (b) => showToast('Abzeichen: ' + b.name, 3500);
+  MGBadges.onUnlock = (b) => showToast(TT('Abzeichen:') + ' ' + TT(b.name), 3500);
 } catch (e) {}
 
 // ── Runde 20 Block 3: Host-Einstellungen, Votekick, Revanche ──
@@ -1640,5 +1685,15 @@ requestPublicRooms();
 <script src="mg-craft-build.js"></script>
 <script src="mg-mp2.js"></script>
 <script src="mg-house.js"></script>
+<script>
+(function(){
+  var b = document.getElementById('scene-toggle'); if (!b) return;
+  function t(s){ return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+  function apply(off){ document.body.classList.toggle('scene-off', off); b.setAttribute('aria-pressed', off ? 'true' : 'false'); b.textContent = t(off ? 'Szene einblenden' : 'Szene ausblenden'); }
+  var off = false; try { off = localStorage.getItem('mg_scene_off') === '1'; } catch (e) {}
+  apply(off);
+  b.addEventListener('click', function(){ off = !off; try { localStorage.setItem('mg_scene_off', off ? '1' : '0'); } catch (e) {} apply(off); });
+})();
+</script>
 </body>
 </html>

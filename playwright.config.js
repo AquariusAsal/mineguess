@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const PORT = 3991;
+const PORT = Number(process.env.E2E_PORT) || 3991;   // eigener Port moeglich, falls 3991 von anderen Laeufen belegt ist
 const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-e2e-'));
 const chromePath = process.env.CHROME || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p));
 const launchOptions = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
