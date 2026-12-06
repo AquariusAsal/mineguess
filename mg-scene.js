@@ -929,7 +929,7 @@
       R.draw(this.geo.table, M.mul(M.t(0, 13, 0), M.s(tsc, 1, tsc)), top, tint);
       var lx = [-9 * tsc, 9 * tsc], lz = [-9 * tsc, 9 * tsc];
       for (i = 0; i < 4; i++) R.draw(this.geo.leg, M.t(lx[i & 1], 6, lz[i >> 1]), side, this.tex.side ? [1, 1, 1] : [0.55, 0.45, 0.22]);
-      this.drawTableItems(tsc); this.drawHouses();
+      this.drawHouses();   // Tisch-Items (Karte, Buch, Kompass, Totem) auf Wunsch des Auftraggebers entfernt: Tischplatte bleibt frei
       if (this.solo) {
         /* Tischplatte bleibt frei */
       } else {
