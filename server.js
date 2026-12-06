@@ -112,6 +112,7 @@ app.use((req, res, next) => {
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
   if (/[\\\0%]|\/\/|(^|\/)\.{1,2}(\/|$)/.test(p) || path.posix.normalize(p) !== p) return res.status(404).end();   // nicht kanonisch
   if (p === '/' || p === '/health' || p === '/premium.html' || p.startsWith('/api/') || p.startsWith('/socket.io/')) return next();
+  if (p === '/questions.tr.json') return next();                  // tuerkische Fragen (Schluessel = Frage-ID)
   if (p === '/questions.en.json') return next();                  // englische Fragen (Schluessel = Frage-ID)
   if (ROOT_FILE.test(p) && !ROOT_DENY.test(p)) return next();
   if (ALLOWED_DIRS.test(p) && !/(^|\/)\./.test(p)) return next();
@@ -833,6 +834,39 @@ function buildOptions(q) {
   }
   return shuffle([q.answer, ...picks]);
 }
+// Tuerkische Fassung (questions.tr.json): haengt q.tr an jede Frage (null/fehlend = keine tuerkische Fassung); Antwortpruefung nimmt DE, EN und TR
+const TR_NAME = new Map();      // deutscher Antworttext -> tuerkischer Antworttext (fuer Optionslisten im Multiplayer)
+try {
+  const trFile = JSON.parse(fs.readFileSync(path.join(__dirname, 'questions.tr.json'), 'utf8'));
+  let nTr = 0;
+  allQuestions.forEach(q => { const t = trFile.q && trFile.q[q.id]; q.tr = t || null; if (t) { nTr++; if (q.type !== 'number' && q.answer && t.answer) TR_NAME.set(q.answer, t.answer); } });
+  log('info', 'questions_tr_loaded', { withTr: nTr });
+} catch (e) { log('warn', 'questions_tr_missing', {}); }
+// Namensliste je Kategorie fuer die Autovervollstaendigung (Freitext-Antworten). Volle Liste der Kategorie,
+// NICHT auf eine Frage gefiltert, enthaelt keine Loesung zu einer bestimmten Frage. Der Client nutzt sie nicht in Ranked/Hardcore/Challenge.
+let NAMES_CACHE = null;
+function namesIndex() {
+  if (NAMES_CACHE) return NAMES_CACHE;
+  const out = { de: {}, en: {}, tr: {} };
+  try {
+    const f = JSON.parse(fs.readFileSync(path.join(__dirname, 'assets/mc/names.json'), 'utf8'));   // erzeugt von tools/gen-names.js
+    Object.keys(f.categories || {}).forEach(c => { for (const l of ['de', 'en', 'tr']) { const arr = f.categories[c][l]; if (Array.isArray(arr) && arr.length) out[l][c] = arr; } });
+  } catch (e) { log('warn', 'names_missing', {}); }
+  NAMES_CACHE = out;
+  return out;
+}
+// GET /api/names?lang=de|en|tr[&cat=Mobs] -> { lang, categories: { Kategorie: [Namen] } }
+app.get('/api/names', (req, res) => {
+  const lang = ['de', 'en', 'tr'].includes(req.query.lang) ? req.query.lang : 'de';
+  const all = namesIndex()[lang] || {};
+  const cat = typeof req.query.cat === 'string' ? req.query.cat : '';
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json({ lang, categories: cat ? (all[cat] ? { [cat]: all[cat] } : {}) : all });
+});
+function trOption(q, de) {
+  if (Array.isArray(q.choices) && q.tr && Array.isArray(q.tr.choices)) { const i = q.choices.indexOf(de); if (i >= 0) return q.tr.choices[i]; }
+  return TR_NAME.get(de) || de;
+}
 
 // englischer Text einer Antwortoption (index-gleich zu den deutschen Optionen)
 function enOption(q, de) {
@@ -843,12 +877,13 @@ function questionPayload(room) {
   const q = room.question;
   if (room.buildRound) {                      // Bau-Runde: Ergebnisname ja, Raster/Loesung nie
     return { id: q.id, type: 'crafting', mode: 'build', question: q.question, category: q.category, answer: q.answer, resultKey: q.resultKey, resultCount: q.resultCount || 1,
-             buildSeconds: room.buildSeconds, checks: BUILD_CHECKS, roundNum: room.roundNum, maxRounds: room.rounds, ...(q.en ? { en: { question: q.en.question, answer: q.en.answer } } : {}) };
+             buildSeconds: room.buildSeconds, checks: BUILD_CHECKS, roundNum: room.roundNum, maxRounds: room.rounds, ...(q.en ? { en: { question: q.en.question, answer: q.en.answer } } : {}), ...(q.tr ? { tr: { question: q.tr.question, answer: q.tr.answer } } : {}) };
   }
   return {
     id: q.id, type: q.type, question: q.question, category: q.category,
     unit: q.unit || null, options: room.options || null, ...(q.fmt === 'tf' ? { fmt: 'tf' } : {}),
     ...(q.en ? { en: { question: q.en.question, unit: q.en.unit || null, options: room.options ? room.options.map(o => enOption(q, o)) : null } } : {}),
+    ...(q.tr ? { tr: { question: q.tr.question, unit: q.tr.unit || null, options: room.options ? room.options.map(o => trOption(q, o)) : null } } : {}),
     ...(q.type === 'crafting' ? { grid: q.grid, shapeless: !!q.shapeless } : {}),
     choiceOnly: !!(Array.isArray(q.choices) && q.choices.length === 2),   // nur diese zwei Optionen, kein freies Tippen
     roundNum: room.roundNum,
@@ -1201,7 +1236,7 @@ function revealResult(room, winnerId) {
 
   const q      = room.question;
   const answer = q.type === 'number' ? `${q.answer}${q.unit ? ' ' + q.unit : ''}` : q.answer;
-  room.lastResult = { answer, ...(q.type === 'crafting' ? { resultCount: q.resultCount || 1, grid: q.grid, shapeless: !!q.shapeless } : {}), funFact: q.funFact, ...(q.en ? { en: { answer: q.type === 'number' ? `${q.answer}${q.en.unit ? ' ' + q.en.unit : ''}` : q.en.answer, funFact: q.en.funFact || '' } } : {}), winnerId, scores: scoreList(room), nextIn: RESULT_TIME,
+  room.lastResult = { answer, ...(q.type === 'crafting' ? { resultCount: q.resultCount || 1, grid: q.grid, shapeless: !!q.shapeless } : {}), funFact: q.funFact, ...(q.en ? { en: { answer: q.type === 'number' ? `${q.answer}${q.en.unit ? ' ' + q.en.unit : ''}` : q.en.answer, funFact: q.en.funFact || '' } } : {}), ...(q.tr ? { tr: { answer: q.type === 'number' ? `${q.answer}${q.tr.unit ? ' ' + q.tr.unit : ''}` : q.tr.answer, funFact: q.tr.funFact || '' } } : {}), winnerId, scores: scoreList(room), nextIn: RESULT_TIME,
     mode: room.skippedRound ? 'skipped' : (room.lastReveal ? room.lastReveal.mode : 'none'), skipped: !!room.skippedRound,
     answers: room.lastReveal ? room.lastReveal.answers : [] };
   room.lastResult.teamScores = teamScoresOf(room);

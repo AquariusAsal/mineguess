@@ -24,10 +24,11 @@
   function loadMeta() {
     if (metaP) return metaP;
     var get = function (f) { return fetch(BASE + f).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    metaP = Promise.all([get('models.json'), get('block-list.json'), get('craft-items.json')]).then(function (r) {
+    metaP = Promise.all([get('models.json'), get('block-list.json'), get('craft-items.json'), (global.MGI18n && MGI18n.lang === 'tr') ? get('craft-items.tr.json') : Promise.resolve(null)]).then(function (r) {
       meta = r[0] || {};
       if (Array.isArray(r[1])) { blocks = {}; r[1].forEach(function (n) { blocks[n] = 1; }); }
       catIcon = {}; if (Array.isArray(r[2])) r[2].forEach(function (it) { if (it && it.de && it.key) catKey[it.de] = it.key; if (it && it.en && it.key) catKey[it.en] = it.key; if (it && it.en && it.icon && /^block[/]/.test(it.icon)) catIcon[it.en] = String(it.icon).replace(/[.]png$/, ''); if (it && it.de && it.icon && /^block[/]/.test(it.icon)) catIcon[it.de] = String(it.icon).replace(/[.]png$/, ''); });
+      if (r[3] && r[3].names && Array.isArray(r[2])) r[2].forEach(function (it) { var n = it && r[3].names[it.key]; if (n) { catKey[n] = it.key; if (it.icon && /^block[/]/.test(it.icon)) catIcon[n] = String(it.icon).replace(/[.]png$/, ''); } });   // tuerkische Namen
       return meta;
     });
     return metaP;

@@ -1,7 +1,7 @@
 // MineGuess Service Worker — Offline Support
 // Version bei jedem Deploy erhöhen. HTML/JS/CSS/JSON: network-first (frische Deploys),
 // Bilder/Fonts: cache-first. Socket.io und Firebase werden nie abgefangen.
-const CACHE = 'mineguess-v310';
+const CACHE = 'mineguess-v343';
 // ASSETS_START (generiert von tools/gen-sw-assets.js)
 const ASSETS = [
   "/",
@@ -41,6 +41,7 @@ const ASSETS = [
   "/fpv-rules.js",
   "/emotes.json",
   "/mg-qen.js",
+  "/mg-ac.js",
   "/mg-settings.js",
   "/mg-tutorial.js",
   "/mg-report.js",
@@ -48,12 +49,12 @@ const ASSETS = [
   "/mg-social.js",
   "/mg-social2.js",
   "/mg-house.js",
-  "/mg-loader.js",
   "/mg-i18n.js",
   "/mg-iso.js",
   "/assets/mc/block-list.json",
   "/assets/mc/craft-items.json",
   "/i18n-en.json",
+  "/i18n-tr.json",
   "/mg-mp2.js",
   "/fonts/AtkinsonHyperlegible-Regular.ttf",
   "/fonts/AtkinsonHyperlegible-Bold.ttf",
@@ -88,7 +89,10 @@ const ASSETS = [
   "/assets/brand/banner-light-120.png",
   "/assets/brand/favicon-16.png",
   "/assets/brand/favicon-32.png",
+  "/fonts/inter-400-800-latin-ext.woff2",
   "/fonts/inter-400-800-latin.woff2",
+  "/fonts/pixelify-400-700-latin-ext.woff2",
+  "/fonts/pixelify-400-700-latin.woff2",
   "/fonts/silkscreen-400-latin.woff2",
   "/fonts/silkscreen-700-latin.woff2",
   "/assets/video/clips.json",

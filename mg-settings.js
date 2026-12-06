@@ -82,7 +82,7 @@
   function sections() {
     return {
       general:
-        R('mg-set-lang', 'Sprache / Language', SEL('mg-set-lang', [['de', 'Deutsch'], ['en', 'English']], 140), 'sprache language deutsch english flagge') +
+        R('mg-set-lang', 'Sprache / Language', SEL('mg-set-lang', [['de', 'Deutsch'], ['en', 'English'], ['tr', 'Türkçe']], 140), 'sprache language deutsch english flagge') +
         R('mg-set-theme', 'Helles Design', SW('mg-set-theme'), 'design hell dunkel theme light dark') +
         '<div class="mg-set-row" id="mg-set-install-row" hidden data-k="app installieren install pwa"><span>App</span>' + BTN('mg-set-install', 'App installieren') + '</div>' +
         '<div class="mg-set-row" data-k="version cache"><span><img src="assets/brand/brand-64.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px;border-radius:4px">Version</span><span id="mg-set-version" class="mg-set-ver">–</span></div>' +
@@ -99,7 +99,6 @@
         R('mg-set-motion', 'Animationen reduzieren', SW('mg-set-motion'), 'animation bewegung motion reduce') +
         R('mg-set-time', 'Mehr Zeit (nur Solo)', SEL('mg-set-time', [['0', 'Aus'], ['50', '+50 %'], ['100', '+100 %']], 150), 'zeit time') +
         R('mg-set-numhelp', 'Wertebereich-Hilfe bei Zahlenfragen (nur Solo)', SW('mg-set-numhelp'), 'zahl hilfe range') +
-        R('mg-set-loader', 'Lade-Bildschirm kurz halten', SW('mg-set-loader'), 'lade bildschirm loading') +
         '<div class="mg-set-row" data-k="einfuehrung tutorial"><span>Einführung</span>' + BTN('mg-set-tutorial', 'Tutorial ansehen') + '</div>',
       fpv:
         R('mg-set-view', 'Ansicht', SEL('mg-set-view', [['normal', 'Normal'], ['fpv', 'Ich-Ansicht']], 150), 'ansicht view first person pov ich') +
@@ -143,8 +142,10 @@
     var t = panel.querySelector('#mgs-title'); var c = CATS.filter(function (x) { return x[0] === id; })[0]; if (t && c) t.textContent = c[1];
     panel.querySelector('.mgs').setAttribute('data-view', 'cat');
   }
+  // Tolerante Suche (auch Tuerkisch: i/ı/İ, s/ş, c/ç, g/ğ, o/ö, u/ü gleichgesetzt; Gross/Klein egal)
+  function fold(s) { return String(s || '').replace(/İ/g, 'i').replace(/I/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u'); }
   function search(q) {
-    q = String(q || '').trim().toLowerCase();
+    q = fold(String(q || '').trim());
     var mgs = panel.querySelector('.mgs'), any = false;
     if (!q) { mgs.classList.remove('searching'); [].forEach.call(panel.querySelectorAll('.mg-set-row, .mg-set-note'), function (r) { r.style.display = ''; }); showCat(curCat); if (matchMedia('(max-width:700px)').matches) mgs.setAttribute('data-view', 'list'); return; }
     mgs.classList.add('searching'); mgs.setAttribute('data-view', 'cat');
@@ -152,8 +153,7 @@
     [].forEach.call(panel.querySelectorAll('.mgs-sec'), function (sec) {
       var hit = 0;
       [].forEach.call(sec.querySelectorAll('.mg-set-row'), function (r) {
-        var txt = (r.getAttribute('data-k') || '') + ' ' + (r.textContent || '').toLowerCase();
-        if (en && global.MGI18n) txt += ' ' + String(r.textContent || '').toLowerCase();
+        var txt = fold((r.getAttribute('data-k') || '') + ' ' + (r.textContent || ''));
         var ok = txt.indexOf(q) >= 0; r.style.display = ok ? '' : 'none'; if (ok) hit++;
       });
       [].forEach.call(sec.querySelectorAll('.mg-set-note'), function (n) { n.style.display = 'none'; });
@@ -230,7 +230,6 @@
     $('mg-set-theme').addEventListener('change', function (e) { applyTheme(e.target.checked ? 'light' : 'dark'); });
     $('mg-set-motion').addEventListener('change', function (e) { applyMotion(e.target.checked); });
     $('mg-set-lang').addEventListener('change', function (e) { if (global.MGI18n) MGI18n.set(e.target.value); });
-    $('mg-set-loader').addEventListener('change', function (e) { ls('mg_loader_short', e.target.checked ? '1' : '0'); });
     $('mg-set-profile').addEventListener('click', function () { close(); if (global.MGSkin) MGSkin.openProfile(); });
     $('mg-set-data').addEventListener('click', function () { close(); if (global.MGSkin) MGSkin.openProfile(); });
     $('mg-set-rank').addEventListener('click', function () {
@@ -287,7 +286,6 @@
     $('mg-set-theme').checked = document.documentElement.getAttribute('data-theme') === 'light';
     $('mg-set-motion').checked = document.documentElement.getAttribute('data-motion') === 'reduce';
     $('mg-set-lang').value = (global.MGI18n && MGI18n.lang) || 'de';
-    $('mg-set-loader').checked = ls('mg_loader_short') === '1';
     $('mg-set-install-row').hidden = standalone() || !(installEv || isIos());
     (function () { var f = $('mg-set-fps'); if (f) f.textContent = (global.MGScene && MGScene.lastFps) ? MGScene.lastFps + ' FPS' : '–'; })();
     versionText().then(function (v) { var e = $('mg-set-version'); if (e) e.textContent = v; var e2 = $('mg-set-version2'); if (e2) e2.textContent = v; });

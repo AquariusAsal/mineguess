@@ -16,6 +16,15 @@
     return s.replace(/[^a-z0-9]/g, '');
   }
 
+  // Tuerkisch-tolerante Normalisierung: i/ı/İ/I, s/ş, c/ç, g/ğ, o/ö, u/ü werden gleichgesetzt (Eingabe ohne tuerkische Tastatur), Gross-/Kleinschreibung egal.
+  function normTR(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    s = s.replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').toLowerCase();
+    s = s.replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
+    if (s.normalize) s = s.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+    return s.replace(/[^a-z0-9]/g, '');
+  }
+
   // Liefert Kandidatenwerte (Array) oder null, wenn keine Zahl erkennbar ist.
   // Akzeptiert "1,5", "1.5", "1.561", "1 561", "64 Blöcke", "-3".
   function parseNumbers(raw) {
@@ -84,17 +93,23 @@
     for (var j = 0; j < list.length; j++) {
       if (normText(list[j]) === n) return { valid: true, correct: true, dir: 'ok', close: true };
     }
+    if (q.tr) {                                  // tuerkische Fassung: tolerant gegenueber ı/i, ş/s, ç/c, ğ/g, ö/o, ü/u
+      var tl = (q.tr.acceptedAnswers || []).concat(q.tr.answer ? [q.tr.answer] : []), nt = normTR(input);
+      if (nt) for (var k = 0; k < tl.length; k++) if (normTR(tl[k]) === nt) return { valid: true, correct: true, dir: 'ok', close: true };
+    }
     return { valid: true, correct: false, dir: 'wrong', close: false };
   }
 
-  // Ist raw eine der beiden Optionen (deutsch oder englisch)? Fuer ODER- und Wahr/Mythos-Fragen.
+  // Ist raw eine der Optionen (deutsch, englisch oder tuerkisch)? Fuer ODER- und Wahr/Mythos-Fragen.
   function choiceOk(q, raw) {
     var n = normText(raw), list = (q && q.choices ? q.choices : []).concat(q && q.en && q.en.choices ? q.en.choices : []);
     for (var i = 0; i < list.length; i++) if (normText(list[i]) === n) return true;
+    var tl = q && q.tr && q.tr.choices ? q.tr.choices : [], nt = normTR(raw);
+    if (nt) for (var k = 0; k < tl.length; k++) if (normTR(tl[k]) === nt) return true;
     return false;
   }
 
-  var api = { normText: normText, parseNumbers: parseNumbers, check: check, tolerance: tolerance, choiceOk: choiceOk };
+  var api = { normTR: normTR, normText: normText, parseNumbers: parseNumbers, check: check, tolerance: tolerance, choiceOk: choiceOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MGAnswer = api;
 })(typeof window !== 'undefined' ? window : this);

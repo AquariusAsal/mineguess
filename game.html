@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script src="mg-i18n.js"></script>
 <script src="mg-qen.js"></script>
+<script src="mg-ac.js"></script>
 <meta name="theme-color" content="#15171a">
 <meta name="description" content="MineGuess spielen: Endlos, Blitz, täglich, Hardcore, Höher oder Tiefer, Crafting-Rätsel und Ranked. Inoffizielles Minecraft-Quiz.">
 <meta property="og:type" content="website">
@@ -1278,6 +1279,60 @@ header h1 { flex-shrink:0; }
 .joker-token.used .mc-icon { filter:grayscale(1); }
 .bi-icon .mc-icon { width:32px; height:32px; }
 .category-pill .mc-icon { vertical-align:-3px; }
+
+/* ── Runde 50: ruhigere Hierarchie, Frage und Antwort im Vordergrund ── */
+#game-wrapper main { max-width:820px; gap:12px; }
+#game-wrapper .session-score { gap:6px; }
+#game-wrapper .sc { padding:6px 6px 5px; }
+#game-wrapper .sc span:first-child { font-size:1.05rem; margin-bottom:2px; }
+#game-wrapper .sc span:last-child { font-size:.62rem; }
+#game-wrapper .question-card { font-size:clamp(1.4rem,4.6vw,2.1rem); font-weight:600; line-height:1.3; padding:22px 24px; }
+#game-wrapper .mg-scene.solo { aspect-ratio:16/5; min-height:120px; max-height:180px; }
+body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
+.scene-toggle { margin-left:auto; min-height:36px; padding:4px 10px; font-size:.8rem; }
+#game-wrapper .answer-input { font-size:1.3rem; padding:16px 18px; min-height:60px; border-width:2px; }
+#game-wrapper .submit-btn { font-size:1.15rem; min-height:56px; margin-top:10px; }
+#game-wrapper .choice-btn { min-height:72px; font-size:1.15rem; }
+#game-wrapper .timer-ring { width:44px; height:44px; }
+#game-wrapper .timer-ring svg { width:100%; height:100%; }
+#game-wrapper .timer-wrap { margin:-4px 0; }
+@media (max-width:640px) {
+  #game-wrapper main { padding:10px 12px 60px; gap:10px; }
+  #game-wrapper .question-card { font-size:1.35rem; padding:16px; }
+  #game-wrapper .mg-scene.solo { aspect-ratio:16/6; min-height:100px; max-height:20vh; }
+  #game-wrapper .answer-input { font-size:1.2rem; }
+}
+.play-now { width:min(560px,100%); display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; margin:0 0 14px; }
+.play-now-btn { background:var(--green); color:var(--on-green); border:2px solid var(--green); flex:1 1 280px; min-height:64px; font-size:1.3rem; font-weight:800; }
+.play-how { background:var(--bg1); color:var(--text); border:2px solid var(--border2); flex:0 0 auto; min-height:64px; padding:0 18px; }
+@media (max-width:640px) { .play-now-btn { min-height:60px; } .play-how { flex:1 1 100%; min-height:48px; } }
+
+/* ── Runde 51: Menue ruhig: oben Sofort spielen, 4 grosse Karten, Rest eingeklappt ── */
+#mode-screen { gap:18px; }
+.mode-main { grid-template-columns:repeat(2,minmax(0,1fr)); } @media (max-width:640px) { .mode-main { grid-template-columns:1fr; } }
+.mode-main .mode-card { min-height:150px; }
+.mode-main .mode-tag, .mode-more .mode-card .mode-desc + .mode-tag { display:none; }
+.mode-more { width:100%; max-width:960px; margin:0 auto; background:rgba(21,23,26,.86); border:2px solid var(--border); border-radius:var(--r); }
+.mode-more > summary { min-height:52px; display:flex; align-items:center; padding:8px 16px; cursor:pointer; font:700 .95rem var(--font); list-style:none; }
+.mode-more > summary::-webkit-details-marker { display:none; }
+.mode-more > summary::after { content:'+'; margin-left:auto; font:700 1.3rem var(--font-px); }
+.mode-more[open] > summary::after { content:'−'; }
+.mode-more > summary:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.mode-more > .mode-grid { padding:0 16px 16px; }
+.mode-more > .menu-status, .mode-more > .menu-rank { margin:0 16px 16px; width:auto; max-width:none; }
+#spotify-slot { display:none; }
+#game-wrapper .session-score { display:none; }
+#game-wrapper main:has(.result-panel.show) .session-score { display:grid; }
+.tu-mock { border:2px solid var(--border2); background:var(--bg); padding:12px; display:grid; gap:8px; }
+.tu-mock-q { font-weight:600; }
+.tu-mock-in { border:2px solid var(--green); padding:10px; color:var(--muted); }
+.tu-mock-btn { background:var(--green); color:var(--on-green); text-align:center; padding:10px; font-weight:700; }
+.tu-try { display:flex; gap:8px; align-items:flex-start; } .tu-try .mg-ac-wrap { flex:1; min-width:0; } .tu-try .form-input { background:var(--bg); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); padding:8px 12px; min-height:52px; font-size:1.1rem; width:100%; } .tu-try .btn { min-height:52px; }
+.tu-q { font-size:1.15rem; font-weight:600; }
+.tu-fb { min-height:2.6em; font-weight:600; } .tu-fb.ok { color:var(--green); } .tu-fb.bad { color:var(--gold); }
+.tu-note { color:var(--muted); font-size:.85rem; }
+.tu-end { display:grid; gap:8px; } .tu-end .btn { min-height:52px; }
+#mg-tutorial .tu-card { overflow:visible; }
 </style>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -1314,8 +1369,6 @@ header h1 { flex-shrink:0; }
   <script src="firebase-config.js" onerror="window.FIREBASE_ENABLED=false;window.FIREBASE_CONFIG=null;"></script>
 </head>
 <body>
-<div id="mg-loader" class="mgl" role="status" aria-live="polite" aria-label="MineGuess lädt" hidden></div>
-<script src="mg-loader.js"></script>
 
 
 <!-- ── Auth Modal ─────────────────────────────────────────────────────────── -->
@@ -1349,31 +1402,38 @@ header h1 { flex-shrink:0; }
   </div>
 </div>
 <div id="mode-screen" class="hidden">
+  <div class="play-now"><button type="button" class="btn btn-primary play-now-btn" id="play-now" onclick="playNow()">Sofort spielen</button><button type="button" class="btn btn-ghost play-how" id="play-how" onclick="MGTutorial.open(true)">Wie spielt man?</button></div>
   <div id="mode-profile"></div>
-  <div class="menu-status" id="menu-status" aria-live="polite"></div>
-  <div class="menu-rank"><h3 class="rk-top-title">Rankliste: Top 5</h3><div id="mini-rank"></div></div>
   <div class="mode-welcome" id="mode-welcome">Wähle einen Modus</div>
   <div class="mode-title">Was möchtest du spielen?</div>
-  <div class="mode-grid">
+  <div class="mode-grid mode-main">
     <button type="button" class="mode-card" onclick="selectMode('endless')">
       <span class="mode-name"><img class="mc-icon" src="assets/mc/block/grass_block_side.png" width="24" height="24" alt="">Endlosmodus</span>
       <span class="mode-desc">Fragen ohne Ende. Übe und verbessere dein Wissen.</span>
       <span class="mode-tag green-tag">Für alle</span>
     </button>
-    <button type="button" class="mode-card" onclick="selectMode('competition')" id="comp-mode-card">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/golden_sword.png" width="24" height="24" alt="">Ranked</span>
-      <span class="mode-desc">Ranked: 10 Fragen, 3 Versuche in 15 Sekunden. Jede Frage hat eine Schwierigkeit: schwere Fragen richtig geben mehr MMR, leichte falsch kosten mehr. Steige auf von Copper über Iron, Gold und Diamond bis Netherite.</span>
-      <span class="mode-tag" id="comp-mode-tag">Nur Accounts</span>
+    <button type="button" class="mode-card" onclick="selectMode('blitz')">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/firework_rocket.png" width="24" height="24" alt="">Blitz-Modus</span>
+      <span class="mode-desc">60 Sekunden, so viele Fragen wie möglich. Bonus für Schnelligkeit.</span>
+      <span class="mode-tag">Speed</span>
+    </button>
+    <button type="button" class="mode-card" onclick="selectMode('crafting')">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/block/crafting_table_front.png" width="24" height="24" alt="">Crafting-Rätsel</span>
+      <span class="mode-desc">Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst.</span>
+      <span class="mode-tag green-tag">Neu</span>
     </button>
     <button type="button" class="mode-card" onclick="window.location.href='multiplayer.html'">
       <span class="mode-name"><img class="mc-icon" src="assets/mc/item/ender_eye.png" width="24" height="24" alt="">Multiplayer <span class="mode-tag" style="display:inline-block;margin:0 0 0 6px">Beta</span></span>
       <span class="mode-desc">Gegen andere Spieler in Echtzeit. Öffentliche oder private Räume.</span>
       <span class="mode-tag">Echtzeit</span>
     </button>
-    <button type="button" class="mode-card" onclick="selectMode('blitz')">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/firework_rocket.png" width="24" height="24" alt="">Blitz-Modus</span>
-      <span class="mode-desc">60 Sekunden, so viele Fragen wie möglich. Bonus für Schnelligkeit.</span>
-      <span class="mode-tag">Speed</span>
+  </div>
+  <details class="mode-more" id="mode-more"><summary>Mehr Modi</summary>
+    <div class="mode-grid">
+    <button type="button" class="mode-card" onclick="selectMode('competition')" id="comp-mode-card">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/golden_sword.png" width="24" height="24" alt="">Ranked</span>
+      <span class="mode-desc">Rang erspielen: 10 Fragen, Aufstieg von Copper bis Netherite.</span>
+      <span class="mode-tag" id="comp-mode-tag">Nur Accounts</span>
     </button>
     <button type="button" class="mode-card" onclick="selectMode('daily')">
       <span class="mode-name"><img class="mc-icon" src="assets/mc/item/clock_00.png" width="24" height="24" alt="">Tägliche Challenge</span>
@@ -1400,12 +1460,12 @@ header h1 { flex-shrink:0; }
       <span class="mode-desc">Ein Leben, alle Fragearten, steigende Schwierigkeit. Beim ersten Fehler ist Schluss.</span>
       <span class="mode-tag green-tag">Neu</span>
     </button>
-    <button type="button" class="mode-card" onclick="selectMode('crafting')">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/block/crafting_table_front.png" width="24" height="24" alt="">Crafting-Rätsel</span>
-      <span class="mode-desc">Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst.</span>
-      <span class="mode-tag green-tag">Neu</span>
-    </button>
-  </div>
+    </div>
+  </details>
+  <details class="mode-more mode-rank-fold" id="mode-rank-fold"><summary>Rang und Rangliste</summary>
+    <div class="menu-status" id="menu-status" aria-live="polite"></div>
+    <div class="menu-rank"><h3 class="rk-top-title">Rankliste: Top 5</h3><div id="mini-rank"></div></div>
+  </details>
   <div class="mode-actions">
     <button class="btn-lb-header" id="btn-profile" onclick="MGSocial.open()">Profil</button>
     <button class="btn-lb-header" onclick="showCatStats()">Kategorien</button>
@@ -1619,6 +1679,7 @@ header h1 { flex-shrink:0; }
   <div style="display:flex;align-items:center;gap:10px">
     <div class="category-pill" id="category-pill" style="margin-bottom:0">Kategorie</div>
     <div id="question-icon" style="display:none;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:4px 6px"></div>
+    <button type="button" class="btn btn-ghost scene-toggle" id="scene-toggle" aria-pressed="false">Szene ausblenden</button>
   </div>
   <div id="comp-speed-wrap">
     <div class="comp-speed-row">
@@ -2177,7 +2238,7 @@ function buildInput() {
       hid.value = n;
       submitGuess();
       if (!finished) { b.disabled = true; b.classList.add('tried'); }   // falsche Wahl: nur die andere Option bleibt waehlbar
-      else if (btns && btns.lock) btns.lock('Antwort abgegeben: ' + n);
+      else if (btns && btns.lock) btns.lock((window.MGI18n && MGI18n.t) ? MGI18n.t('Antwort abgegeben: ' + n) : 'Antwort abgegeben: ' + n);
     }, { tf: question.fmt === 'tf', label: (n) => MGQ.opt(question, n) });
     area.onkeydown = null;   // Tasten (W/M, 1/2) belegt MGIcon.choiceButtons
   } else if (question.type === 'number') {
@@ -2187,7 +2248,7 @@ function buildInput() {
     inp.inputMode   = 'decimal';
     inp.id          = 'answer-input';
     inp.className   = 'answer-input number-input';
-    inp.placeholder = `Zahl eingeben${MGQ.unit(question) ? ' (' + MGQ.unit(question) + ')' : ''}…`;
+    inp.placeholder = 'Zahl eingeben…';   // Einheit steht neben dem Feld
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
     if (MGQ.unit(question)) {
       const wrap = document.createElement('div');
@@ -2203,106 +2264,21 @@ function buildInput() {
     }
     addNumHelp(area, inp);
   } else {
-    // Entity autocomplete with icons + DE/EN support
-    const wrapper = document.createElement('div');
-    wrapper.style.position = 'relative';
-
+    // Freitext-Antwort: Autovervollstaendigung (mg-ac.js) nur in Modi ohne Hilfen (nicht Ranked/Hardcore/Challenge)
     const inp = document.createElement('input');
     inp.type         = 'text';
     inp.id           = 'answer-input';
     inp.className    = 'answer-input';
-    inp.placeholder  = 'Mob / Item / Block eingeben (DE oder EN)…';
+    inp.placeholder  = MGI18n.t('Mob / Item / Block eingeben (DE oder EN)…');
     inp.autocomplete = 'off';
     inp.spellcheck   = false;
-
-    const droplist = document.createElement('div');
-    droplist.className = 'autocomplete-list';
-    droplist.setAttribute('role', 'listbox'); droplist.setAttribute('aria-label', 'Antwortvorschlaege');
-
-    let activeIdx = -1;
-    let currentMatches = [];
-
-    function updateDropdown() {
-      const val = inp.value.toLowerCase().trim();
-      droplist.innerHTML = '';
-      activeIdx = -1;
-      currentMatches = [];
-      if (val.length < 1) return;
-
-      // Use crafting entities for crafting questions, regular entities otherwise
-      const isCrafting = question && question.category === 'Crafting';
-      const pool = isCrafting
-        ? [...(window.CRAFTING_ENTITIES || []), ...ENTITIES]
-        : ENTITIES;
-      // Treffer: kanonische deutsche Namen; englische Aliase finden denselben Eintrag (keine Doppelungen)
-      const matches = pool.filter(e => e.toLowerCase().includes(val));
-      const al = window.ANSWER_ALIASES || {};
-      Object.keys(al).forEach(k => { if (k.includes(val) && pool.includes(al[k]) && !matches.includes(al[k])) matches.push(al[k]); });
-      matches.sort((a, b) => ((a.toLowerCase().startsWith(val) ? 0 : 1) - (b.toLowerCase().startsWith(val) ? 0 : 1)) || a.localeCompare(b, 'de'));
-      currentMatches = matches.slice(0, 10);
-      currentMatches.forEach((m, i) => {
-        const item = document.createElement('div');
-        item.className = 'ac-item';
-        const img = document.createElement('img');
-        img.alt = '';
-        img.style.imageRendering = 'pixelated';
-        img.width = 28; img.height = 28;
-        item.setAttribute('role', 'option'); item.setAttribute('aria-label', m);
-        setIconWithFallback(img, m);   // icons.json, lokale Suche, sonst Barrier
-        const label = document.createElement('span');
-        const full = m, at = full.toLowerCase().indexOf(val);   // nur der deutsche Anzeigename
-        if (at >= 0) {
-          label.appendChild(document.createTextNode(full.slice(0, at)));
-          const mk = document.createElement('mark'); mk.textContent = full.slice(at, at + val.length); label.appendChild(mk);
-          label.appendChild(document.createTextNode(full.slice(at + val.length)));
-        } else label.textContent = full;
-        label.dataset.value = m; // keep raw value for submission
-        item.appendChild(img);
-        item.appendChild(label);
-        item.addEventListener('mousedown', e => {
-          e.preventDefault();
-          inp.value = label.dataset.value || m; // use raw DE/EN name, not "Schaf (Sheep)"
-          droplist.innerHTML = '';
-          submitGuess();
-        });
-        droplist.appendChild(item);
-      });
-    }
-
-    inp.addEventListener('input', updateDropdown);
-
-    inp.addEventListener('keydown', e => {
-      const items = droplist.querySelectorAll('.ac-item');
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        activeIdx = Math.min(activeIdx + 1, items.length - 1);
-        items.forEach((el,i) => el.classList.toggle('selected', i === activeIdx));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        activeIdx = Math.max(activeIdx - 1, -1);
-        items.forEach((el,i) => el.classList.toggle('selected', i === activeIdx));
-      } else if (e.key === 'Enter') {
-        if (activeIdx >= 0 && items[activeIdx]) {
-          const spanEl = items[activeIdx].querySelector('span');
-          inp.value = spanEl.dataset.value || spanEl.textContent.split(' (')[0];
-          droplist.innerHTML = '';
-          submitGuess();
-        } else {
-          droplist.innerHTML = '';
-          submitGuess();
-        }
-      } else if (e.key === 'Escape') {
-        droplist.innerHTML = '';
-      }
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+    area.appendChild(inp);
+    if (window.MGAc) MGAc.attach(inp, {
+      cat: () => (question && question.category) || '',
+      enabled: () => !(gameMode === 'competition' || gameMode === 'hardcore' || gameMode === 'challenge'),
+      onPick: () => submitGuess()
     });
-
-    inp.addEventListener('blur', () => {
-      setTimeout(() => { droplist.innerHTML = ''; }, 150);
-    });
-
-    wrapper.appendChild(inp);
-    wrapper.appendChild(droplist);
-    area.appendChild(wrapper);
   }
 
   const btn = document.createElement('button');
@@ -3417,6 +3393,7 @@ async function rankedSrvAnswer(val, timeout, grid) {
     question.answer = j.answer;
     question.funFact = j.funFact || '';
     if (j.en) question.en = Object.assign({}, question.en || {}, j.en);   // englische Aufloesung (Ranked)
+    if (j.tr) question.tr = Object.assign({}, question.tr || {}, j.tr);   // tuerkische Aufloesung (Ranked)
     question.acceptedAnswers = j.acceptedAnswers || [];
     if (j.solutionGrid) question.solution = { shapeless: false, grid: j.solutionGrid.map(row => row.map(k => k ? [k] : null)) };   // fuer die Aufloesungsanzeige
   }
@@ -3618,6 +3595,12 @@ function closeCatScreen() {
   pendingMode = null;
 }
 
+function playNow() {   // 1 Klick: Endlos mit allen Kategorien
+  if (!allQuestions.length) { (window.questionsReady || Promise.resolve()).then(() => { if (allQuestions.length) playNow(); }); return; }
+  document.getElementById('mode-screen').classList.add('hidden');
+  soloSelectedCats.clear(); pendingMode = 'endless';
+  actualStartMode('endless');
+}
 function startSoloWithCategories() {
   document.getElementById('cat-screen').classList.add('hidden');
   actualStartMode(pendingMode);
@@ -4005,7 +3988,8 @@ function checkAchievements() { MGBadges.check(); }
 function showBadgeUnlockToast(a) {
   const el = document.createElement('div');
   el.className = 'badge-unlock-toast';
-  el.innerHTML = MGIcon.tex(a.texture, 24) + ' Abzeichen: ' + escHtml(a.name) + ' freigeschaltet!';
+  const _t = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;
+  el.innerHTML = MGIcon.tex(a.texture, 24) + ' ' + escHtml(_t('Abzeichen:')) + ' ' + escHtml(_t(a.name)) + ' ' + escHtml(_t('freigeschaltet!'));
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 3000);
 }
@@ -4130,7 +4114,7 @@ if ('serviceWorker' in navigator) {
       if (scene && fb) {
         var ok = !!fb.correct, txt = String(unit ? value + ' ' + unit : value);
         const tmo = /Zeit abgelaufen/.test(String(fb.text || ''));   // gleiche Reaktionen wie im Multiplayer: Sprechblase sofort, Pose nach 350 ms, Timeout-Pose
-        scene.say('player', tmo ? 'Zeit abgelaufen' : txt, ok ? 'correct' : 'wrong');
+        scene.say('player', tmo ? ((window.MGI18n && MGI18n.t) ? MGI18n.t('Zeit abgelaufen') : 'Zeit abgelaufen') : txt, ok ? 'correct' : 'wrong');
         setTimeout(() => { try { scene.react('player', tmo ? 'timeout' : (ok ? 'correct' : 'wrong')); scene.react('reporter', ok ? 'correct' : 'wrong'); } catch (e) {} }, 350);
       }
     } catch (e) {}
@@ -4169,8 +4153,20 @@ if (window.MGSpotify) MGSpotify.mount(document.getElementById('spotify-slot'));
 if (window.MGSettings) MGSettings.mount(document.getElementById('settings-slot'));
 if (window.MGRanklist) MGRanklist.mount(document.getElementById('mini-rank'));
 MGSkin.mountChip(document.getElementById('mode-profile'), { onClick: function () { MGSocial.open(); } });
-if (window.MGSpotify) MGSpotify.mount(document.getElementById('mode-profile'));
+/* Musik: nur noch ueber die Einstellungen (Kopfzeile: Flagge, Profil, Einstellungen) */
 if (window.MGSettings) MGSettings.mount(document.getElementById('mode-profile'));</script>
 <script>document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var m = document.getElementById('lb-modal'); if (m && !m.classList.contains('hidden')) m.classList.add('hidden'); } });</script>
+
+<script>
+(function(){
+  var b = document.getElementById('scene-toggle'); if (!b) return;
+  function t(s){ return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+  function apply(off){ document.body.classList.toggle('scene-off', off); b.setAttribute('aria-pressed', off ? 'true' : 'false'); b.textContent = t(off ? 'Szene einblenden' : 'Szene ausblenden'); }
+  var off = false; try { off = localStorage.getItem('mg_scene_off') === '1'; } catch (e) {}
+  apply(off);
+  b.addEventListener('click', function(){ off = !off; try { localStorage.setItem('mg_scene_off', off ? '1' : '0'); } catch (e) {} apply(off); });
+  window.addEventListener('mg-lang-change', function(){ apply(off); });
+})();
+</script>
 </body>
 </html>

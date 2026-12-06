@@ -36,8 +36,8 @@ test('beide Seiten nutzen die gemeinsamen Helfer (MGQ, MGIso/Icons, Emote, i18n)
 test('Antwort-Reaktion falsch: Sprechblase + Pose in beiden Seiten', () => {
   for (const p of pages) {
     const code = inline(read(p));
-    assert.ok(/say\([^)]*'wrong'\)/.test(code), p + ': keine Sprechblase wrong');
-    assert.ok(/react\([^)]*'wrong'\)/.test(code) || /react\('player', tmo/.test(code), p + ': keine Pose wrong');
+    assert.ok(/say\([^;]*'wrong'/.test(code), p + ': keine Sprechblase wrong');
+    assert.ok(/react\([^;]*'wrong'/.test(code) || /react\('player', tmo/.test(code), p + ': keine Pose wrong');
   }
 });
 

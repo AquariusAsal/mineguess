@@ -13,7 +13,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fold(s) {
-    s = String(s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
+    s = String(s || '').replace(/İ/g, 'i').toLowerCase().replace(/ı/g, 'i').replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '');
     return s.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function readJSON(url) { return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
@@ -22,15 +22,15 @@
     if (catalog) return cb(catalog);
     waiters.push(cb);
     if (loading) return;
-    loading = Promise.all([readJSON(BASE + 'craft-items.json'), readJSON(BASE + 'ingredient-icons.json')]).then(function (res) {
-      var j = res[0], ing = res[1] || {};
+    loading = Promise.all([readJSON(BASE + 'craft-items.json'), readJSON(BASE + 'ingredient-icons.json'), lang() === 'tr' ? readJSON(BASE + 'craft-items.tr.json') : Promise.resolve(null)]).then(function (res) {
+      var j = res[0], ing = res[1] || {}, trn = (res[2] && res[2].names) || {};
       var arr = (Array.isArray(j) && j.length) ? j : Object.keys(ing).map(function (k) { return { key: k, de: ing[k].de || k.replace(/_/g, ' '), en: k.replace(/_/g, ' '), aliases: [] }; });
-      arr.forEach(function (it) { if (!it.icon && ing[it.key] && ing[it.key].icon) it.icon = ing[it.key].icon; });
+      arr.forEach(function (it) { if (!it.icon && ing[it.key] && ing[it.key].icon) it.icon = ing[it.key].icon; if (trn[it.key]) it.tr = trn[it.key]; });
       return arr;
     }).then(function (arr) {
       catalog = arr.map(function (it) {
-        var names = [it.de, it.en].concat(it.aliases || []);
-        return { key: it.key, de: it.de || it.en || it.key, en: it.en || '', icon: String(it.icon || '').replace(/\.png$/, ''), f: names.map(fold).filter(Boolean), fd: fold(it.de) };
+        var names = [it.de, it.en, it.tr].concat(it.aliases || []);
+        return { key: it.key, de: it.de || it.en || it.key, en: it.en || '', tr: it.tr || '', icon: String(it.icon || '').replace(/\.png$/, ''), f: names.map(fold).filter(Boolean), fd: fold(it.de) };
       });
       catalog.forEach(function (it) { byKey[it.key] = it; });
       var w = waiters; waiters = []; w.forEach(function (f) { f(catalog); });
@@ -42,9 +42,11 @@
     return /^(item|block)\//.test(key) ? String(key).replace(/\.png$/, '') : 'item/' + key;
   }
   function en() { return !!(global.MGQ && MGQ.en); }
+  function lang() { return (global.MGQ && MGQ.lang) || (global.MGI18n && MGI18n.lang) || 'de'; }
+  function loc(it) { var l = lang(); return (l === 'tr' && it.tr) || (l !== 'de' && it.en) || it.de; }   // Anzeigename in der gewaehlten Sprache (TR: tr, sonst Englisch als Rueckfall)
   function deOf(key) { return byKey[key] ? byKey[key].de : String(key).replace(/^(item|block)[/]/, '').replace(/_/g, ' '); }   // Icon-Label bleibt deutsch
-  function nameOf(key) { var it = byKey[key]; return (en() && it && it.en) ? it.en : deOf(key); }   // Anzeige in der gewaehlten Sprache
-  function dispName(it) { return (en() && it.en) ? it.en : it.de; }
+  function nameOf(key) { var it = byKey[key]; return it ? loc(it) : deOf(key); }   // Anzeige in der gewaehlten Sprache
+  function dispName(it) { return loc(it); }
   function img(key, cls, size) { return imgP(iconOf(key), cls, size, deOf(key)); }
   function imgP(p, cls, size, label) {
     var alt = p.indexOf('item/') === 0 ? 'block/' + p.slice(5) : (p.indexOf('block/') === 0 ? 'item/' + p.slice(6) : '');

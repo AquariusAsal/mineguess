@@ -1,29 +1,29 @@
-/* MineGuess Oberflaechen-Uebersetzung DE/EN (Fragen und Antworten bleiben vorerst Deutsch).
-   - Sprache: localStorage mg_lang ('de'|'en'), Standard nach Browsersprache; setzt <html lang>.
+/* MineGuess Oberflaechen-Uebersetzung DE/EN/TR.
+   - Sprache: localStorage mg_lang ('de'|'en'|'tr'), Standard nach Browsersprache; setzt <html lang>.
    - Deutsch ist die Quellsprache: Texte (Text-Knoten und aria-label/title/placeholder/alt) werden live ersetzt, auch wenn Module sie spaeter einfuegen.
-   - Woerterbuch i18n-en.json: { "Deutscher Text": "English text" }. Zahlen werden als {n} normalisiert ("Frage {n}"),
+   - Woerterbuch i18n-<sprache>.json (i18n-en.json, i18n-tr.json): { "Deutscher Text": "Uebersetzung" }. Zahlen werden als {n} normalisiert ("Frage {n}"),
      freie Teile als {} (Wert: {1}, {2}), z. B. "{} hat gewonnen": "{1} won". Unbekannte Texte bleiben Deutsch.
    - Sprache wechseln: MGI18n.set('en') speichert und laedt die Seite neu. Entwicklung: localStorage mg_i18n_debug=1 sammelt fehlende Texte in window.__i18nMiss. */
 (function (global) {
   'use strict';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-  var saved = ls('mg_lang'), lang = (saved === 'en' || saved === 'de') ? saved : (/^en/i.test((navigator.language || '')) ? 'en' : 'de');
+  var LANGS = ['de', 'en', 'tr'], saved = ls('mg_lang'), nav = (navigator.language || ''), lang = LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(nav) ? 'en' : /^tr/i.test(nav) ? 'tr' : 'de');
   document.documentElement.setAttribute('lang', lang);
-  var api = { lang: lang, set: function (l) { ls('mg_lang', l === 'en' ? 'en' : 'de'); location.reload(); }, t: function (s) { return s; } };
+  var api = { lang: lang, langs: LANGS, set: function (l) { ls('mg_lang', LANGS.indexOf(l) >= 0 ? l : 'de'); location.reload(); }, t: function (s) { return s; } };
   global.MGI18n = api;
   var debug = ls('mg_i18n_debug') === '1', miss = global.__i18nMiss = {};
 
   // Hinweis auf rein deutschen Seiten (Datenschutz, Impressum)
   function germanOnlyNote() {
-    if (lang !== 'en' || !/(datenschutz|impressum)/i.test(location.pathname)) return;
+    if (lang === 'de' || !/(datenschutz|impressum)/i.test(location.pathname)) return;
     document.addEventListener('DOMContentLoaded', function () {
-      var n = document.createElement('p'); n.className = 'mg-i18n-note'; n.setAttribute('role', 'note'); n.setAttribute('lang', 'en');
-      n.textContent = 'This page is only available in German.';
+      var n = document.createElement('p'); n.className = 'mg-i18n-note'; n.setAttribute('role', 'note'); n.setAttribute('lang', lang);
+      n.textContent = lang === 'tr' ? 'Bu sayfa yalnızca Almanca olarak mevcuttur.' : 'This page is only available in German.';
       document.body.insertBefore(n, document.body.firstChild);
     });
   }
   germanOnlyNote();
-  if (lang !== 'en') return;
+  if (lang === 'de') return;
 
   var dict = null, exact = {}, tmpl = [];
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT)$/;
@@ -68,6 +68,19 @@
     var p = n.parentNode; if (!p || (p.nodeType === 1 && (SKIP.test(p.nodeName) || p.closest && p.closest('[translate="no"],.notranslate')))) return;
     var cur = n.nodeValue, rec = done.get(n); if (rec && rec.out === cur) return;
     var out = tr(cur); if (out != null && out !== cur) { done.set(n, { src: cur, out: out }); n.nodeValue = out; }
+    if (lang === 'tr') brandWrap(n);
+  }
+  // Tuerkisch: Eigennamen mit i (Minecraft, MineGuess ...) duerfen bei text-transform:uppercase kein Punkt-I bekommen: in <span lang=en translate=no> kapseln
+  var BRAND = /(Minecraft|MineGuess|Microsoft|Netherite|Diamond|Piglin|Wither|Spotify|Discord|Firebase)/;
+  function brandWrap(n) {
+    var p = n.parentNode; if (!p || p.nodeType !== 1 || /^(OPTION|TITLE|SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.nodeName) || (p.closest && p.closest('[translate="no"]'))) return;
+    var v = n.nodeValue, m = BRAND.exec(v); if (!m) return;
+    if (v === m[0] && p.className === 'mg-brand') return;
+    var after = n.splitText(m.index + m[0].length);   // n = Text bis einschliesslich Name
+    var mid = n.splitText(m.index);                      // mid = nur der Name
+    var sp = document.createElement('span'); sp.className = 'mg-brand'; sp.setAttribute('lang', 'en'); sp.setAttribute('translate', 'no');
+    p.insertBefore(sp, mid); sp.appendChild(mid);
+    if (after.nodeValue && BRAND.test(after.nodeValue)) brandWrap(after);
   }
   function doAttrs(el) {
     if (!el.getAttribute) return;
@@ -80,10 +93,12 @@
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) { doText(root); return; }
-    if (root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+    if (root.nodeType !== 1) return;
+    if (root.nodeName === 'TEXTAREA') { doAttrs(root); return; }   // Platzhalter uebersetzen, Inhalt nicht
+    if (SKIP.test(root.nodeName)) return;
     doAttrs(root);
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, null);
-    var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else if (!SKIP.test(n.nodeName)) doAttrs(n); }
+    var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else if (n.nodeName === 'TEXTAREA' || !SKIP.test(n.nodeName)) doAttrs(n); }
   }
   var pending = [], timer = 0;
   function flush() { timer = 0; var q = pending; pending = []; for (var i = 0; i < q.length; i++) { var r = q[i]; if (r.t === 'text') doText(r.n); else if (r.t === 'attr') doAttrs(r.n); else walk(r.n); } }
@@ -98,12 +113,45 @@
   });
   function start() { obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS }); }
   start();
+  // Titel und Meta-/OG-Texte (Seitentitel, Beschreibung, Teilen-Vorschau) in der Sprache der Seite
+  function metaTr() {
+    try {
+      var t = document.title && tr(document.title); if (t) document.title = t;
+      var ms = document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"]');
+      for (var i = 0; i < ms.length; i++) { var c = ms[i].getAttribute('content'), o = c && tr(c); if (o) ms[i].setAttribute('content', o); }
+      var ol = document.querySelector('meta[property="og:locale"]'); if (ol) ol.setAttribute('content', lang === 'tr' ? 'tr_TR' : 'en_US');
+    } catch (e) {}
+  }
   api.flush = function () { walk(document.documentElement); };   // Pruefung/Debug: sofort alles uebersetzen
   api.t = function (s) { var o = tr(s); return o == null ? s : o; };
-  fetch('i18n-en.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
+  fetch('i18n-' + lang + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
     build(d); walk(document.documentElement); document.addEventListener('DOMContentLoaded', function () { walk(document.documentElement); });
+    metaTr();
     try { global.dispatchEvent(new Event('mg-i18n-ready')); } catch (e) {}
   });
+  // Tuerkisch: Silkscreen zeigt Kleinbuchstaben als Grossbuchstaben ohne Punkt (i -> I). Alle Elemente mit Pixelschrift werden daher
+  // mit text-transform:uppercase (lang=tr) dargestellt, dann ergibt i -> İ und ı -> I. Die Regeln werden aus den vorhandenen Stylesheets abgeleitet.
+  if (lang === 'tr') {
+    var trDone = false;
+    var trUpper = function () {
+      if (trDone) return; var sels = [];
+      var scan = function (rules) {
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          if (r.cssRules && !r.selectorText) { scan(r.cssRules); continue; }
+          if (!r.selectorText || !r.style) continue;
+          var v = (r.style.fontFamily || '') + ' ' + (r.style.font || '') + ' ' + r.cssText;
+          if (/font-px|Silkscreen/.test(v) && !/@font-face/.test(r.cssText) && !/^:root|^html\[data-font/.test(r.selectorText)) sels.push(r.selectorText);
+        }
+      };
+      for (var k = 0; k < document.styleSheets.length; k++) { try { scan(document.styleSheets[k].cssRules); } catch (e) {} }
+      if (!sels.length) return; trDone = true;
+      var st = document.createElement('style'); st.setAttribute('data-mg-tr-upper', '');
+      st.textContent = sels.map(function (s) { return 'html[lang="tr"]:not([data-font="read"]) ' + s.split(',').join(', html[lang="tr"]:not([data-font="read"]) '); }).join(',\n') + ' { text-transform:uppercase; }';
+      document.head.appendChild(st);
+    };
+    document.addEventListener('DOMContentLoaded', trUpper); global.addEventListener('load', trUpper); setTimeout(trUpper, 400);
+  }
   // Entwicklung: fehlende Texte nach kurzer Zeit auflisten
   if (debug) global.__i18nDump = function () { return Object.keys(miss); };
 })(window);

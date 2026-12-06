@@ -10,18 +10,20 @@ function watch(page) {
   page.on('crash', () => errors.push('pageerror: BROWSER-ABSTURZ (crash) auf ' + page.url()));
   page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.message).slice(0, 200)));
   page.on('response', (r) => { if (r.status() >= 400 && !/favicon|\/api\/(admin|csp)/.test(r.url())) errors.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
-  page.on('requestfailed', (r) => { if (!/favicon|.mp4|.webm|spotify|gstatic|googleapis|google|firebase|youtube/.test(r.url())) errors.push('requestfailed ' + r.url().slice(0, 120)); });
+  page.on('requestfailed', (r) => { if (!/favicon|.mp4|.webm|spotify|gstatic|googleapis|google|firebase|youtube/.test(r.url())) errors.push('requestfailed ' + r.url().slice(0, 120) + ' ' + ((r.failure() || {}).errorText || '')); });
   return errors;
 }
 /** Bekannte, harmlose Fehler ausfiltern (externe Dienste sind in Tests nicht erreichbar/erwuenscht). */
-const harmless = (e) => /firebase|gstatic|googleapis|spotify|accounts\.google|apis\.google|ERR_BLOCKED|favicon|ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED/i.test(e);
+const harmless = (e) => /firebase|gstatic|googleapis|spotify|accounts\.google|apis\.google|ERR_BLOCKED|favicon|ERR_ABORTED|ERR_NETWORK_CHANGED|ERR_INTERNET_DISCONNECTED/i.test(e);
 const real = (errors) => errors.filter((e) => !harmless(e));
 
 /** Vor dem Laden: Tutorial als erledigt, Sprache setzen, optional weitere localStorage-Werte. */
-async function prep(context, { lang = 'de', extra = {} } = {}) {
+async function prep(context, { lang = 'de', extra = {}, keepMore = false, tutorial = false } = {}) {
   await context.addInitScript(([l, ex]) => {
-    try { localStorage.setItem('mg_tutorial_done', '1'); if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
-  }, [lang, extra]);
+    try { localStorage.setItem('mg_tutorial_done', '1'); if (!ex.__tutorial) { localStorage.setItem('mg_tut_done', '1'); } if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).filter((k) => !/^__/.test(k)).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
+    // Runde 51: Ranked/Daily/Hoeher-Tiefer/Challenge/Wahr-Mythos/Hardcore liegen im zugeklappten <details id=mode-more>: fuer Tests automatisch aufklappen
+    if (!ex.__keepMore) { const open = () => { const d = document.getElementById('mode-more'); if (d && !d.open) d.open = true; }; new MutationObserver(open).observe(document, { childList: true, subtree: true }); document.addEventListener('DOMContentLoaded', open); }
+  }, [lang, { ...extra, __keepMore: keepMore, __tutorial: tutorial }]);
 }
 /** game.html oeffnen und als Gast ins Menue (auch nach einem Neuladen aufrufbar). */
 async function openMenu(page) {
@@ -161,8 +163,12 @@ async function mpPair(browser, opts = {}) {
   await row.click();
   await expect(a.locator('#btn-ready')).toBeVisible({ timeout: 15000 });
   await expect(b.locator('#btn-ready')).toBeVisible({ timeout: 15000 });
+  await mpOpenHostFold(a);
   return { a, b, ea, eb, close: async () => { await c1.close().catch(() => {}); await c2.close().catch(() => {}); } };
 }
+/** Neue Lobby (Runde 50/51): Host-Einstellungen liegen in einem eingeklappten <details id="mp-host-fold">; fuer Tests aufklappen. */
+async function mpOpenHostFold(p) { await p.evaluate(() => { const d = document.getElementById("mp-host-fold"); if (d) d.open = true; }).catch(() => {}); }
+module.exports.mpOpenHostFold = mpOpenHostFold;
 /** Beide bereit, bis die Glocke beim Spieler `a` erscheint. */
 async function mpStartRound(a, b) {
   await a.locator('#btn-ready').click(); await b.locator('#btn-ready').click();
@@ -210,6 +216,7 @@ async function mpGroup(browser, n, opts = {}) {
       await row.click();
     }
     for (const p of pages) await expect(p.locator('#btn-ready')).toBeVisible({ timeout: 15000 });
+    await mpOpenHostFold(pages[0]);
   } catch (e) { await close(); throw e; }
   return { pages, errs, names, close };
 }

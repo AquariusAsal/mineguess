@@ -40,7 +40,7 @@ h2.sec { font-family:var(--font-px); font-size:clamp(1.3rem,4vw,1.9rem); line-he
 .hero-copy { background:rgba(21,23,26,.88); border:2px solid var(--border); padding:24px; border-radius:var(--r); }
 .hero-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:32px; align-items:center; }
 .hero-grid > * { min-width:0; }
-.hero h1 { overflow-wrap:anywhere; font-family:var(--font-px); font-size:clamp(1.5rem,7vw,3.4rem); line-height:1.12; margin:0 0 18px; }
+.hero h1 { overflow-wrap:normal; word-break:normal; hyphens:none; font-family:var(--font-px); font-size:clamp(1.5rem,7vw,3.4rem); line-height:1.12; margin:0 0 18px; }
 .hero h1 .accent { color:var(--green); }
 .hero p { color:var(--muted); font-size:1.1rem; max-width:46ch; margin:0 0 28px; }
 .hero-cta { display:flex; flex-wrap:wrap; gap:12px; }
@@ -171,7 +171,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
         <h1>Wie gut kennst du <span class="accent">Minecraft</span>?</h1>
         <p>Mobs, Blöcke, Redstone, Enchantments und mehr. Allein üben, im Ranked aufsteigen oder mit Freunden im Multiplayer um die Glocke kämpfen.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-xl" href="game.html">Jetzt spielen</a>
+          <a class="btn btn-primary btn-xl" href="game.html">Sofort spielen</a>
           <a class="btn btn-xl" href="multiplayer.html">Multiplayer</a>
         </div>
         <p class="hero-note">Kostenlos, ohne Anmeldung spielbar.</p>
@@ -196,7 +196,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/grass_block_top.png)"><img src="assets/mc/block/grass_block_side.png" width="48" height="48" alt=""></div>
           <div class="mode-body"><h3>Endlosmodus <span class="tag tag-green">Für alle</span></h3>
-          <p>Über 5000 Fragen aus 18 Kategorien, ohne Ende, mit Tipps, Fun Facts und eigener Kategorien-Auswahl.</p><span class="go">Üben</span></div>
+          <p>Über 5000 Fragen aus 18 Kategorien in drei Sprachen (Deutsch, Englisch, Türkisch), ohne Ende, mit Tipps, Fun Facts und eigener Kategorien-Auswahl.</p><span class="go">Üben</span></div>
         </a>
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/gold_block.png)"><img src="assets/mc/item/golden_sword.png" width="48" height="48" alt=""></div>
@@ -251,7 +251,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/obsidian.png)"><img src="assets/mc/item/enchanted_book.png" width="48" height="48" alt=""></div>
           <div class="mode-body"><h3>Fun Facts</h3>
-          <p>Nach jeder Frage lernst du etwas über die Antwort, auf Deutsch und Englisch akzeptiert.</p><p id="fact-of-day" class="fod" lang="de" hidden></p><span class="go">Entdecken</span></div>
+          <p>Nach jeder Frage lernst du etwas über die Antwort. Antworten werden auf Deutsch, Englisch und Türkisch akzeptiert.</p><p id="fact-of-day" class="fod" lang="de" hidden></p><span class="go">Entdecken</span></div>
         </a>
       </div>
       <div class="daily">
@@ -286,7 +286,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
       <p class="eyebrow">So funktioniert's</p>
       <h2 class="sec">In drei Schritten loslegen</h2>
       <div class="steps" style="margin-top:24px">
-        <div class="step"><h3>Modus wählen</h3><p>Üben, Ranked, Blitz, Daily, Hardcore, Höher oder Tiefer, Wahr oder Mythos, Herausforderung oder Multiplayer. Ohne Anmeldung als Gast, mit Google für Rang und Statistik.</p></div>
+        <div class="step"><h3>Modus wählen</h3><p>Üben, Ranked, Blitz, Daily, Hardcore, Höher oder Tiefer, Wahr oder Mythos, Herausforderung oder Multiplayer. Ohne Anmeldung als Gast, mit Google für Rang und Statistik. Oder tippe auf „Sofort spielen“: ein Klick, und die erste Frage erscheint.</p></div>
         <div class="step"><h3>Frage beantworten</h3><p>Zahl eintippen oder Mob wählen. Tipp und Joker helfen, im Multiplayer entscheidet die Glocke.</p></div>
         <div class="step"><h3>Aufsteigen</h3><p>Sammle Punkte, Abzeichen und MMR. Dein Rang erscheint als Barren neben deinem Namen.</p></div>
       </div>
@@ -296,7 +296,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
   <section class="cta-band">
     <div class="wrap">
       <h2>Bereit für die erste Frage?</h2>
-      <a class="btn btn-primary btn-xl" href="game.html">Jetzt spielen</a>
+      <a class="btn btn-primary btn-xl" href="game.html">Sofort spielen</a>
     </div>
   </section>
 </main>
@@ -372,7 +372,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
       { id: 'b', name: 'Alex', character: 'alex' },
       { id: 'c', name: 'Du', character: 'steve' }
     ]);
-    function ring() { s.resetRound(); s.buzz('c'); if (window.MGAudio) MGAudio.play('bell'); setTimeout(function () { s.say('c', 'Ich läute!', 'neutral'); }, 500); }
+    function ring() { s.resetRound(); s.buzz('c'); if (window.MGAudio) MGAudio.play('bell'); setTimeout(function () { s.say('c', (window.MGI18n && MGI18n.t) ? MGI18n.t('Ich läute!') : 'Ich läute!', 'neutral'); }, 500); }
     host.style.cursor = 'pointer';
     host.addEventListener('click', ring);
     document.getElementById('hero-bell').addEventListener('click', ring);
@@ -383,7 +383,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
       var id = ids[i++ % ids.length];
       s.resetRound(); s.buzz(id);
       setTimeout(function () { s.think(id, true); }, 700);
-      setTimeout(function () { s.say(id, talk[i % talk.length], 'correct'); s.react(id, 'correct'); }, 1700);
+      setTimeout(function () { s.say(id, (window.MGI18n && MGI18n.t) ? MGI18n.t(talk[i % talk.length]) : talk[i % talk.length], 'correct'); s.react(id, 'correct'); }, 1700);
     }
     setTimeout(round, 800); setInterval(round, 5200);
     var t0 = performance.now(), px = 0;
@@ -397,13 +397,27 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
 <script>
 (function () {
   var el = document.getElementById('fact-of-day'); if (!el) return;
-  fetch('facts.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+  fetch(document.documentElement.lang === 'tr' ? 'facts.tr.json' : 'facts.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
     if (!a.length) return; var d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
-    var en = document.documentElement.lang === 'en';
+    var lg = document.documentElement.lang;
     el.textContent = '';
-    var b = document.createElement('b'); b.textContent = en ? 'Fact of the day (German): ' : 'Fakt des Tages: ';
+    var b = document.createElement('b'); b.textContent = lg === 'en' ? 'Fact of the day (German): ' : lg === 'tr' ? 'Günün bilgisi: ' : 'Fakt des Tages: ';   // TR: nur mit facts.tr.json (sonst bleibt der Kasten verborgen, kein deutscher Text)
     el.appendChild(b); el.appendChild(document.createTextNode(a[day % a.length])); el.hidden = false;
   }).catch(function () {});
+})();
+</script>
+<script>
+// Titel: ein Wort bricht nie mitten im Wort; passt es nicht, wird die Schrift verkleinert
+(function () {
+  var h = document.querySelector('.hero h1'); if (!h) return;
+  if (document.documentElement.lang === 'tr') h.innerHTML = '<span class="accent mg-brand" lang="en" translate="no">Minecraft</span>' + String.fromCharCode(39, 305) + ' ne kadar iyi biliyorsun?';   // Wortstellung und Endung im Tuerkischen
+  function fit() {
+    h.style.fontSize = ''; var fs = parseFloat(getComputedStyle(h).fontSize), n = 0;
+    while (h.scrollWidth > h.clientWidth + 1 && fs > 14 && n++ < 24) { fs *= 0.94; h.style.fontSize = fs + 'px'; }
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit); window.addEventListener('mg-i18n-ready', function () { setTimeout(fit, 50); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 600); setTimeout(fit, 1500);
 })();
 </script>
 </body>

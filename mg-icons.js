@@ -88,6 +88,7 @@
   /** Textur-Pfad (ohne .png) zu einem Anzeigenamen: icons.json, sonst lokale Namenssuche, sonst item/barrier */
   // Im Spiel flache Sprites: Tueren (Item-Sprite statt Oberseite), Glasscheiben (Glastextur), Truhe (eigener Stellvertreter, nicht das Fass)
   var FIX = { 'Eichenholztür': 'item/oak_door', 'Eichentür': 'item/oak_door', 'Eisentür': 'item/iron_door', 'Truhe': 'block/oak_planks' };
+  function tr() { return !!(global.MGQ && MGQ.lang === 'tr'); }   // Tuerkisch: Wahr/Mythos-Tasten D (Dogru) / E (Efsane)
   function forLabel(name, enName) {
     if (global.MGQ && MGQ.en) name = MGQ.deName(name);
     var p = NAMES && NAMES[name];
@@ -109,7 +110,7 @@
     if (tf) names = names.slice().sort(function (a, b) { return a === 'Wahr' ? -1 : (b === 'Wahr' ? 1 : 0); });   // feste Reihenfolge: Wahr links, Mythos rechts
     host.innerHTML = '';
     host.className = (host.className ? host.className + ' ' : '') + 'choice-grid';
-    host.setAttribute('role', 'group'); host.setAttribute('aria-label', 'Antwort waehlen');
+    host.setAttribute('role', 'group'); host.setAttribute('aria-label', (global.MGI18n && MGI18n.t) ? MGI18n.t('Antwort wählen') : 'Antwort wählen');
     var btns = names.map(function (n, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'choice-btn'; b.dataset.opt = n;
@@ -119,7 +120,7 @@
       im.src = BASE + (tf ? (n === 'Wahr' ? 'item/emerald' : 'block/tnt_side') : forLabel(n, '')) + '.png';
       im.onerror = function () { this.onerror = null; this.src = BASE + 'item/barrier.png'; };
       var sp = document.createElement('span'); sp.className = 'choice-name'; sp.textContent = lab ? lab(n) : n;
-      var k = document.createElement('kbd'); k.textContent = tf ? (n === 'Wahr' ? ((global.MGQ && MGQ.en) ? 'T' : 'W') : 'M') : String(i + 1); k.setAttribute('aria-hidden', 'true');
+      var k = document.createElement('kbd'); k.textContent = tf ? (n === 'Wahr' ? (tr() ? 'D' : ((global.MGQ && MGQ.en) ? 'T' : 'W')) : (tr() ? 'E' : 'M')) : String(i + 1); k.setAttribute('aria-hidden', 'true');
       if (tf) { b.classList.add('tf-btn', n === 'Wahr' ? 'tf-true' : 'tf-myth'); var sy = document.createElement('span'); sy.className = 'tf-sym'; sy.setAttribute('aria-hidden', 'true'); sy.textContent = n === 'Wahr' ? '\u2713' : '\u2715'; b.appendChild(sy); }
       b.appendChild(im); b.appendChild(sp); b.appendChild(k);
       b.addEventListener('click', function () {
@@ -143,7 +144,7 @@
       var onKey = function (e) {
         if (host.isConnected) wasIn = true; else if (wasIn) { document.removeEventListener('keydown', onKey); return; } else return;
         var t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
-        var key = String(e.key).toLowerCase(), idx = (tf && (key === 'w' || key === 't')) ? 0 : ((tf && key === 'm') ? 1 : (key === '1' ? 0 : (key === '2' ? 1 : -1)));
+        var key = String(e.key).toLowerCase(), idx = tr() ? ((tf && key === 'd') ? 0 : ((tf && key === 'e') ? 1 : (key === '1' ? 0 : (key === '2' ? 1 : -1)))) : ((tf && (key === 'w' || key === 't')) ? 0 : ((tf && key === 'm') ? 1 : (key === '1' ? 0 : (key === '2' ? 1 : -1))));
         if (idx >= 0 && btns[idx] && !btns[idx].disabled && btns[idx].getAttribute('aria-disabled') !== 'true') { e.preventDefault(); e.stopImmediatePropagation(); btns[idx].click(); }
       };
       document.addEventListener('keydown', onKey);
