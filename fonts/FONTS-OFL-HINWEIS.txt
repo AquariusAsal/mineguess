@@ -1,0 +1,13 @@
+Schriften-Hinweis (MineGuess)
+
+Pixelify Sans (fonts/pixelify-400-700-latin.woff2, fonts/pixelify-400-700-latin-ext.woff2)
+  Urheber: Stefie Justprince (laut Google Fonts)
+  Quelle:  Google Fonts (fonts.gstatic.com, Pixelify Sans v3), bezogen am 06.12.2026
+  Lizenz:  SIL Open Font License 1.1 (OFL)
+  Verwendung: nur die Zeichen ğ ı İ ş Ğ Ş (U+011E-011F, U+0130-0131, U+015E-015F) fuer tuerkische Texte in Pixel-Titeln, weil Silkscreen diese Zeichen nicht enthaelt.
+
+Inter (fonts/inter-400-800-latin-ext.woff2, zusaetzlich zu inter-400-800-latin.woff2)
+  Quelle:  Google Fonts (fonts.gstatic.com, Inter v20), Subset latin-ext
+  Lizenz:  SIL Open Font License 1.1 (OFL)
+
+Hinweis: Der Volltext der OFL liegt hier nicht bei (nicht abrufbar / nicht erfunden). Siehe https://openfontlicense.org und die jeweilige Schriftfamilie bei Google Fonts.

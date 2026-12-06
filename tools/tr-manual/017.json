@@ -1,0 +1,10 @@
+[
+[838, "„Leylak“ için en yüksek stack boyutu kaçtır?", "„Leylak“ 64'e kadar stacklenir, bu standart değerdir.", "adet"],
+[839, "„Duman Fırını“ için en yüksek stack boyutu kaçtır?", "„Duman Fırını“ 64'e kadar stacklenir, bu standart değerdir.", "adet"],
+[840, "„Çiğ Domuz Pirzolası“ için en yüksek stack boyutu kaçtır?", "„Çiğ Domuz Pirzolası“ 64'e kadar stacklenir, bu standart değerdir.", "adet"],
+[955, "Oyuncu kaç blok yüksekliğindedir?", "Oyuncu 1,8 blok yüksekliğindedir.", "blok"],
+[972, "Oyuncu kaç blok genişliğindedir?", "Oyuncu 0,6 blok genişliğindedir.", "blok"],
+[975, "Bir ok kaç blok genişliğindedir?", "Bir ok 0,5 blok genişliğindedir.", "blok"],
+[10542, "Çömelerek yürüyen bir oyuncu kaç blok yüksekliğindedir?", "Çömelerek yürüyen bir oyuncu 1,5 blok yüksekliğindedir (normalde 1,8).", "blok"],
+[1835, "Burada ne üretilir? (şekilsiz tarif)", "Tarif 1 adet Magma Kremi verir.", "Magma Kremi", ["Magma Cream"]]
+]
