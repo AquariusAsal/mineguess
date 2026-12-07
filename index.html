@@ -137,10 +137,13 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
   .daily { flex-direction:column; align-items:flex-start; } .daily .btn { margin-left:0; width:100%; }
   section { padding:44px 0; }
 }
+@media (max-width:380px) { .mg-nav .mg-logo img.mg-banner { height:34px !important; } }
 @media (max-width:480px) {
   .hero-copy { padding:16px; }
   .mg-nav-links { gap:2px; }
   .mg-nav-link.hide-sm { display:none; }
+  .mg-nav .mg-nav-links .mg-nav-link { padding:0 4px; }
+  .mg-nav .mg-nav-links .btn { padding:6px 8px; }
   .hero-cta .btn { width:100%; }
 }
 </style>
@@ -158,6 +161,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
     <span id="nav-chip"></span>
     <a class="mg-nav-link hide-sm" href="#modi">Modi</a>
     <a class="mg-nav-link hide-sm" href="#ranked">Ranked</a>
+    <a class="mg-nav-link" href="news.html" translate="no">News</a>
     <a class="btn btn-primary" href="game.html">Spielen</a>
   </nav>
 </header>
@@ -311,8 +315,10 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
   <nav aria-label="Rechtliches und Seiten">
     <a href="game.html">Spielen</a>
     <a href="multiplayer.html">Multiplayer</a>
+    <a href="news.html">News</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
+    <a href="barrierefreiheit.html">Barrierefreiheit</a>
   </nav>
 </footer>
 

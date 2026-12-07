@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-const PAGES = ['index.html', 'game.html', 'multiplayer.html', 'impressum.html', 'datenschutz.html'].filter(f => fs.existsSync(path.join(root, f)));
+const PAGES = ['index.html', 'game.html', 'multiplayer.html', 'impressum.html', 'datenschutz.html', 'barrierefreiheit.html', 'news.html'].filter(f => fs.existsSync(path.join(root, f)));
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // Inline-Skripte einer Seite (ohne src, ohne type=module/json/importmap)

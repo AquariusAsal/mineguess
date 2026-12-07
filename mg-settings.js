@@ -79,6 +79,8 @@
   function SEL(id, opts, w) { return '<select id="' + id + '" class="form-input" style="max-width:' + (w || 160) + 'px">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>'; }
   function RNG(id, min, max, step) { return '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '">'; }
   function BTN(id, label) { return '<button type="button" class="btn" id="' + id + '">' + label + '</button>'; }
+  function applyBob() { if (ls('mg_nobob') === '1') document.documentElement.setAttribute('data-nobob', ''); else document.documentElement.removeAttribute('data-nobob'); }
+  applyBob();
   function sections() {
     return {
       general:
@@ -90,6 +92,10 @@
       sound:
         R('mg-set-sound', 'Ton', SW('mg-set-sound'), 'ton sound audio effekte an aus') +
         R('mg-set-vol', 'Lautstärke Effekte', RNG('mg-set-vol', 0, 100, 5), 'lautstaerke volume') +
+        R('mg-set-vol-answers', 'Antwort-Töne', RNG('mg-set-vol-answers', 0, 100, 5), 'lautstaerke volume antwort richtig falsch') +
+        R('mg-set-vol-signals', 'Glocke und Countdown', RNG('mg-set-vol-signals', 0, 100, 5), 'lautstaerke volume glocke countdown bell') +
+        R('mg-set-vol-ui', 'Klicks und Bedienung', RNG('mg-set-vol-ui', 0, 100, 5), 'lautstaerke volume klick bedienung click') +
+        '<div id="mg-set-vib-row" hidden>' + R('mg-set-vib', 'Vibration bei richtig und falsch', SW('mg-set-vib'), 'vibration vibrieren handy') + '</div>' +
         '<div class="mg-set-row" data-k="musik spotify music"><span>Musik</span>' + BTN('mg-set-music', 'Spotify öffnen') + '</div>' +
         '<p class="mg-set-note">Die Musik kommt von Spotify (Einbettung nach Klick). Die Lautstärke der Musik stellst du im Spotify-Player ein.</p>',
       a11y:
@@ -111,6 +117,7 @@
         R('mg-set-clouds', 'Wolken', SW('mg-set-clouds'), 'wolken clouds') +
         R('mg-set-bg', 'Hintergrundbild', SW('mg-set-bg'), 'hintergrund bild background berg himmel') +
         '<p class="mg-set-note">Das Hintergrundbild gibt es nur bei Ebene und Wald. Wüste und Schnee haben einen eigenen Himmel.</p>' +
+        R('mg-set-nobob', 'Ohne Wippen', SW('mg-set-nobob'), 'wippen bewegung bob uebelkeit haende') +
         R('mg-set-fs', 'Vollbild automatisch', SW('mg-set-fs'), 'vollbild fullscreen'),
       emotes:
         R('mg-set-emotes', 'Emotes anzeigen', SW('mg-set-emotes'), 'emotes anzeigen show') +
@@ -186,6 +193,13 @@
     $('mg-set-sound').addEventListener('change', function (e) { if (global.MGAudio) MGAudio.setOn(e.target.checked); syncSoundBtn(); });
     $('mg-set-vol').addEventListener('input', function (e) { if (global.MGAudio) MGAudio.setVolume(e.target.value / 100); });
     $('mg-set-vol').addEventListener('change', function () { if (global.MGAudio) MGAudio.play('correct'); });
+    [['answers', 'correct'], ['signals', 'bell'], ['ui', 'place']].forEach(function (g) {
+      var r = $('mg-set-vol-' + g[0]);
+      r.addEventListener('input', function (e) { if (global.MGAudio) MGAudio.setVolume(e.target.value / 100, g[0]); });
+      r.addEventListener('change', function () { if (global.MGAudio) MGAudio.play(g[1]); });
+    });
+    $('mg-set-vib').addEventListener('change', function (e) { ls('mg_vibrate', e.target.checked ? '1' : '0'); if (e.target.checked && navigator.vibrate) navigator.vibrate(35); });
+    $('mg-set-nobob').addEventListener('change', function (e) { ls('mg_nobob', e.target.checked ? '1' : '0'); applyBob(); });
     $('mg-set-music').addEventListener('click', function () { close(); if (global.MGSpotify) MGSpotify.open(); });
     function bindFlag(id, key) { $(id).addEventListener('change', function (e) { ls(key, e.target.checked ? '1' : '0'); applyA11y(); }); }
     bindFlag('mg-set-contrast', A11Y.contrast); bindFlag('mg-set-font', A11Y.font);
@@ -281,6 +295,9 @@
     var $ = function (id) { return panel.querySelector('#' + id); };
     $('mg-set-sound').checked = !global.MGAudio || MGAudio.isOn();
     $('mg-set-vol').value = Math.round((global.MGAudio && MGAudio.getVolume ? MGAudio.getVolume() : 1) * 100);
+    ['answers', 'signals', 'ui'].forEach(function (g) { $('mg-set-vol-' + g).value = Math.round((global.MGAudio && MGAudio.getVolume ? MGAudio.getVolume(g) : 1) * 100); });
+    $('mg-set-vib-row').hidden = !(navigator.vibrate && global.matchMedia && matchMedia('(pointer: coarse)').matches); $('mg-set-vib').checked = ls('mg_vibrate') !== '0';
+    $('mg-set-nobob').checked = ls('mg_nobob') === '1';
     $('mg-set-view').value = ls('mg_view') === 'fpv' ? 'fpv' : 'normal'; $('mg-set-lock').checked = ls('mg_fpv_lock') === '1'; $('mg-set-gfx').value = ls('mg_fpv_gfx') || 'auto';
     $('mg-set-biome').value = ls('mg_fpv_biome') || 'auto'; $('mg-set-fov').value = ls('mg_fpv_fov') || '82'; $('mg-set-sens').value = ls('mg_fpv_sens') || '1';
     $('mg-set-wind').checked = ls('mg_fpv_wind') !== '0'; $('mg-set-clouds').checked = ls('mg_fpv_clouds') !== '0'; $('mg-set-fs').checked = ls('mg_fpv_fs') !== '0'; $('mg-set-bg').checked = ls('mg_fpv_bg') !== '0';

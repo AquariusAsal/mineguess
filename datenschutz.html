@@ -15,7 +15,7 @@
 <script src="mg-i18n.js"></script>
 <script src="mg-lang.js"></script>
 </head>
-<body>
+<body class="legal-page">
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
 <header class="mg-nav">
   <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite">
@@ -33,9 +33,10 @@
   <h2>1. Verantwortlicher</h2>
   <address>
     Cuma Asal<br>
-    Herr<br>
-    E-Mail: cumaasal2008@gmail.com
+    7100 Neusiedl am See, Österreich<br>
+    E-Mail: admin.mineguess@gmail.com
   </address>
+  <p>Es gelten die Datenschutz-Grundverordnung (DSGVO) und das österreichische Datenschutzgesetz (DSG).</p>
 
   <h2>2. Kurzfassung</h2>
   <ul>
@@ -46,7 +47,7 @@
   </ul>
 
   <h2>3. Hosting und Server-Logdateien</h2>
-  <p>Die Seite und der Spielserver werden bei <strong>Render Services, Inc.</strong> (USA) gehostet. Beim Aufruf verarbeitet der Hosting-Anbieter technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Datei, Browsertyp), um die Seite auszuliefern und die Sicherheit zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit des Angebots). Mit dem Anbieter besteht <span class="ph">[Prüfen: Auftragsverarbeitungsvertrag / Standardvertragsklauseln]</span>.</p>
+  <p>Die Seite und der Spielserver werden bei <strong>Render Services, Inc.</strong> (USA) gehostet. Beim Aufruf verarbeitet der Hosting-Anbieter technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Datei, Browsertyp), um die Seite auszuliefern und die Sicherheit zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit des Angebots). Mit dem Anbieter wurde ein Datenverarbeitungsvertrag (Auftragsverarbeitung) angenommen.</p>
 
   <h2>4. Anmeldung und Cloud-Daten (Firebase / Google)</h2>
   <p>Für die optionale Anmeldung und das Speichern von Daten nutzen wir <strong>Firebase Authentication</strong> und <strong>Cloud Firestore</strong> der Google Ireland Limited bzw. Google LLC. Beim Laden der Firebase-Bibliotheken von Servern von Google wird deine IP-Adresse an Google übermittelt. Diese Bibliotheken werden beim Seitenaufruf nur geladen, wenn du im Speicher-Hinweis „Alle akzeptieren“ gewählt hast oder bereits mit Google angemeldet bist (Merker mg_fb im Browser, wird beim Abmelden gelöscht). Sonst werden sie erst geladen, wenn du selbst auf „Mit Google anmelden“ tippst.</p>
@@ -57,7 +58,7 @@
     <li>Ranklisten-Einträge (Punkte, richtige Antworten, Datum),</li>
     <li>Fragenmeldungen (Frage, Grund, Nutzerkennung bzw. „guest“, Zeitstempel).</li>
   </ul>
-  <p>Zweck ist die Bereitstellung von Rankliste und Statistiken. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung des Dienstes) bzw. lit. a bei der freiwilligen Anmeldung. Ranklisten-Name und -Bild sind für andere Spieler sichtbar. Die Daten werden gespeichert, bis du die Löschung verlangst oder dein Konto gelöscht wird. Eine Datenübermittlung in die USA kann stattfinden; sie stützt sich auf <span class="ph">[Prüfen: EU-US Data Privacy Framework / Standardvertragsklauseln]</span>.</p>
+  <p>Zweck ist die Bereitstellung von Rankliste und Statistiken. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Nutzung des Dienstes) bzw. lit. a bei der freiwilligen Anmeldung. Ranklisten-Name und -Bild sind für andere Spieler sichtbar. Die Daten werden gespeichert, bis du die Löschung verlangst oder dein Konto gelöscht wird. Mit Google wurde für Firebase ein Datenverarbeitungsvertrag (Auftragsverarbeitung) angenommen. Eine Datenübermittlung in die USA kann stattfinden.</p>
 
   <h2>5. Multiplayer (Echtzeitverbindung)</h2>
   <p>Für den Multiplayer besteht eine WebSocket-Verbindung (Socket.io) zum Spielserver. Übertragen und verarbeitet werden: dein gewählter Spielername, Raumname und Raumcode, ggf. ein Raumpasswort, Bereit-Status, Buzzer, Antworten und Punkte sowie, falls du ihn hochlädst, dein <strong>Skin</strong> (64x64-Bild) und deine Figurwahl.</p>
@@ -68,45 +69,80 @@
   </ul>
   <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
 
+  <h3>Rankliste und Ranked</h3>
   <p>Rankliste: Dein Name und dein MMR-Wert werden (auch als Gast) an den Spieleserver gesendet und dort im Arbeitsspeicher sowie in einer Datei auf dem Server gespeichert, damit die öffentliche Rankliste angezeigt werden kann. Wähle dafür keinen Klarnamen.</p>
 
+  <h3>Meldungen und anonyme Zähler</h3>
   <p>Fragen melden und Trefferquoten: Wenn du eine Frage meldest, sendet dein Browser die Fragen-Nummer, den gewählten Grund und optional einen Freitext (bis 300 Zeichen) an den Spieleserver, der sie in einer Datei (data/reports.json) speichert, um Fragen zu korrigieren. Der Freitext wird automatisch von Kontaktdaten wie E-Mail-Adressen, Links, Telefonnummern und IBAN bereinigt; trage trotzdem keine persönlichen Daten ein. Die Daten liegen auf dem Server (je nach Betrieb in einer Datei, in Redis oder in Firestore). Es wird keine IP-Adresse und keine Kennung gespeichert; die Meldungen werden nach der Prüfung gelöscht, spätestens nach 12 Monaten. Außerdem zählt der Server anonym, wie oft eine Frage richtig oder falsch beantwortet wurde (nur Fragen-Nummer und Zähler, ohne Personenbezug), um die Schwierigkeit der Fragen einzuschätzen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Verbesserung des Spiels).</p>
 
   <p>Ranked-Lauf: Für die Rankliste speichert der Server deinen Namen, Rang, MMR, die Daten des Laufs und ein signiertes Token zur Echtheitsprüfung. Es wird keine IP-Adresse gespeichert. Läufe mit unnatürlich schnellen Antworten werden nicht gewertet.</p>
 
-  <p>Meldungen aus dem Spiel: Wenn du im Spiel etwas meldest, speichern wir Kategorie, Spielmodus, den Text deiner Meldung (bis 300 Zeichen, Kontaktdaten darin werden automatisch unkenntlich gemacht), die Frage, um die es geht, die App-Version und eine grobe Geräteangabe (z. B. Browser und Betriebssystem ohne Versionsnummer) sowie bis zu fünf technische Fehlermeldungen. Bei Meldungen zu Spielern in einem Raum zusätzlich Raumcode und den (gekürzten) Spielernamen. Wir speichern keine IP-Adresse und keine Nutzer-ID mit der Meldung. Eine E-Mail-Adresse speichern wir nur, wenn du sie freiwillig für Rückfragen angibst und dem ausdrücklich zustimmst. Die Meldung wird zur Prüfung per E-Mail an den Betreiber weitergeleitet, dafür nutzen wir einen E-Mail-Dienstleister (Resend bzw. Brevo; Auftragsverarbeitung nach Art. 28 DSGVO, Server können außerhalb der EU stehen). Rechtsgrundlage ist unser berechtigtes Interesse an Qualitätssicherung und Missbrauchsschutz (Art. 6 Abs. 1 lit. f DSGVO), bei der Rückfrage-Adresse deine Einwilligung (lit. a). Meldungen werden nach Prüfung gelöscht, spätestens nach 12 Monaten.</p>
+  <p>Meldungen aus dem Spiel: Wenn du im Spiel etwas meldest, speichern wir Kategorie, Spielmodus, den Text deiner Meldung (bis 300 Zeichen, Kontaktdaten darin werden automatisch unkenntlich gemacht), die Frage, um die es geht, die App-Version und eine grobe Geräteangabe (z. B. Browser und Betriebssystem ohne Versionsnummer) sowie bis zu fünf technische Fehlermeldungen. Bei Meldungen zu Spielern in einem Raum zusätzlich Raumcode und den (gekürzten) Spielernamen. Wir speichern keine IP-Adresse und keine Nutzer-ID mit der Meldung. Eine E-Mail-Adresse speichern wir nur, wenn du sie freiwillig für Rückfragen angibst und dem ausdrücklich zustimmst. Die Meldung wird zur Prüfung per E-Mail an den Betreiber weitergeleitet, dafür nutzen wir einen E-Mail-Dienstleister (Resend bzw. Brevo; Server können außerhalb der EU stehen). Rechtsgrundlage ist unser berechtigtes Interesse an Qualitätssicherung und Missbrauchsschutz (Art. 6 Abs. 1 lit. f DSGVO), bei der Rückfrage-Adresse deine Einwilligung (lit. a). Meldungen werden nach Prüfung gelöscht, spätestens nach 12 Monaten.</p>
 
+  <h3>Profil, Freunde und soziale Funktionen</h3>
   <p>Profil und Freunde (freiwillig): Wenn du ein Profil erstellst, speichern wir auf dem Server deinen Profilnamen (kein Klarname nötig), deine Figur (Steve oder Alex), die von dir gewählten Sichtbarkeits-Einstellungen, einen optionalen Titel aus einer festen Liste, selbst gemeldete Statistik-Zahlen und Abzeichen, deine Freundesliste, Anfragen und Blockierungen sowie deine Einwilligung (Haken „14+ oder Eltern erlauben es“ mit Zeitpunkt). Standard ist jedes Profil privat; Fremde sehen es nicht. Es gibt keinen Chat, keine Fotos und keinen Freitext. Freunde findest du nur über deinen Freundescode (30 Tage gültig). Im Browser wird dafür ein Profil-Token gespeichert (localStorage). Du kannst deine Daten jederzeit herunterladen oder dein Profil im Spiel löschen; dabei werden Profil, Freundschaften und Anfragen entfernt. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) bzw. die Vertragserfüllung für das gewählte Feature (lit. b).</p>
 
   <p>Soziale Funktionen (freiwillig, nur mit Profil): Freunde-Duelle, Freundesliste und Freunde-Rangliste, Raum-Einladungen, Aktivitätsfeed, Gruppen mit Koop-Wochenziel, Wochenziele und Saison-Anzeige, Titel, Banner, Rahmen und Vitrine. Diese Funktionen verarbeiten dein Pseudonym, deine Freundschaften, das Ergebnis gemeinsamer Duelle (richtige Antworten, Punkte, Zeit), deinen Rang und freigegebene Statistik, Gruppenmitgliedschaft und Wochenpunkte sowie Zeitstempel. Es werden keine Texte, Fotos oder Nachrichten ausgetauscht, es gibt keinen Chat und keine Kommentare; im Feed gibt es nur automatische Einträge und Reaktionen aus einer festen Liste. Was andere sehen, bestimmst du je Bereich (privat, Freunde, öffentlich); mit dem Schalter „Alles privat“ stellst du alles auf privat. Du kannst Personen blockieren und melden. Löschst du dein Konto, werden Profil, Skin, Duelle, Feed-Einträge, Reaktionen, Einladungen und die Gruppenmitgliedschaft gelöscht. Raum-Einladungen übertragen nur deinen Profilnamen an den eingeladenen Freund.</p>
 
   <p>Fehlerjäger-Abzeichen (freiwillig): Wenn du mit einem Profil eine Meldung sendest, kann sie anonym mit deinem Profil verknüpft werden, damit du das Abzeichen „Fehlerjäger“ (Stufen bei 1, 5 und 10 bestätigten Meldungen) bekommst. Du kannst das im Melden-Dialog abwählen. Die Zuordnung wird nach der Prüfung gelöscht (auch bei Ablehnung und beim Löschen deines Profils). Dein Name wird nicht veröffentlicht.</p>
 
+  <h3>Klassenraum und Spielinhalte</h3>
   <p>Klassenraum (für Schulen, ohne Konto): Eine Lehrkraft kann einen Klassenraum erstellen, Schüler treten mit einem 6-stelligen Code bei und erhalten einen Namen aus einer festen Liste von Tier- und Blocknamen. Es gibt keinen Freitext, keinen Chat, keine Profile und keine Skins. Spielstände, Antworten und Ergebnisse liegen nur im Arbeitsspeicher des Servers und werden nicht gespeichert. Der Klassenraum wird nach 4 Stunden ohne Aktivität oder wenn die Lehrkraft ihn schließt gelöscht. Die Lehrkraft kann die Ergebnisse je Tiername als CSV-Datei oder Druckansicht herunterladen; sie enthalten keine Namen, Zeitstempel oder Kennungen der Schüler. Für diese Verarbeitung gilt unser berechtigtes Interesse am Betrieb des Spiels (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
   <p>Wahr oder Mythos: Die Aussagen und Erklärungen sind eigene Formulierungen auf Grundlage von Inhalten des Minecraft Wikis (Lizenz CC BY-NC-SA 3.0, Namensnennung im Seitenfuß). Dabei werden keine personenbezogenen Daten verarbeitet.</p>
 
-  <p>Fehlerjäger und Prüfsiegel: Meldungen können nur mit deinem Einverständnis (Haken im Melden-Dialog) anonym mit deinem Profil verknüpft werden; die Zuordnung wird nach der Prüfung gelöscht. Ein „Geprüft“-Siegel an Fragen bedeutet nur, dass wir die Frage kontrolliert haben, und enthält keine Daten über Spieler.</p>
+  <p>Prüfsiegel: Ein „Geprüft“-Siegel an Fragen bedeutet nur, dass wir die Frage kontrolliert haben, und enthält keine Daten über Spieler.</p>
 
+  <h3>Verwaltung, Anzeige und Einladungen</h3>
   <p>Verwaltung und Moderation durch den Betreiber: Um fehlerhafte Fragen und Missbrauch abzustellen, speichert der Server zusätzlich (1) die Nummern gesperrter Fragen, (2) ein Protokoll der Verwaltungsaktionen (Zeitpunkt, Art der Aktion und die betroffene Kennung, z. B. Fragen-Nummer, Meldungs-Nummer oder eine interne Spielerkennung; keine Namen und keine IP-Adressen; höchstens 500 Einträge), (3) bei einer Sperre einen Sperrvermerk am Profil bzw. einen Prüfwert (Hash) der Konto-Kennung, damit die Sperre auch nach dem Löschen und Neuanlegen des Profils erkannt wird, und (4) bei zurückgesetzten Ranglistennamen den bisherigen Namen, damit er nicht erneut angezeigt wird. Rechtsgrundlage ist unser berechtigtes Interesse an Jugend- und Missbrauchsschutz (Art. 6 Abs. 1 lit. f DSGVO). Du kannst Auskunft oder die Aufhebung einer Sperre über die oben genannte Kontaktadresse verlangen.</p>
 
   <p>Anzeige „x % haben das gewusst“ und Einladungslinks: Die Prozentzahl stammt nur aus den anonymen Zählern je Frage und erscheint erst ab 20 Antworten. Ein Einladungslink enthält nur den Raumcode, nie ein Passwort oder deinen Namen.</p>
 
   <h2>6. Lokale Speicherung im Browser</h2>
-  <p>MineGuess speichert Einstellungen und Spielstände lokal im Browser (localStorage), zum Beispiel Statistiken, Abzeichen, Blitz- und Daily-Ergebnisse, Theme, Ton, gemeldete Fragen und deinen Skin und deine Figurwahl (Steve oder Alex). Es wird keine Geschlechtsangabe gespeichert, nur der Figurenname. Für die Rückkehr in einen Multiplayer-Raum wird zusätzlich eine zufällige Sitzungskennung im sessionStorage abgelegt, die beim Schließen des Tabs gelöscht wird. Außerdem registriert die Seite einen Service Worker, der Dateien für die Offline-Nutzung zwischenspeichert. Diese Speicherung ist technisch erforderlich, um die gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst die Daten jederzeit in den Browser-Einstellungen löschen. Es werden keine Tracking-Cookies gesetzt.</p>
+  <p>MineGuess speichert Einstellungen und Spielstände lokal im Browser (localStorage), zum Beispiel Statistiken, Abzeichen, Blitz- und Daily-Ergebnisse, Theme, Ton, gemeldete Fragen und deinen Skin und deine Figurwahl (Steve oder Alex). Es wird keine Geschlechtsangabe gespeichert, nur der Figurenname. Für die Rückkehr in einen Multiplayer-Raum wird zusätzlich eine zufällige Sitzungskennung im sessionStorage abgelegt, die beim Schließen des Tabs gelöscht wird. Außerdem registriert die Seite einen Service Worker, der Dateien für die Offline-Nutzung zwischenspeichert. Diese Speicherung ist technisch erforderlich, um die gewünschte Funktion bereitzustellen. Du kannst die Daten jederzeit in den Browser-Einstellungen löschen. Es werden keine Tracking-Cookies gesetzt.</p>
 
   <p>Herausforderungs-Link: Ein Link mit ?c=&lt;Code&gt; enthält nur einen zufälligen Code, aus dem der Browser dieselben 10 Fragen wählt. Dabei werden keine Daten an den Server gesendet. Das Ergebnis (Zahlen, Quadratmuster, Rang) wird nur geteilt, wenn du selbst auf Teilen oder Kopieren drückst; es enthält keine Fragen, Antworten oder Namen.</p>
 
   <p>Emotes: Im Multiplayer kannst du kurze Gesten (Winken, Jubeln u. a.) aus einer festen Liste senden. Dabei wird nur die Nummer des Emotes an die Mitspieler im Raum übertragen, kein Text und keine Bilder. Emotes werden nicht gespeichert; der Server zählt sie nur ohne Bezug zu dir. Du kannst Emotes in den Einstellungen ausblenden oder einzelne Spieler stummschalten; der Host kann sie im Raum abschalten (im Klassenraum standardmäßig aus).</p>
-  <p>3D-Symbole: Die isometrischen Symbole für Stufen, Treppen und ähnliche Gegenstände werden in deinem Browser aus den Minecraft-Texturen berechnet und lokal zwischengespeichert (localStorage, Schlüssel mg_iso_v1). Dabei werden keine Daten an den Server oder Dritte gesendet.</p>
+  <p>3D-Symbole: Die isometrischen Symbole für Blöcke, Truhen, Betten, Stufen und ähnliche Gegenstände werden in deinem Browser aus den Minecraft-Texturen berechnet und lokal zwischengespeichert (localStorage, Schlüssel mg_iso_v2). Dabei werden keine Daten an den Server oder Dritte gesendet.</p>
 
   <p>Speicher-Hinweis: Beim ersten Besuch fragen wir, ob du „Alle akzeptieren“ oder „Nur notwendige“ wählst. Gespeichert wird nur diese Wahl (localStorage, Schlüssel mg_consent). Ohne Wahl gilt „Nur notwendige“: Firebase wird dann nicht beim Seitenaufruf und der Spotify-Player gar nicht geladen. Du kannst die Wahl jederzeit unter Einstellungen, Datenschutz, ändern. Bei Anmeldung mit Google legt die Firebase-Bibliothek eigene Daten im Browser ab (unter anderem in IndexedDB), um die Anmeldung zu behalten.</p>
 
   <p>Aktive Spieler je Modus: Solange das Spiel im Vordergrund geöffnet ist, meldet der Browser etwa alle 20 Sekunden den gerade gewählten Modus mit einer zufälligen Kennung, die nur für diesen Tab im Arbeitsspeicher existiert. Der Server zählt damit die Spieler je Modus. Er speichert dazu nichts dauerhaft, keine Namen und keine IP-Adresse; zum Schutz vor Missbrauch hält er nur vorübergehend einen gesalzenen Hash der IP-Adresse im Arbeitsspeicher.</p>
 
+  <p>Handy-Funktionen: Während eines Spiels bittet die Seite den Browser, den Bildschirm eingeschaltet zu lassen, und kann bei richtig oder falsch kurz vibrieren (abschaltbar, Schlüssel mg_vibrate). Dabei werden keine Daten übertragen.</p>
+
+  <h2 id="speicher">6a. Was wird gespeichert?</h2>
+  <h3>In deinem Browser (bleibt auf dem Gerät)</h3>
+  <table>
+    <thead><tr><th scope="col">Was</th><th scope="col">Schlüssel</th><th scope="col">Wann weg</th></tr></thead>
+    <tbody>
+      <tr><td>Einstellungen (Design, Sprache, Ton, Lautstärken, Vibration, Barrierefreiheit, Ich-Ansicht, Emotes)</td><td class="k" translate="no">mg_theme, mg_lang, mg_sound, mg_volume, mg_vol_*, mg_vibrate, mg_contrast, mg_font, mg_text, mg_reduce_motion, mg_more_time, mg_num_help, mg_nobob, mg_view, mg_fpv_*, mg_emote*, mg_scene_off, mg_craft_mode</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Spielstände und Abzeichen</td><td class="k" translate="no">mg_stats, mg_cat_stats, mg_bstats, mg_badges, mg_badge_dates, mg_blitz_*, mg_daily_*, mg_today_*, mg_hc_best, mg_hl_best, mg_seen, mg_craft_recent, mg_reported</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Spielername, Figur, Skin, zufällige Kennung</td><td class="k" translate="no">mg_player_name, mg_character, mg_skin_*, mg_gid</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Ranked und Profil</td><td class="k" translate="no">mg_ranked, mg_ranked_key, mg_ranked_token, mg_pt</td><td>Browserdaten bzw. Profil löschen</td></tr>
+      <tr><td>Speicher-Wahl, erledigte Hinweise</td><td class="k" translate="no">mg_consent, mg_fb, mg_tut_done, mg_tutorial_done, mg_last_clip</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Zwischenspeicher</td><td class="k" translate="no">mg_iso_v2, Service-Worker-Cache</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Nur bis der Tab geschlossen wird</td><td class="k" translate="no">mg_mp_session, mg_class_t, mg_guest_chosen, mg_google_later, mg_fpv_alpha</td><td>Tab schließen</td></tr>
+    </tbody>
+  </table>
+  <h3>Auf dem Server</h3>
+  <table>
+    <thead><tr><th scope="col">Was</th><th scope="col">Wie lange</th></tr></thead>
+    <tbody>
+      <tr><td>Räume, Antworten, Skins im Raum, Klassenraum (Arbeitsspeicher)</td><td>mit dem Raum; Klassenraum nach 4 Stunden ohne Aktivität</td></tr>
+      <tr><td>Rangliste und Ranked-Läufe</td><td>keine feste Frist; Löschung auf Anfrage</td></tr>
+      <tr><td>Meldungen</td><td>nach der Prüfung, spätestens nach 12 Monaten</td></tr>
+      <tr><td>Anonyme Zähler je Frage</td><td>ohne Personenbezug, ohne Frist</td></tr>
+      <tr><td>Profil, Skin, Freunde und soziale Funktionen</td><td>bis du das Profil löschst</td></tr>
+      <tr><td>Moderation (gesperrte Fragen, Sperrvermerke, Protokoll)</td><td>Protokoll höchstens 500 Einträge; Sperrvermerke ohne feste Frist</td></tr>
+    </tbody>
+  </table>
+  <p>Je nach Betrieb liegen die Server-Daten in einer Datei, in Redis oder in Firestore.</p>
+
   <h2>7. Schriften, Bilder und weitere Ressourcen</h2>
   <ul>
-    <li><strong>Schriften</strong> (Inter, Silkscreen) werden lokal von unserem Server ausgeliefert. Es werden keine Schriften von Google geladen.</li>
+    <li><strong>Schriften</strong> (Inter, Silkscreen, Pixelify Sans, Atkinson Hyperlegible) werden lokal von unserem Server ausgeliefert. Es werden keine Schriften von Google geladen.</li>
     <li><strong>Icons und Texturen</strong> (Mobs, Blöcke, Items) werden von unserem eigenen Server ausgeliefert. Es werden keine Bilder von Drittanbietern nachgeladen.</li>
   </ul>
 
@@ -124,7 +160,7 @@
     <li>Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21),</li>
     <li>Widerruf erteilter Einwilligungen mit Wirkung für die Zukunft (Art. 7 Abs. 3).</li>
   </ul>
-  <p>Schreibe dazu an cumaasal2008@gmail.com. Außerdem hast du das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO), etwa bei der für deinen Wohnort zuständigen Landesbehörde oder bei der für uns zuständigen Behörde <span class="ph">[Aufsichtsbehörde eintragen]</span>.</p>
+  <p>Schreibe dazu an admin.mineguess@gmail.com. Außerdem hast du das Recht, dich bei der Datenschutzbehörde zu beschweren (Art. 77 DSGVO): Österreichische Datenschutzbehörde, <a href="https://www.dsb.gv.at" rel="noopener">dsb.gv.at</a>.</p>
 
   <h2 id="lizenz">9. Kein offizielles Minecraft-Produkt, Quellen</h2>
   <p>MineGuess ist ein inoffizielles Fan-Projekt, nicht von Mojang oder Microsoft. Faktenangaben beruhen auf dem Minecraft Wiki (CC BY-NC-SA 3.0). Details stehen im <a href="impressum.html">Impressum</a>.</p>
@@ -145,6 +181,7 @@
     <a href="multiplayer.html">Multiplayer</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html" aria-current="page">Datenschutz</a>
+    <a href="barrierefreiheit.html">Barrierefreiheit</a>
   </nav>
 </footer>
 </body>

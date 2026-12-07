@@ -135,6 +135,21 @@
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); btns[(i + 1 + btns.length) % btns.length].focus(); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
     });
+    if (tf && global.matchMedia && matchMedia('(pointer: coarse)').matches) {   // Wischen: nach links = linke Taste (Wahr), nach rechts = rechte (Mythos)
+      var sx = null, sy = 0, swiped = false;
+      host.style.touchAction = 'pan-y';
+      host.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; swiped = false; });
+      host.addEventListener('pointercancel', function () { sx = null; });
+      host.addEventListener('pointerup', function (e) {
+        if (sx === null) return;
+        var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        var b = btns[dx < 0 ? 0 : 1];
+        if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true') { b.click(); swiped = true; }
+      });
+      host.addEventListener('click', function (e) { if (swiped && e.isTrusted) { swiped = false; e.stopPropagation(); e.preventDefault(); } }, true);   // kein zweiter Klick nach dem Wischen
+      var hint = document.createElement('p'); hint.className = 'tf-swipe-hint'; hint.textContent = 'Oder wischen: links Wahr, rechts Mythos.'; host.appendChild(hint);
+    }
     var live = document.createElement('span'); live.className = 'sr-only'; live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; host.appendChild(live);
     // Nach der Antwort: aria-disabled auf allen Buttons (Fokus bleibt), Ansage ueber die Live-Region
     btns.lock = function (msg) { btns.forEach(function (x) { x.setAttribute('aria-disabled', 'true'); x.classList.add('locked'); }); if (msg) live.textContent = msg; };

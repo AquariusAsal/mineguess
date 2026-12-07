@@ -1551,5 +1551,12 @@
  "Nicht ganz: Der Enderman ist höher.": "Not quite: the Enderman is taller.",
  "Noch nicht: vier Bretter als Quadrat, sonst nichts.": "Not yet: four planks as a square, nothing else.",
  "Baue: Werkbank": "Build: Crafting Table",
- "Ergebnis: Werkbank": "Result: Crafting Table"
+ "Ergebnis: Werkbank": "Result: Crafting Table",
+ "News": "News",
+ "Antwort-Töne": "Answer sounds",
+ "Glocke und Countdown": "Bell and countdown",
+ "Klicks und Bedienung": "Clicks and controls",
+ "Vibration bei richtig und falsch": "Vibration for right and wrong",
+ "Ohne Wippen": "No bobbing",
+ "Oder wischen: links Wahr, rechts Mythos.": "Or swipe: left for True, right for Myth."
 }

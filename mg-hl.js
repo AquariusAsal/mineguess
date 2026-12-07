@@ -105,6 +105,7 @@
     });
     bEl.setAttribute('data-res', ok ? '✓ Richtig' : '✕ Falsch');
     if (global.MGAudio) MGAudio.play(ok ? 'correct' : 'wrong');
+    if (global.MGDevice) MGDevice.buzz(ok);
     stats();
     if (!ok && !reduced() && before > st.s.lives) { var lost = root.querySelectorAll('.hl-heart')[st.s.lives]; if (lost) lost.classList.add('lose'); }
     if (st.s.lives <= 0) { root.querySelector('#hl-next').hidden = true; adv = setTimeout(end, reduced() ? 900 : 1800); return; }

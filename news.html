@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>News – MineGuess</title>
+<meta name="description" content="What changed in MineGuess, the unofficial Minecraft quiz, from the very first version until today.">
+<link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="mg.css">
+</head>
+<body class="news-site">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="mg-nav">
+  <a class="mg-logo" href="index.html" aria-label="MineGuess home page">
+    <picture><source media="(max-width:640px)" srcset="assets/brand/banner-dark-44.png 1x, assets/brand/banner-dark-88.png 2x"><img class="mg-banner mgb-dark" src="assets/brand/banner-dark-60.png" srcset="assets/brand/banner-dark-120.png 2x" width="159" height="60" alt="MineGuess" decoding="async"></picture>
+  </a>
+  <nav class="mg-nav-links nw-nav" aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="news.html" aria-current="page">News</a>
+    <a href="multiplayer.html">Multiplayer</a>
+    <a class="btn nw-play" href="game.html">Play</a>
+  </nav>
+</header>
+
+<main id="main" class="nw">
+  <h1>News: Game Updates</h1>
+  <div class="nw-tools" id="nw-tools" hidden>
+    <label class="sr-only" for="nw-cat">Category</label>
+    <select id="nw-cat">
+      <option value="">All</option>
+      <option value="updates">Updates</option>
+      <option value="fixes">Fixes</option>
+      <option value="design">Design</option>
+    </select>
+  </div>
+  <p class="nw-back" id="nw-back" hidden><a href="#">&larr; All news</a></p>
+  <ul class="nw-list" id="nw-list" hidden></ul>
+
+  <!-- One <article class="news-post" id="slug" data-cat="updates fixes design"> per update, newest first. Every delivery adds
+       its own entry; the list is built from these articles. Preview picture: the first picture of the article, otherwise the
+       texture named in data-tile. Own pictures go into assets/news/ (figure with alt text, loading="lazy" and figcaption). -->
+
+  <article class="news-post" id="comfort-on-phones" data-cat="updates design" data-tile="assets/mc/block/note_block.png">
+    <p class="meta"><time datetime="2026-12-07">7 December 2026</time></p>
+    <h2>Comfort on phones, separate volumes and a news page</h2>
+    <p>This update is about playing comfortably. While you are in a game or a multiplayer room, MineGuess now asks your browser to keep the screen on, so your phone does not go dark while you think. Whether that works depends on the browser and the battery settings of your device.</p>
+    <p>Phones can give a short vibration when your own answer is right and a longer double buzz when it is wrong. If you do not like it, open the settings, go to the sound section and switch vibration off. Not every phone or browser supports vibration. In the same place you find new sliders: one for answer sounds, one for the bell and the countdown, and one for clicks.</p>
+    <p>In True or Myth you can now swipe on a touch screen: to the left for True, to the right for Myth. The buttons are still there. If first-person view makes you dizzy, switch on the new option that stops the camera from bobbing. When the on-screen keyboard opens, the page now tries to keep both the question and your answer field visible.</p>
+    <p>You are reading the new news page. The imprint and the privacy policy have a new look and clearer wording, the privacy policy has a table showing what is stored and where, the imprint lists the licences of the material we use, and there is a new accessibility page that also names the gaps.</p>
+  </article>
+  <article class="news-post" id="tutorial-sounds-phone-fixes" data-cat="updates fixes design">
+    <p class="meta"><time datetime="2026-12-07">7 December 2026</time></p>
+    <h2>A big tutorial, new sounds and many fixes for phones</h2>
+    <p>New players get a much larger tutorial that lets them try things out, including building a simple recipe, using a joker and playing Higher or Lower. The explanation behind “How to play” was rewritten, and the English and Turkish tutorial texts were corrected.</p>
+    <p>The menu is brighter and easier to read, the start buttons now look like Minecraft buttons, and there are new sounds for button clicks, for changing the language and for the countdown. Each mode shows how many players are active right now. After a question you can see how many players knew the answer once there is enough data, and you can share results or send friends an invitation link.</p>
+    <p>On your first visit MineGuess now asks whether it may load services from other companies. If you choose “Necessary only”, you can still play; Google sign-in and the Spotify player stay off until you change your choice.</p>
+    <p>Fixed: in Ranked, a question with only two choices could be tried twice, which made the second try a sure hit; it now has one attempt. First-person view works better on phones. Chests, beds and other special items have nicer pictures, the crafting hand sits where it should, answer suggestions match your language, and buttons and speech bubbles no longer hide behind each other. The player house experiment has been removed.</p>
+    <figure><img src="assets/news/2026-12-07-simplified-menu.webp" width="900" height="696" alt="The mode menu in German with four large cards for Endless, Blitz, Crafting and Multiplayer, and two folded sections below" loading="lazy" decoding="async"><figcaption>The tidier mode menu, here in German: four main modes, the rest folded away.</figcaption></figure>
+  </article>
+  <article class="news-post" id="turkish-arrives" data-cat="updates fixes">
+    <p class="meta"><time datetime="2026-12-06">6 December 2026</time></p>
+    <h2>Turkish arrives, tutorial and multiplayer reworked</h2>
+    <p>MineGuess now speaks three languages: German, English and Turkish. Tap the flag at the top of the page to switch. If you switch in the middle of a round, the change waits until the round is over so that nothing is lost.</p>
+    <p>The tutorial and the multiplayer screens were reworked, emotes and the home page were improved, and many translations were fixed. The items lying on the table in the game scene were removed again to keep the view clear.</p>
+    <figure><img src="assets/news/2026-12-06-turkish-start-page.webp" width="900" height="444" alt="The start page in Turkish with three characters at a table with a bell" loading="lazy" decoding="async"><figcaption>The start page in Turkish.</figcaption></figure>
+  </article>
+  <article class="news-post" id="graphics-and-accessibility" data-cat="updates fixes" data-tile="assets/mc/block/redstone_block.png">
+    <p class="meta"><time datetime="2026-11-28">28 and 29 November 2026</time></p>
+    <h2>Graphics that adjust themselves, accessibility and bug fixes</h2>
+    <p>The 3D scenes now watch how smoothly your device runs and lower the graphics quality on their own when needed. There were improvements for accessibility, and a round of bug fixes across the game. The imprint and privacy policy received the operator’s contact details.</p>
+  </article>
+  <article class="news-post" id="new-settings-and-landscape" data-cat="updates design" data-tile="assets/mc/block/grass_block_side.png">
+    <p class="meta"><time datetime="2026-11-23">23 November 2026</time></p>
+    <h2>New settings, one look for items and a landscape to look at</h2>
+    <p>The settings were rebuilt as one window with categories and a search field. Open them with the gear button to change design, sound, accessibility, first-person view and more.</p>
+    <p>Blocks such as stairs, slabs, fences and walls now look the same everywhere: as small 3D items in suggestions, answer buttons and results. Hints got clear rules: they are offered for number and name questions, but not in Ranked, Hardcore or challenge runs.</p>
+    <p>First-person view was unified and now looks out on a landscape with different biomes. The old block mountains were removed and the view runs more smoothly.</p>
+  </article>
+  <article class="news-post" id="english-questions-and-first-person" data-cat="updates fixes">
+    <p class="meta"><time datetime="2026-11-22">22 November 2026</time></p>
+    <h2>English questions, emotes and first-person view</h2>
+    <p>Until now only the interface could be shown in English. From this update the questions and answers are available in English too.</p>
+    <p>Emotes let your character react without any chat: open the emote wheel with the B key or the emote button and pick one. The list is fixed, so nobody can type messages.</p>
+    <p>A first version of first-person view puts you at the table yourself. Press V or the eye button to switch between the two views on suitable questions. Several leftover German texts in the English version were fixed.</p>
+    <figure><img src="assets/news/2026-11-22-first-person-view.webp" width="900" height="486" alt="First-person view: Steve sits across a table on a grass field, with a question card and answer field at the bottom" loading="lazy" decoding="async"><figcaption>The first version of first-person view. The block-shaped mountains were removed later.</figcaption></figure>
+    <figure><img src="assets/news/2026-11-22-crafting-table-3d-hands.webp" width="852" height="536" alt="A tilted crafting table with two arms reaching towards the grid" loading="lazy" decoding="async"><figcaption>An experiment with a tilted crafting table and two hands. Crafting later went back to the flat view.</figcaption></figure>
+  </article>
+  <article class="news-post" id="true-or-myth-and-classroom" data-cat="updates design">
+    <p class="meta"><time datetime="2026-11-21">21 November 2026</time></p>
+    <h2>True or Myth, classroom mode and over 5,000 questions</h2>
+    <p>True or Myth is a new mode: read a statement and decide whether it is really true. After every answer you get a short explanation. Classroom mode helps when a group plays together under one host.</p>
+    <p>The question pool grew from about 1,700 to more than 5,000, with new crafting recipes. Items got 3D icons, and players who help find mistakes can earn a badge.</p>
+    <p>For solo play there is now “More time” and a value range help for number questions. MineGuess also got a new logo and banner, an animated loading screen and a notice when a new version is available.</p>
+    <figure><img src="assets/news/2026-11-21-loading-screen.webp" width="900" height="518" alt="Loading screen with the MineGuess chest logo, a progress bar and a fun fact in German" loading="lazy" decoding="async"><figcaption>The new loading screen.</figcaption></figure>
+    <figure><img src="assets/news/2026-11-21-start-page-with-logo.webp" width="900" height="392" alt="Start page with the new logo in the top bar and the table scene next to the headline" loading="lazy" decoding="async"><figcaption>The start page with the new logo.</figcaption></figure>
+  </article>
+  <article class="news-post" id="install-as-an-app" data-cat="updates" data-tile="assets/mc/block/glowstone.png">
+    <p class="meta"><time datetime="2026-11-20">20 November 2026</time></p>
+    <h2>Install it like an app, and play in English</h2>
+    <p>MineGuess can be installed on a phone or computer: use “Install” or “Add to home screen” in your browser’s menu. The interface became available in English.</p>
+  </article>
+  <article class="news-post" id="new-modes-teams-friends" data-cat="updates fixes" data-tile="assets/mc/block/target_side.png">
+    <p class="meta"><time datetime="2026-11-19">19 November 2026</time></p>
+    <h2>New modes, teams, profiles and friends</h2>
+    <p>A very large update. Higher or Lower asks which of two things is bigger. Hardcore is for players who want no second chances. With a challenge link your friends get exactly the same questions as you and can try to beat your score.</p>
+    <p>Multiplayer gained teams, building rounds and an overview after each round. Profiles can be customised, and you can add friends by code, compare yourself with them, duel, join groups and invite them to a room. There is no chat and no free text between players.</p>
+    <p>For comfort there is a tutorial, higher contrast, larger text and an easier-to-read font. A report button lets you tell us about wrong questions, bugs or unfair behaviour. A new loading screen, Google sign-in and improvements to the music player came along too, plus fixes for several problems found on the way.</p>
+  </article>
+  <article class="news-post" id="build-the-recipe" data-cat="updates">
+    <p class="meta"><time datetime="2026-11-17">17 November 2026</time></p>
+    <h2>Build the recipe yourself</h2>
+    <p>Crafting is no longer only about guessing the result. In the new building variant you place the ingredients on the crafting grid yourself, and you see your own skin’s hand doing the work. Many icons now have the right colours.</p>
+    <p>Ranked runs are now checked by the server, which makes the leaderboard fairer.</p>
+    <figure><img src="assets/news/2026-11-17-crafting-build-mode.webp" width="757" height="556" alt="An empty three by three crafting grid and the block that has to be built" loading="lazy" decoding="async"><figcaption>Building mode: here is the result, now place the ingredients.</figcaption></figure>
+    <figure><img src="assets/news/2026-11-17-crafting-with-hand.webp" width="815" height="456" alt="A crafting grid filled with leather and a character arm pointing at it" loading="lazy" decoding="async"><figcaption>Your character’s arm at work while a leather cap is built.</figcaption></figure>
+  </article>
+  <article class="news-post" id="crafting-mode-and-profile" data-cat="updates" data-tile="assets/mc/block/crafting_table_front.png">
+    <p class="meta"><time datetime="2026-10-20">20 October 2026</time></p>
+    <h2>Crafting mode and your own profile</h2>
+    <p>A crafting grid is shown and you have to work out what it makes. You also got a profile page. In multiplayer, players can vote to remove someone who disturbs the room, and a rematch is one click away. The pool reached about 1,700 questions.</p>
+  </article>
+  <article class="news-post" id="more-questions" data-cat="updates fixes design">
+    <p class="meta"><time datetime="2026-10-14">14 to 19 October 2026</time></p>
+    <h2>Many more questions and easier answering</h2>
+    <p>The question pool roughly tripled to about 1,500. Answer suggestions now show icons, and either-or questions with two buttons were added. Ranked chooses questions with more variety, so you see the same kind of question less often in a row.</p>
+    <p>The leaderboard can be flipped through, windows got proper close buttons, texts became easier to read, and many questions and bugs were fixed.</p>
+    <figure><img src="assets/news/2026-10-14-new-start-page.webp" width="900" height="436" alt="Start page with a large headline and Steve and Alex around a table with a bell" loading="lazy" decoding="async"><figcaption>The start page on 14 October.</figcaption></figure>
+  </article>
+  <article class="news-post" id="ranks-bell-multiplayer" data-thumb-pos="bottom" data-cat="updates design">
+    <p class="meta"><time datetime="2026-10-13">13 October 2026</time></p>
+    <h2>Ranks, the bell and a new multiplayer</h2>
+    <p>Ranked arrived with a rating that goes up and down with your results and ranks from Copper to Netherite. In multiplayer a bell replaced the old buzzer button, and the round flow was rebuilt with an answer phase and a totem.</p>
+    <p>You can open a Spotify player with the note block button; it loads only after you click. There are new sounds, video backgrounds, a leaderboard, badges and a settings button with a gear.</p>
+    <p>The early premium page was removed. Everything in MineGuess is free, including choosing categories.</p>
+    <figure><img src="assets/news/2026-10-13-reporter-speech-bubble.webp" width="366" height="232" alt="Two characters at a table; a speech bubble holds the question about the Warden" loading="lazy" decoding="async"><figcaption>Solo play: a reporter asks the question across the table.</figcaption></figure>
+  </article>
+  <article class="news-post" id="new-design-table-scene" data-cat="updates fixes design">
+    <p class="meta"><time datetime="2026-10-12">12 October 2026</time></p>
+    <h2>A new design with players at the table</h2>
+    <p>MineGuess was redesigned with Minecraft textures. A 3D scene now shows Minecraft characters at a table; you can choose your character or use your skin. Imprint and privacy policy were added.</p>
+    <p>Scoring got minus points and fairer tolerances for numbers. Fixed: problems with the leaderboard and with how skins were displayed.</p>
+    <figure><img src="assets/news/2026-10-12-3d-table-with-bell.webp" width="657" height="516" alt="A player figure and a Creeper at a table with a red buzzer; the Creeper says the answer in a speech bubble" loading="lazy" decoding="async"><figcaption>The first 3D table, with a big red button and a talkative Creeper.</figcaption></figure>
+  </article>
+  <article class="news-post" id="blitz-daily-jokers" data-cat="updates fixes" data-thumb-pos="left">
+    <p class="meta"><time datetime="2026-07-17">17 July 2026</time></p>
+    <h2>Blitz, Daily, jokers and playing offline</h2>
+    <p>Blitz is a race against the clock and Daily gives you a fresh round each day. The update also brought jokers, sounds, achievements, statistics per category, a way to report questions and offline play after your first visit. The competition mode got speed points, a streak multiplier and a grade at the end.</p>
+    <p>Fixed: layout problems on phones, English names in answers and a few display errors.</p>
+    <figure><img src="assets/news/2026-07-17-answer-suggestions.webp" width="527" height="116" alt="Typing bed shows the suggestion Bedrock with a small icon" loading="lazy" decoding="async"><figcaption>Suggestions while typing, with an icon next to the name.</figcaption></figure>
+  </article>
+  <article class="news-post" id="first-polish" data-cat="updates fixes design">
+    <p class="meta"><time datetime="2026-07-15">15 and 16 July 2026</time></p>
+    <h2>First polish</h2>
+    <p>New screens, a new logo, an opening animation and a light design. Multiplayer got permanent public rooms and a 3-2-1 countdown. Problems with signing in through Google were fixed.</p>
+    <figure><img src="assets/news/2026-07-15-multiplayer-waiting-room.webp" width="900" height="354" alt="Multiplayer waiting room with a room code and a Ready button" loading="lazy" decoding="async"><figcaption>The multiplayer waiting room with its room code.</figcaption></figure>
+  </article>
+  <article class="news-post" id="mineguess-launches" data-cat="updates">
+    <p class="meta"><time datetime="2026-07-14">14 July 2026</time></p>
+    <h2>MineGuess launches</h2>
+    <p>The first version is online: a German quiz about mobs, blocks, enchantments, redstone and more. There was an endless mode for practising, a competition round of ten questions with a leaderboard, and a multiplayer beta with a buzzer for up to eight players. Hints cost points, a fun fact followed each question, and answers were accepted in German and English.</p>
+    <figure><img src="assets/news/2026-07-13-first-mode-menu.webp" width="900" height="780" alt="The first mode menu with cards for Endless, Competition and Multiplayer" loading="lazy" decoding="async"><figcaption>The first mode menu (13 July).</figcaption></figure>
+    <figure><img src="assets/news/2026-07-13-first-buzzer.webp" width="900" height="464" alt="A crafting question with a message that you have the buzzer and two suggested answers" loading="lazy" decoding="async"><figcaption>The first multiplayer buzzer (13 July).</figcaption></figure>
+  </article>
+  <article class="news-post" id="very-first-screens" data-cat="design">
+    <p class="meta"><time datetime="2026-07-13">13 July 2026</time></p>
+    <h2>The very first screens</h2>
+    <p>Before the first version went into the project history, MineGuess was a plain page with a green bar, one question, a timer and a field for your guess. By the same evening it already had a darker look with points, hints and a picture next to the category.</p>
+    <figure><img src="assets/news/2026-07-13-first-question-screen.webp" width="900" height="404" alt="A plain dark page with a green header, a question about Zombie Piglins, a timer and an input field" loading="lazy" decoding="async"><figcaption>The first question screen.</figcaption></figure>
+    <figure><img src="assets/news/2026-07-13-dark-redesign-question.webp" width="900" height="422" alt="A darker design showing a question about the unbreakable block with points and a hint button" loading="lazy" decoding="async"><figcaption>A few hours later: the darker design with points and hints.</figcaption></figure>
+  </article>
+</main>
+
+<footer class="mg-footer">
+  <div class="mg-foot-text">
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft textures and names © Mojang Studios / Microsoft.</p>
+  <p class="mg-foot-src">Questions and facts are based on content from the Minecraft Wiki (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), licence <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.en" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrased.</p>
+  <p class="mg-foot-src mg-foot-copy">© 2026 Cuma Asal (Aquarius Asal). All rights reserved.</p>
+  </div>
+  <nav aria-label="Legal and pages">
+    <a href="game.html">Play</a>
+    <a href="multiplayer.html">Multiplayer</a>
+    <a href="news.html" aria-current="page">News</a>
+    <a href="impressum.html">Imprint (German)</a>
+    <a href="datenschutz.html">Privacy (German)</a>
+    <a href="barrierefreiheit.html">Accessibility</a>
+  </nav>
+</footer>
+<script>
+// Liste und Einzelansicht aus den Artikeln der Seite; news.html#slug oeffnet einen Artikel (Zurueck-Knopf funktioniert).
+(function () {
+  var d = document, posts = [].slice.call(d.querySelectorAll('.news-post'));
+  var list = d.getElementById('nw-list'), tools = d.getElementById('nw-tools'), back = d.getElementById('nw-back'), cat = d.getElementById('nw-cat');
+  var listY = 0, inArticle = false;
+  function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  posts.forEach(function (post) {
+    var li = el('li'), a = el('a', 'nw-item'), thumb = el('span', 'nw-thumb'), img = el('img'), text = el('span', 'nw-text'), foot = el('span', 'nw-foot');
+    var first = post.querySelector('figure img'), tile = post.getAttribute('data-tile');
+    a.href = '#' + post.id;
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.src = tile || (first ? first.getAttribute('src') : 'assets/mc/block/bookshelf.png');
+    if (tile || !first) thumb.className += ' nw-tile';
+    if (post.getAttribute('data-thumb-pos')) img.style.objectPosition = post.getAttribute('data-thumb-pos');
+    thumb.appendChild(img);
+    text.appendChild(el('span', 'nw-title', post.querySelector('h2').textContent));
+    text.appendChild(el('span', 'nw-excerpt', post.querySelector('p:not(.meta)').textContent));
+    foot.appendChild(el('span', '', post.querySelector('time').textContent));
+    foot.appendChild(el('span', '', 'Posted by MineGuess Team'));
+    text.appendChild(foot);
+    a.appendChild(thumb); a.appendChild(text); li.appendChild(a); list.appendChild(li);
+    li.setAttribute('data-cat', post.getAttribute('data-cat') || '');
+    a.addEventListener('click', function () { listY = window.scrollY; });
+  });
+  function show() {
+    var id = location.hash.slice(1);
+    var open = posts.filter(function (p) { return p.id === id; })[0];
+    posts.forEach(function (p) { p.hidden = p !== open; });
+    list.hidden = !!open; tools.hidden = !!open; back.hidden = !open;
+    d.title = (open ? open.querySelector('h2').textContent : 'News') + ' \u2013 MineGuess';
+    if (id !== 'main' && (open || inArticle)) window.scrollTo({ top: open ? 0 : listY, behavior: 'instant' });
+    inArticle = !!open;
+  }
+  cat.addEventListener('change', function () {
+    [].forEach.call(list.children, function (li) { li.hidden = !!cat.value && li.getAttribute('data-cat').split(' ').indexOf(cat.value) < 0; });
+  });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>

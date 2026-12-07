@@ -13,9 +13,13 @@
     place:   { src: 'sounds/craftung_place.mp3', vol: 0.55 },
     count:   { src: 'sounds/New%20countdown...3times.mp3', vol: 0.6 }   // Dateiname vom Auftraggeber
   };
+  // Gruppen fuer getrennte Lautstaerken (zusaetzlich zum Gesamtregler 'mg_volume')
+  var GROUP = { correct: 'answers', wrong: 'answers', joker: 'answers', rankup: 'answers', bell: 'signals', count: 'signals', click: 'ui', lang: 'ui', place: 'ui' };
   var ctx = null, started = false, buffers = {}, current = {}, playing = {};
-  function getVolume() { try { var v = parseFloat(localStorage.getItem('mg_volume')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch (e) { return 1; } }
-  function setVolume(v) { try { localStorage.setItem('mg_volume', String(Math.max(0, Math.min(1, v)))); } catch (e) {} }
+  function volKey(group) { return group ? 'mg_vol_' + group : 'mg_volume'; }
+  function getVolume(group) { try { var v = parseFloat(localStorage.getItem(volKey(group))); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch (e) { return 1; } }
+  function setVolume(v, group) { try { localStorage.setItem(volKey(group), String(Math.max(0, Math.min(1, v)))); } catch (e) {} }
+  function gainOf(name) { return getVolume() * getVolume(GROUP[name]); }
 
   function AC() { return global.AudioContext || global.webkitAudioContext; }
   function isOn() { try { return JSON.parse(localStorage.getItem('mg_sound') || 'true'); } catch (e) { return true; } }
@@ -50,7 +54,7 @@
     try {
       if (current[name]) { try { current[name].stop(); } catch (e) {} }
       var src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = b; g.gain.value = f.vol * getVolume();
+      src.buffer = b; g.gain.value = f.vol * gainOf(name);
       src.playbackRate.value = rate || 1;       // aendert bewusst auch die Tonhoehe
       src.connect(g); g.connect(ctx.destination);
       src.onended = function () { if (current[name] === src) delete current[name]; };
@@ -80,7 +84,7 @@
     var f = STEPS[Math.max(0, Math.min(3, i))], go = i >= 3, t = ctx.currentTime;
     try {
       if (lastNote) { try { lastNote.stop(); } catch (e) {} }   // kein Ueberlappen
-      var g = ctx.createGain(), dur = go ? 0.4 : 0.22, vol = getVolume();
+      var g = ctx.createGain(), dur = go ? 0.4 : 0.22, vol = gainOf('count');
       g.connect(ctx.destination);
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (go ? 0.55 : 0.45) * vol), t + 0.006);

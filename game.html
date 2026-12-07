@@ -1337,6 +1337,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <script src="craft-check.js"></script>
   <script src="mg-craft-build.js"></script>
   <script src="mg-hand.js"></script>
+<script src="mg-device.js"></script>
   <script src="pairs.js"></script>
   <script src="mg-hl.js"></script>
   <script src="mg-profile.js"></script>
@@ -1745,6 +1746,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <a href="multiplayer.html">Multiplayer</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
+    <a href="barrierefreiheit.html">Barrierefreiheit</a>
   </nav>
 </footer>
 
@@ -3925,6 +3927,7 @@ let _soundOn = MGAudio.isOn();
 function playSound(type) {
   // Zuordnung: richtig -> orb, falsch -> anvil, Joker -> totem. Andere Ereignisse sind still.
   if (type === 'correct' || type === 'wrong' || type === 'joker') MGAudio.play(type);
+  if ((type === 'correct' || type === 'wrong') && window.MGDevice) MGDevice.buzz(type === 'correct');
 }
 function toggleSound() {
   _soundOn = !_soundOn;

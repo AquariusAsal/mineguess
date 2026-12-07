@@ -223,6 +223,7 @@
     }
     try { if (window.MGAudio) MGAudio.play(answers && answers.some(function (a) { return a.correct; }) ? 'correct' : 'wrong'); } catch (e) {}
     var mine = (answers || []).filter(function (a) { return a.playerId === myId; })[0];
+    if (mine && window.MGDevice) MGDevice.buzz(!!mine.correct);
     if (mine && !S.myDone) showToast(mine.correct ? 'Gelöst!' : 'Nicht gelöst', 2500);
   };
 

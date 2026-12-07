@@ -41,6 +41,7 @@
   <script src="mg-emote.js"></script>
   <script src="fpv-rules.js"></script>
   <script src="mg-hand.js"></script>
+<script src="mg-device.js"></script>
   <script src="mg-fpv.js"></script>
   <script src="mg-scene.js"></script>
   <script src="mg-craft.js"></script>
@@ -515,6 +516,7 @@
     <a href="game.html">Spielen</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
+    <a href="barrierefreiheit.html">Barrierefreiheit</a>
   </nav>
 </footer>
 
@@ -1405,6 +1407,7 @@ socket.on('typing', ({ playerId }) => { if (scene && lastBuzz.id === playerId &&
 function giveAnswer(playerId, text, correct, delta, unit) {
   lastGiven[playerId] = Date.now();
   MGAudio.play(correct ? 'correct' : 'wrong');
+  if (playerId === myId && window.MGDevice) MGDevice.buzz(!!correct);
   if (typeof delta === 'number') {
     deltas[playerId] = delta;
     if (delta < 0) penaltyTotal[playerId] = (penaltyTotal[playerId] || 0) + Math.abs(delta);
@@ -1541,6 +1544,7 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
   MGAudio.play(mode === 'none' || !Object.keys(wins).length ? 'wrong' : 'correct');
   try {
     const mine = list.find(a => a.playerId === myId), won = !!wins[myId];
+    if (mine && !mine.skipped && !mine.noAnswer && !lastGiven[myId] && window.MGDevice) MGDevice.buzz(!!(mine.winner || mine.correct));
     MGBadges.record('mp_round', { won: won, exactFirst: !!(mine && fbId === myId && mine.correct), closest: mode === 'closest' && won });
   } catch (e) {}
   const ws = list.filter(a => a.winner), w = ws[0];
