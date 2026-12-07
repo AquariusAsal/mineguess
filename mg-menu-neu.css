@@ -93,3 +93,35 @@ html[data-contrast="high"] #mode-screen .mode-actions .btn-lb-header, html[data-
 
 /* Fusszeile bleibt ueber dem helleren Hintergrundvideo lesbar */
 body footer.mg-footer { position:relative; z-index:1; background-color:var(--bg); }
+
+/* "Sofort spielen" (Smaragd, Hauptaktion) und "Wie spielt man?" (Stein) als Minecraft-Knoepfe, in allen Designs gleich */
+#mode-screen #play-now, #mode-screen #play-how {
+  font-family:var(--font-px); font-weight:400; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.65); border-radius:0;
+  border:3px solid #000; image-rendering:pixelated; line-height:1.35; white-space:normal; overflow-wrap:anywhere; min-width:0;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.35), inset -3px -5px 0 rgba(0,0,0,.42), 0 4px 0 rgba(0,0,0,.35);
+}
+#mode-screen #play-now {
+  background:linear-gradient(rgba(20,98,36,.76), rgba(20,98,36,.76)), url(assets/mc/block/emerald_block.png) #1c7a2e;
+  background-size:auto, 48px 48px; font-size:1.35rem; padding:10px 16px;
+}
+#mode-screen #play-how {
+  background:linear-gradient(rgba(100,100,100,.6), rgba(100,100,100,.6)), url(assets/mc/block/stone.png) #6b6b6b;
+  background-size:auto, 48px 48px; font-size:.92rem; padding:8px 16px;
+}
+#mode-screen #play-now:hover, #mode-screen #play-now:focus-visible,
+#mode-screen #play-how:hover, #mode-screen #play-how:focus-visible { color:#ffffa0; border-color:#fff; outline:2px solid #000; outline-offset:0; transform:none; }
+#mode-screen #play-now:focus-visible, #mode-screen #play-how:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+#mode-screen #play-now:active, #mode-screen #play-how:active { transform:translateY(2px); box-shadow:inset 3px 3px 0 rgba(0,0,0,.42), inset -3px -3px 0 rgba(255,255,255,.25); }
+
+html[data-contrast="high"] #mode-screen #play-now { background:#5dff6a; color:#000; border-color:#fff; text-shadow:none; box-shadow:none; }
+html[data-contrast="high"] #mode-screen #play-how { background:#000; color:#fff; border-color:#fff; text-shadow:none; box-shadow:none; }
+html[data-contrast="high"] #mode-screen #play-now:hover { background:#b8ffbd; color:#000; }
+html[data-contrast="high"][data-theme="light"] #mode-screen #play-now { background:#00491a; color:#fff; border-color:#000; }
+html[data-contrast="high"][data-theme="light"] #mode-screen #play-how { background:#fff; color:#000; border-color:#000; }
+html[data-contrast="high"][data-theme="light"] #mode-screen #play-now:hover { background:#000; color:#fff; }
+html[data-contrast="high"][data-theme="light"] #mode-screen #play-how:hover { background:#e6e6e6; color:#000; }
+
+@media (max-width:600px) {
+  #mode-screen #play-now { font-size:1.1rem; }
+  #mode-screen #play-how { font-size:.85rem; }
+}
