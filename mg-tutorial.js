@@ -71,7 +71,7 @@
   function inputHtml(num) {
     var field = '<input id="tu-input" class="answer-input' + (num ? ' number-input' : '') + '" type="text"' + (num ? ' inputmode="numeric"' : '') + ' autocomplete="off" spellcheck="false" aria-label="' + esc(t('Deine Antwort')) + '" placeholder="' + esc(t(num ? 'Zahl eingeben…' : 'Mob eingeben…')) + '">';
     return '<div class="tu-input-area">' + (num ? '<div class="number-wrap">' + field + '<span class="number-unit">' + esc(t('Herzen')) + '</span></div>' : field) +
-      '<button type="button" class="submit-btn" id="tu-check">' + esc(t('Antworten')) + '</button></div>';
+      '<button type="button" class="submit-btn" id="tu-check">Antworten</button></div>';
   }
 
   function example(s) {
