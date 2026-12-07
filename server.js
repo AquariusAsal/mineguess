@@ -83,7 +83,8 @@ app.get('/api/fact-of-the-day', (req, res) => {
   const pool = (Array.isArray(allQuestions) ? allQuestions : []).filter(q => q.funFact && String(q.funFact).length >= 25 && String(q.funFact).length <= 240 && q.type !== 'crafting');
   if (!pool.length) return res.status(503).json({ ok: false });
   let h = 2166136261; for (const c of day) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
-  const q = pool[h % pool.length];
+  let q = pool[h % pool.length];
+  for (let i = 1; i < pool.length && mod.isBlocked(q.id); i++) q = pool[(h + i) % pool.length];
   res.json({ ok: true, date: day, fact: String(q.funFact), category: q.category, id: q.id });
 });
 // Aenderungen an Profil, Haus, Sichtbarkeit, Freundschaft oder Blockieren: room_state neu an alle Raeume mit angemeldeten Profilen (gebuendelt, Haus-Sichtbarkeit je Empfaenger)
@@ -112,8 +113,8 @@ app.use((req, res, next) => {
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
   if (/[\\\0%]|\/\/|(^|\/)\.{1,2}(\/|$)/.test(p) || path.posix.normalize(p) !== p) return res.status(404).end();   // nicht kanonisch
   if (p === '/' || p === '/health' || p === '/premium.html' || p.startsWith('/api/') || p.startsWith('/socket.io/')) return next();
-  if (p === '/questions.tr.json') return next();                  // tuerkische Fragen (Schluessel = Frage-ID)
-  if (p === '/questions.en.json') return next();                  // englische Fragen (Schluessel = Frage-ID)
+  if (/^\/(questions|facts)\.(en|tr)\.json$/.test(p)) return next();   // Sprachdateien (zwei Punkte im Namen, ROOT_FILE erlaubt nur einen)
+  if (p === '/sounds/New countdown...3times.mp3') return next();  // Dateiname vom Auftraggeber (Leerzeichen), genau diese Datei
   if (ROOT_FILE.test(p) && !ROOT_DENY.test(p)) return next();
   if (ALLOWED_DIRS.test(p) && !/(^|\/)\./.test(p)) return next();
   return res.status(404).end();
@@ -136,6 +137,19 @@ function healthData() {
 }
 app.get('/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(healthData()); });
 
+// Aktive Spieler je Modus (nur Arbeitsspeicher, anonym; Schnittstelle in docs/team/API-NOTES.md)
+const presence = require('./lib/presence.js').createPresence();
+const presenceData = () => ({ interval: presence.intervalS, ttl: presence.ttlS,
+  modes: presence.counts(Object.values(rooms).reduce((n, r) => n + Object.values(r.players).filter(p => p.connected).length, 0)) });
+app.get('/api/presence', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(presenceData()); });
+app.post('/api/presence', express.json({ limit: '1kb' }), (req, res) => {
+  const b = req.body || {};
+  const err = presence.beat(b.id, b.mode, req.ip);
+  res.set('Cache-Control', 'no-store');
+  if (err) return res.status(err === 'bad_request' ? 400 : 429).json({ ok: false, error: err });
+  res.json(Object.assign({ ok: true }, presenceData()));
+});
+
 // ── Rankliste: serverseitiger Fallback (oeffentlich lesbar, ohne Firestore-Regeln) ───────────
 // Speicher: RAM + data/ranked.json. Auf Hosts mit fluechtigem Dateisystem (z. B. Render) geht die Datei beim Neustart verloren.
 app.set('trust proxy', 1);
@@ -143,6 +157,8 @@ app.set('trust proxy', 1);
 Object.defineProperty(app.request, 'ip', { configurable: true, get() { return clientIp(this.headers, this.socket && this.socket.remoteAddress); } });
 const RANKED_MAX_ENTRIES = 5000;
 const rankedStore = new Map();            // key -> Eintrag
+const mod = require('./lib/moderation.js').create(store);
+const { MIN_STATS } = require('./lib/admin.js');
 function hydrateRanked() {
   const arr = store.get('ranked');
   if (Array.isArray(arr)) arr.forEach(e => { if (e && typeof e.key === 'string' && Number.isInteger(e.mmr)) rankedStore.set(e.key, e); });
@@ -166,10 +182,10 @@ const ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 app.get('/api/ranked', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const list = [...rankedStore.values()]
-    .filter(e => e.verified && e.games >= 1)
+    .filter(e => e.verified && e.games >= 1 && !mod.isHidden(e.key))
     .sort((a, b) => b.mmr - a.mmr)
     .slice(0, 100)
-    .map(e => ({ key: keyHash(e.key), uid: e.uid || null, name: e.name, tier: e.tier, division: e.division,
+    .map(e => ({ key: keyHash(e.key), uid: e.uid || null, name: mod.shownName(e.key, e.name), tier: e.tier, division: e.division,
                  mmr: e.mmr, lastPlayedDay: e.lastPlayedDay || '', mmrToday: e.mmrToday || 0 }));
   res.json(list);
 });
@@ -255,7 +271,13 @@ const adminOn = ADMIN_TOKEN.length >= 12;
 if (process.env.ADMIN_TOKEN && !adminOn) log('warn', 'admin_token_short', { hint: 'ADMIN_TOKEN muss mindestens 12 Zeichen haben, die Admin-Uebersicht bleibt aus' });
 const adminHash = adminOn ? crypto.createHash('sha256').update(ADMIN_TOKEN).digest() : null;
 const adminFails = new Map();      // IP -> { n, until }
+// Meldungen aelter als 12 Monate loeschen (Start, stuendlich und vor jedem Auslesen)
+function purgeOldReports() {
+  const before = store.get('reports'); const after = purgeReports(before);
+  if (!Array.isArray(before) || after.length !== before.length || before.some(r => !Number.isFinite(r && r.ts))) store.set('reports', after);
+}
 function adminSummary() {
+  purgeOldReports();
   const reports = Array.isArray(store.get('reports')) ? store.get('reports') : [];
   const tally = (fn) => { const m = {}; reports.forEach(r => { const k = fn(r); if (k != null) m[k] = (m[k] || 0) + (r.count || 1); }); return m; };
   const byQ = tally(r => (r.questionId != null ? r.questionId : null));
@@ -265,12 +287,12 @@ function adminSummary() {
   rs.forEach(r => { byPhase[r.phase] = (byPhase[r.phase] || 0) + 1; });
   const soc = profilesApi && profilesApi.social ? profilesApi.social.soc() : null;
   return {
-    ok: true, generatedAt: new Date().toISOString(), health: healthData(),
+    ok: true, generatedAt: new Date().toISOString(), health: healthData(), presence: presenceData().modes, blockedQuestions: mod.blockedIds().length,
     reports: { total: reports.reduce((n, r) => n + (r.count || 1), 0), entries: reports.length, byCategory: tally(r => r.category || 'frage'), byMode: tally(r => r.mode || 'altes Format'), byReason: tally(r => (!r.category || r.category === 'frage' ? r.reason : null)),
       topQuestions: Object.entries(byQ).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id, n]) => { const q = allQuestions.find(x => x.id === Number(id)); return { id: Number(id), n, question: q ? String(q.question).slice(0, 100) : null }; }), perDay },
     rooms: { total: rs.length, public: rs.filter(r => r.isPublic).length, private: rs.filter(r => !r.isPublic).length, byPhase, playersConnected: rs.reduce((n, r) => n + Object.values(r.players).filter(p => p.connected).length, 0) },
     ranked: { entries: rankedStore.size, activeRuns: rankedApi.runs.size },
-    profiles: profilesApi ? { total: Object.keys(profilesApi.profiles()).length, groups: soc ? Object.keys(soc.groups || {}).length : 0, duels: soc ? Object.keys(soc.duels || {}).length : 0 } : null,
+    profiles: profilesApi ? { total: Object.keys(profilesApi.profiles()).length, banned: Object.values(profilesApi.profiles()).filter(p => p.banned).length, groups: soc ? Object.keys(soc.groups || {}).length : 0, duels: soc ? Object.keys(soc.duels || {}).length : 0 } : null,
     errors: counters, csp: { total: cspTotal, byDirective: cspTop() },
   };
 }
@@ -294,10 +316,10 @@ function adminGuard(req, res) {
 }
 app.get('/api/admin/overview', (req, res) => { if (adminGuard(req, res)) res.json(adminSummary()); });
 // Meldungen pruefen (ohne Freitext/Kontakt/Spieler): Liste und Aktion confirm|reject|reopen; confirm vergibt Fehlerjaeger-Punkte an verknuepfte Profile
-app.get('/api/admin/reports', (req, res) => { if (adminGuard(req, res)) res.json({ ok: true, reports: reportsApi.list({ status: req.query.status, limit: req.query.limit }) }); });
+app.get('/api/admin/reports', (req, res) => { if (adminGuard(req, res)) purgeOldReports(), res.json({ ok: true, reports: reportsApi.list({ status: req.query.status, category: req.query.category, limit: req.query.limit }) }); });
 app.post('/api/admin/report-action', express.json({ limit: '1kb' }), (req, res) => {
   if (!adminGuard(req, res)) return;
-  const b = req.body || {}; const r = reportsApi.act(b.id, b.action); res.status(r.status).json(r.body);
+  const b = req.body || {}; const r = reportsApi.act(b.id, b.action); if (r.status === 200) mod.addLog('meldung_' + b.action, b.id); res.status(r.status).json(r.body);
 });
 // Geprueft-Siegel: Admin markiert Fragen als geprueft (Store 'qreview'), oeffentlich nur die Liste der IDs
 app.post('/api/admin/question-review', express.json({ limit: '2kb' }), (req, res) => {
@@ -307,8 +329,38 @@ app.post('/api/admin/question-review', express.json({ limit: '2kb' }), (req, res
   if (!ids.length || typeof b.verified !== 'boolean') return res.status(400).json({ ok: false });
   let rv = store.get('qreview'); if (!rv || typeof rv !== 'object' || Array.isArray(rv)) rv = {};
   ids.forEach((id) => { if (b.verified) rv[id] = Date.now(); else delete rv[id]; });
-  store.set('qreview', rv); res.json({ ok: true, verified: Object.keys(rv).length });
+  store.set('qreview', rv); mod.addLog(b.verified ? 'frage_geprueft' : 'frage_ungeprueft', ids.slice(0, 8).join(',')); res.json({ ok: true, verified: Object.keys(rv).length });
 });
+// "x % haben das gewusst": erst ab ${MIN_STATS} echten Antworten
+app.get('/api/question-stats', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!apiAllowed('qstat', req.ip, 120, 500)) return res.status(429).json({ ok: false });
+  const id = Number(req.query.id);
+  if (!knownQuestionId(id)) return res.status(400).json({ ok: false });
+  const st = (store.get('qstats') || {})[id];
+  if (!st || st.n < MIN_STATS) return res.json({ ok: true, id, enough: false });
+  res.json({ ok: true, id, enough: true, n: st.n, pct: Math.round(st.correct / st.n * 100) });
+});
+// Einladungslink: Raum pruefen, ohne beizutreten (keine Namen, Klassenraeume unsichtbar)
+app.get('/api/room-info', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!apiAllowed('roominfo', req.ip, 20, 3000)) return res.status(429).json({ ok: false });
+  const code = typeof req.query.code === 'string' ? req.query.code.toLowerCase().trim().slice(0, 40) : '';
+  const room = Object.prototype.hasOwnProperty.call(rooms, code) ? rooms[code] : null;
+  if (!room || room.dead || room.isClass) return res.json({ ok: true, state: 'not_found' });
+  const n = playerCount(room);
+  res.json({ ok: true, state: n >= room.maxPlayers ? 'full' : 'ok', hasPassword: !!room.password, players: n, max: room.maxPlayers });
+});
+app.get('/api/blocked-questions', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json({ ok: true, ids: mod.blockedIds() }); });
+function closeRoom(room) {
+  io.to(room.id).emit('room_closed', { reason: 'admin' });
+  const permanent = room.permanent, n = Number(String(room.id).split('-')[1]);
+  io.in(room.id).socketsLeave(room.id);
+  destroyRoom(room);
+  if (permanent) { makePermanentRoom(n); broadcastPublicRooms(); }
+}
+require('./lib/admin.js').mount({ app, express, guard: adminGuard, mod, store, getQuestions: () => allQuestions, rankedStore, keyHash, getProfiles: () => profilesApi, getRooms: () => rooms, closeRoom, log, purgeReports: purgeOldReports });
+
 app.get('/api/verified-questions', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   const rv = store.get('qreview');
@@ -333,7 +385,7 @@ app.post('/api/stats', express.json({ limit: '1kb' }), (req, res) => {
 });
 
 let profilesApi = null;       // Profile/Soziales (wird nach dem Laden des Speichers eingehaengt)
-const rankedApi = require('./lib/ranked-api.js').create({ app, express, getQuestions: () => allQuestions, rankedStore, saveRankedSoon, cleanText, apiAllowed, log, keyHash });
+const rankedApi = require('./lib/ranked-api.js').create({ isBlocked: (id) => mod.isBlocked(id), app, express, getQuestions: () => allQuestions, rankedStore, saveRankedSoon, cleanText, apiAllowed, log, keyHash });
 
 // Premium wurde abgeschafft: alte Links auf die Startseite
 app.get('/premium.html', (req, res) => res.redirect(301, '/'));
@@ -509,7 +561,12 @@ function makeLimiter(cap, perSec) {
 // ── Raum-Verwaltung ───────────────────────────────────────────────────────────
 const rooms = {};
 
+// gesperrte Fragen (Admin) kommen in keinen Pool
 function buildPool(categories, difficulty, build, tf) {
+  const raw = buildPoolRaw(categories, difficulty, build, tf), free = raw.filter(i => !mod.isBlocked(allQuestions[i].id));
+  return free.length ? free : raw;
+}
+function buildPoolRaw(categories, difficulty, build, tf) {
   let pool = allQuestions.map((q, i) => i);
   if (categories && categories.length) {
     const set = new Set(categories);
@@ -909,6 +966,7 @@ function nextQuestion(room) {
   room.decisionDone  = false;
   room.offers        = null;
 
+  while (room.currentIndex < room.questionOrder.length && mod.isBlocked(allQuestions[room.questionOrder[room.currentIndex]].id)) room.currentIndex++;
   if (!room.questionOrder.length || room.currentIndex >= room.questionOrder.length) {
     const lastIdx = room.questionOrder.length ? room.questionOrder[room.questionOrder.length - 1] : -1;
     room.questionOrder = shuffle(buildPool(room.categories, room.difficulty, room.build, room.tf));
@@ -1122,6 +1180,15 @@ function resolveAnswers(room) {
 
 // ── Rundenuebersicht und Host-Report ─────────────────────────────────────────
 function formatOfQ(q, build) { return q.type === 'crafting' ? (build ? 'craft-build' : 'craft-guess') : (q.fmt === 'tf' ? 'tf' : Array.isArray(q.choices) && q.choices.length === 2 ? 'choice' : (q.type === 'number' ? 'number' : 'entity')); }
+function countStats(qid, answers) {
+  const real = answers.filter(a => !a.noAnswer && !a.skipped);
+  if (!real.length) return;
+  let c = store.get('qstats');
+  if (!c || typeof c !== 'object' || Array.isArray(c)) c = {};
+  const s = c[qid] || (c[qid] = { n: 0, correct: 0, attempts: 0 });
+  real.forEach(a => { s.n++; s.attempts++; if (a.correct) s.correct++; });
+  store.set('qstats', c);
+}
 function pushHistory(room) {
   const q = room.question, rv = room.lastReveal;
   if (!q) return;
@@ -1132,6 +1199,7 @@ function pushHistory(room) {
     answers: (rv ? rv.answers : []).map(a => ({ playerId: a.playerId, name: a.playerName, text: a.text || '', correct: !!a.correct, points: a.points || 0, delta: a.delta || 0,
       ms: a.ms == null ? null : a.ms, noAnswer: !!a.noAnswer, skipped: !!a.skipped, ...(a.rank ? { rank: a.rank } : {}) })),
   };
+  countStats(q.id, entry.answers);
   room.history.push(entry);
   if (room.history.length > 100) room.history.shift();
 }
@@ -2113,16 +2181,15 @@ process.on('uncaughtException', (e) => log('error', 'uncaught_exception', { erro
 process.on('unhandledRejection', (e) => log('error', 'unhandled_rejection', { error: String(e && e.message).slice(0, 160) }));
 
 const PORT = process.env.PORT || 3000;
-store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social', 'qreview'], { ranked: [], reports: [], qstats: {}, runs: {}, profiles: {}, skins: {}, social: {}, qreview: {} }).then((kind) => {
+store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social', 'qreview', 'qblocked', 'moderation', 'adminlog'], { ranked: [], reports: [], qstats: {}, runs: {}, profiles: {}, skins: {}, social: {}, qreview: {}, qblocked: {}, moderation: {}, adminlog: [] }).then((kind) => {
   hydrateRanked();
   // Profile und Freunde (lib/profiles.js): nach dem Laden des Speichers einhaengen; nutzt die signierten Ranked-Tokens zur Anmeldung
-  profilesApi = require('./lib/profiles.js').create({ app, express, store, rankedStore, saveRankedSoon, sign: rankedApi.sign, verify: rankedApi.verify, apiAllowed, log, getQuestions: () => allQuestions, categories: { has: (k) => KNOWN_CATEGORIES.has(k) } });
+  profilesApi = require('./lib/profiles.js').create({ mod, app, express, store, rankedStore, saveRankedSoon, sign: rankedApi.sign, verify: rankedApi.verify, apiAllowed, log, getQuestions: () => allQuestions, categories: { has: (k) => KNOWN_CATEGORIES.has(k) } });
   rankedApi.hooks.onRankUp = (key, d) => profilesApi.social.onRankUp(key, d);
   rankedApi.hooks.onCommit = (key) => profilesApi.social.onRankedCommit(key);
   // Datenschutz: Meldungen hoechstens 12 Monate speichern (beim Start und taeglich); Altbestand ohne Zeitstempel bekommt das Startdatum
-  const purge = () => { const before = store.get('reports'); const after = purgeReports(before); if (!Array.isArray(before) || after.length !== before.length || before.some(r => !Number.isFinite(r && r.ts))) store.set('reports', after); };
-  purge();
-  setInterval(purge, 24 * 3600 * 1000).unref();
+  purgeOldReports();
+  setInterval(purgeOldReports, 3600 * 1000).unref();
   server.listen(PORT, () => console.log(JSON.stringify({ level: 'info', event: 'listening', port: Number(PORT), persist: kind })));
 });
 // Sauberes Beenden (Render sendet SIGTERM bei Deploy/Neustart): keine neuen Verbindungen, Daten speichern, nach spaetestens 8 s beenden

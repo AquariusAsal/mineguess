@@ -100,7 +100,7 @@
     if (st.s.best > st.best) { st.best = st.s.best; ls(KEY_BEST, String(st.best)); }
     countUp(span, p.b.value, p.b.text, function () {
       bEl.classList.add(ok ? 'ok' : 'bad');
-      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + p.b.text + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + p.a.text + ').';
+      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(p.b.text) : p.b.text) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(p.a.text) : p.a.text) + ').';
       if (!root.querySelector('#hl-next').hidden) root.querySelector('#hl-next').focus({ preventScroll: true });
     });
     bEl.setAttribute('data-res', ok ? '✓ Richtig' : '✕ Falsch');

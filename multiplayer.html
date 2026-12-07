@@ -34,6 +34,9 @@
   <script src="mg-settings.js"></script>
 <script src="mg-tutorial.js"></script>
 <script src="mg-report.js"></script>
+  <script src="mg-consent.js"></script>
+  <script src="mg-share.js"></script>
+  <script src="mg-wake.js"></script>
   <script src="spotify-config.js"></script>
   <script src="mg-spotify.js"></script>
   <script src="mg-emote.js"></script>
@@ -304,6 +307,7 @@
     .form-group { margin-bottom:18px; }
     #spotify-slot { display:none; }   /* Musik nur ueber die Einstellungen */
   </style>
+<link rel="stylesheet" href="mg-menu-neu.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -409,6 +413,7 @@
       <div class="room-code-label">Raum-Code</div>
       <div class="room-code-val" id="lobby-code">---</div>
       <button class="copy-btn" onclick="copyRoomCode()">Code kopieren</button>
+      <button type="button" class="copy-btn" id="btn-invite-link" onclick="shareInvite()">Einladungslink teilen</button>
     </div>
     <div class="players-list" id="lobby-players"></div>
     <div class="lobby-actions">
@@ -711,6 +716,7 @@ const ALL_CATEGORIES = [
 
 function initUI() {
   buildCatChips();
+  setTimeout(openInvite, 0);
   if (window.MGSkin && el('skin-box')) MGSkin.mountUploader(el('skin-box'));
   if (window.MGSkin) {
     MGSkin.mountChip(el('hdr-chip'), { className: 'compact' });
@@ -761,6 +767,32 @@ function copyRoomCode() {
   const done = () => showToast('Code kopiert');
   if (navigator.clipboard) navigator.clipboard.writeText(myRoomId || '').then(done, () => showToast('Kopieren nicht möglich'));
   else showToast('Kopieren nicht möglich');
+}
+
+// Einladungslink: nur der Raum-Code, nie das Passwort. Kein Beitritt ohne Klick.
+function shareInvite() {
+  if (!myRoomId) return;
+  MGShare.send(TT('Spiel mit mir MineGuess!') + '\n' + MGShare.link('multiplayer.html', '?room=' + encodeURIComponent(myRoomId)));
+}
+function openInvite() {
+  let code = '';
+  try { code = (new URLSearchParams(location.search).get('room') || '').trim().toLowerCase(); } catch (e) {}
+  if (!code) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  if (!/^[a-z0-9_-]{3,40}$/.test(code)) { showToast('Dieser Einladungslink ist ungültig.', 4000); return; }
+  switchTab('private');
+  el('input-room-code').value = code;
+  const note = document.createElement('p'); note.id = 'invite-note'; note.className = 'invite-note'; note.setAttribute('role', 'status');
+  note.textContent = 'Du wurdest eingeladen. Gib deinen Namen ein und tippe auf „Beitreten“.';
+  el('tab-private').insertBefore(note, el('tab-private').firstChild);
+  el('input-name').focus();
+  // Raum vorab pruefen (nur Anzeige; ob der Beitritt klappt, entscheidet weiter der Server)
+  fetch('api/room-info?code=' + encodeURIComponent(code)).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.ok) return;
+    if (j.state === 'not_found') note.textContent = 'Dieser Raum wurde nicht gefunden. Vielleicht ist er schon geschlossen.';
+    else if (j.state === 'full') note.textContent = 'Dieser Raum ist gerade voll.';
+    else if (j.hasPassword) note.textContent = 'Dieser Raum braucht ein Passwort. Frag die Person, die dich eingeladen hat.';
+  }).catch(() => {});
 }
 
 function requestPublicRooms() { socket.emit('get_public_rooms'); }
@@ -1179,6 +1211,7 @@ socket.on('result', ({ answer, funFact, scores, nextIn, winnerId, resultCount, e
 
   el('result-answer').innerHTML  = `Richtige Antwort: ${(window.MGIcon && MGIcon.imgFor) ? MGIcon.imgFor(answer, 24) : ''}<strong style="color:var(--green)">${esc(answer)}</strong>`;
   el('funfact-text').textContent = funFact || '';
+  if (window.MGShare) MGShare.knew(el('result-answer'), currentQ && currentQ.id);
   { const fb = el('funfact-text').closest('.funfact-box'); if (fb) fb.style.display = (funFact && String(funFact).trim()) ? '' : 'none'; }
 
   const sb = el('result-scoreboard');
@@ -1585,7 +1618,7 @@ function renderHostUI() {
   if (!hs || !sum) return;
   const isHost = hostId && hostId === myId, s = mpSettings || {};
   hs.hidden = !isHost;
-  sum.textContent = isHost ? '' : (s.rounds ? 'Einstellungen: ' + s.rounds + ' Runden · ' + s.answerTime + ' s · ' + (DIFF_DE[s.difficulty] || '') + ' · max. ' + s.maxPlayers + ' Spieler' + (s.isPublic === false ? ' · privat' : '') : '');
+  sum.textContent = isHost ? '' : (s.rounds ? 'Einstellungen: ' + s.rounds + ' Runden · ' + s.answerTime + ' s · ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(DIFF_DE[s.difficulty] || '') : DIFF_DE[s.difficulty] || '') + ' · max. ' + s.maxPlayers + ' Spieler' + (s.isPublic === false ? ' · privat' : '') : '');
   if (!isHost) return;
   hs.querySelectorAll('.toggle-row').forEach(row => {
     const key = row.getAttribute('data-key');
@@ -1634,6 +1667,15 @@ socket.on('kicked', ({ reason }) => {
   showToast(reason === 'vote' ? 'Du wurdest per Abstimmung entfernt.' : 'Du wurdest vom Host entfernt.', 4500);
   clearSession(); hide('lobby-screen'); hide('game-screen'); show('join-screen');
   el('room-status').textContent = 'Multiplayer';
+});
+
+socket.on('room_closed', () => {
+  showToast('Der Raum wurde vom Betreiber geschlossen.', 4500);
+  clearSession(); clearInterval(nextInterval); closeVote(); el('result-panel').classList.remove('show');
+  hide('lobby-screen'); hide('game-screen'); show('join-screen');
+  el('room-status').textContent = 'Multiplayer';
+  myPhase = 'idle'; mpGameStarted = false;
+  requestPublicRooms();
 });
 
 // Votekick

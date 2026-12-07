@@ -1,0 +1,95 @@
+/* Probe-Design Modusmenue (Minecraft-Stil). Zuruecksetzen: die <link>-Zeile zu dieser Datei in game.html loeschen. */
+
+/* Karten: Rahmen wie Minecraft-Fenster (schwarzer Rand, helle Kante oben links, dunkle unten rechts) */
+#mode-screen .mode-card {
+  background:#2b2d31; border:3px solid #000; border-radius:0; padding:0 16px 16px;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.16), inset -3px -3px 0 rgba(0,0,0,.45), 0 4px 0 rgba(0,0,0,.35);
+}
+#mode-screen .mode-card::before {
+  height:56px; margin:3px -13px 12px;
+  background:linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.45)), var(--band, none);
+  background-size:auto, 48px 48px; border-bottom:3px solid #000;
+}
+#mode-screen .mode-card:hover, #mode-screen .mode-card:focus-visible {
+  background:#34373d; border-color:#fff; transform:none; outline:2px solid #000;
+}
+#mode-screen .mode-card:active { transform:translateY(2px); }
+#mode-screen .mode-card .mode-name {
+  font-family:var(--font-px); font-weight:400; font-size:1rem; color:#fff; text-shadow:2px 2px 0 #1a1a1a;
+}
+#mode-screen .mode-card .mode-desc { color:#d4d4d4; }
+
+/* "Mehr Modi" und "Rang und Rangliste": Minecraft-Knoepfe */
+#mode-screen .mode-more { background:none; border:0; border-radius:0; }
+#mode-screen .mode-more > summary {
+  position:relative; justify-content:center; text-align:center; min-height:52px; padding:10px 48px;
+  font-family:var(--font-px); font-weight:400; font-size:1.05rem; color:#fff; text-shadow:2px 2px 0 #2a2a2a;
+  background:linear-gradient(rgba(110,110,110,.55), rgba(110,110,110,.55)), url(assets/mc/block/stone.png);
+  background-size:auto, 48px 48px; image-rendering:pixelated;
+  border:3px solid #000;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.35), inset -3px -4px 0 rgba(0,0,0,.42);
+}
+#mode-screen .mode-more > summary::after { position:absolute; right:18px; margin:0; font-family:var(--font-px); }
+#mode-screen .mode-more > summary:hover, #mode-screen .mode-more > summary:focus-visible {
+  color:#ffffa0; border-color:#fff; outline:2px solid #000; outline-offset:0;
+}
+#mode-screen .mode-more > summary:active { box-shadow:inset 3px 3px 0 rgba(0,0,0,.42), inset -3px -3px 0 rgba(255,255,255,.25); }
+
+/* Aufgeklappter Inhalt */
+#mode-screen .mode-more[open] > summary { margin-bottom:10px; }
+#mode-screen .mode-more[open] {
+  background:rgba(0,0,0,.55); padding-bottom:4px; box-shadow:0 0 0 3px #000;
+}
+#mode-screen .mode-more > .mode-grid { padding:0 10px 10px; }
+#mode-screen .mode-more > .menu-status, #mode-screen .mode-more > .menu-rank { margin:0 10px 10px; border-radius:0; border:3px solid #000; }
+
+/* Helles Design: graues Inventar */
+html[data-theme="light"] #mode-screen .mode-card {
+  background:#c6c6c6; border-color:#000;
+  box-shadow:inset 3px 3px 0 #fff, inset -3px -3px 0 #555, 0 4px 0 rgba(0,0,0,.25);
+}
+html[data-theme="light"] #mode-screen .mode-card::before {
+  background:linear-gradient(rgba(255,255,255,.15), rgba(0,0,0,.15)), var(--band, none); background-size:auto, 48px 48px;
+}
+html[data-theme="light"] #mode-screen .mode-card:hover, html[data-theme="light"] #mode-screen .mode-card:focus-visible { background:#d6d6d6; border-color:#fff; }
+html[data-theme="light"] #mode-screen .mode-card .mode-name { color:#222; text-shadow:none; }
+html[data-theme="light"] #mode-screen .mode-card .mode-desc { color:#2e2e2e; }
+html[data-theme="light"] #mode-screen .mode-more[open] { background:rgba(198,198,198,.95); }
+
+/* Hoher Kontrast */
+html[data-contrast="high"] #mode-screen .mode-card, html[data-contrast="high"] #mode-screen .mode-more > summary { border-color:#fff; }
+html[data-contrast="high"][data-theme="light"] #mode-screen .mode-card, html[data-contrast="high"][data-theme="light"] #mode-screen .mode-more > summary { border-color:#000; }
+
+@media (max-width:600px) {
+  #mode-screen .mode-card .mode-name { font-size:.9rem; }
+  #mode-screen .mode-card::before { height:40px; }
+  #mode-screen .mode-more > summary { font-size:.95rem; }
+}
+
+/* ===== Runde 53: dunkles Design etwas heller (gilt auch fuer multiplayer.html). Helles Design und hoher Kontrast bleiben unveraendert. ===== */
+html:not([data-theme="light"]):not([data-contrast="high"]) {
+  --bg:#24282e; --bg1:#2f343b; --bg2:#3a4048; --bg3:#424852; --border:#525a64; --border2:#858e98;
+  --text:#f6f4ee; --muted:#cbc8be; --muted2:#bab7ad; --green:#7ecf4c; --red:#ff9d8e; --blue:#7cc0f5;
+  --tex-dim:rgba(36,40,46,.88);
+}
+html:not([data-theme="light"]):not([data-contrast="high"]) .mgv::after,
+html:not([data-theme="light"]):not([data-contrast="high"]) .mv-wrap { --mgv-dim:.18; }
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-card { background:#3b4047; }
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-card:hover,
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-card:focus-visible { background:#474d56; }
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-card::before { background:linear-gradient(rgba(0,0,0,.06), rgba(0,0,0,.26)), var(--band, none); background-size:auto, 48px 48px; }
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-card .mode-desc { color:#ecebe6; }
+html:not([data-theme="light"]):not([data-contrast="high"]) #mode-screen .mode-more[open] { background:rgba(20,22,26,.42); }
+
+/* "Profil", "Kategorien" und die uebrigen Knoepfe der Menueleiste im Minecraft-Knopfstil */
+#mode-screen .mode-actions .btn-lb-header, #mode-screen #mode-profile .mg-chip {
+  font-family:var(--font-px); font-weight:400; font-size:.92rem; color:#fff; text-shadow:2px 2px 0 #2a2a2a; border-radius:0;
+  background:linear-gradient(rgba(100,100,100,.6), rgba(100,100,100,.6)), url(assets/mc/block/stone.png) !important;
+  background-size:auto, 48px 48px !important; image-rendering:pixelated; border:3px solid #000 !important;
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.3), inset -3px -4px 0 rgba(0,0,0,.42);
+}
+#mode-screen .mode-actions .btn-lb-header:hover, #mode-screen .mode-actions .btn-lb-header:focus-visible, #mode-screen #mode-profile .mg-chip:hover, #mode-screen #mode-profile .mg-chip:focus-visible { color:#ffffa0; border-color:#fff; outline:2px solid #000; outline-offset:0; }
+html[data-contrast="high"] #mode-screen .mode-actions .btn-lb-header, html[data-contrast="high"] #mode-screen #mode-profile .mg-chip { background:#000 !important; border-color:#fff !important; text-shadow:none; }
+
+/* Fusszeile bleibt ueber dem helleren Hintergrundvideo lesbar */
+body footer.mg-footer { position:relative; z-index:1; background-color:var(--bg); }

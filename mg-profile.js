@@ -69,8 +69,8 @@
     document.getElementById('pf-close').onclick = document.getElementById('pf-close2').onclick = close;
     document.getElementById('pf-share').onclick = function () {
       var t = 'MineGuess: ' + sum.answered + ' Antworten, ' + pct(sum.rate) + ' richtig, beste Serie ' + sum.bestStreak + ', ' + sum.badgesEarned + '/' + sum.badgesTotal + ' Abzeichen.';
-      if (navigator.share) navigator.share({ text: t }).catch(function () {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { document.getElementById('pf-share').textContent = 'Kopiert'; });
+      if (navigator.share) navigator.share({ text: ((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t) }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t)).then(function () { document.getElementById('pf-share').textContent = 'Kopiert'; });
     };
     document.getElementById('pf-close').focus();
   }

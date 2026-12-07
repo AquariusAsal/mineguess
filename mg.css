@@ -1102,3 +1102,33 @@ html[data-contrast="high"] .mgs-cat.on { outline:3px solid currentColor; }
   .sc-tab { border:2px solid var(--border2); border-radius:var(--r); border-bottom-width:2px; min-height:44px; }
   .sc-tab.on { background:var(--bg1); border-color:var(--green); border-bottom-color:var(--green); }
 }
+
+/* Speicher-Hinweis (mg-consent.js): beide Knoepfe gleich gross und gleich auffaellig */
+#mg-consent { position:fixed; left:0; right:0; bottom:0; z-index:425; max-height:60vh; overflow:auto; background:var(--bg1); color:var(--text); border-top:3px solid var(--border2); box-shadow:0 -6px 24px rgba(0,0,0,.45); padding:12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); text-align:left; }
+#mg-consent[hidden] { display:none; }
+.mgc-in { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.mgc-text { flex:1 1 420px; }
+#mg-consent h2 { font:700 1rem var(--font); margin:0 0 4px; letter-spacing:0; text-transform:none; color:var(--text); }
+#mg-consent p { font-size:.86rem; line-height:1.4; margin:0; color:var(--text); }
+#mg-consent a { color:var(--blue); }
+.mgc-btns { flex:1 1 300px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#mg-consent .mgc-btn { min-height:48px; width:100%; margin:0; background:var(--bg3); color:var(--text); border:2px solid var(--border2); font:700 .95rem var(--font); }
+#mg-consent .mgc-btn:hover { border-color:var(--text); }
+body.mg-consent-open { padding-bottom:var(--mg-consent-h, 0px); }
+body.mg-consent-open #auth-modal { padding-bottom:var(--mg-consent-h, 0px); overflow-y:auto; }
+body.tu-open #mg-consent, body.fpv-on #mg-consent { display:none; }
+
+/* Aktive Spieler je Modus (mg-presence.js) */
+#mode-screen .mode-card { position:relative; }
+.mode-count { position:absolute; top:8px; right:8px; z-index:1; display:inline-flex !important; align-items:center; gap:6px; padding:2px 8px; background:rgba(0,0,0,.76); color:#fff; font:700 .8rem var(--font); line-height:1.5; }
+.mode-count i { width:8px; height:8px; border-radius:50%; background:#6ee04a; }
+.mode-count.zero i { background:#9a9a9a; }
+.mc-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* Hinweis beim Server-Kaltstart (mg-wake.js) */
+#mg-wake { position:fixed; left:50%; top:calc(8px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); z-index:440; width:max-content; max-width:calc(100% - 24px); padding:8px 14px; background:var(--bg1); color:var(--text); border:2px solid var(--gold); border-radius:var(--r); font:600 .88rem var(--font); text-align:center; pointer-events:none; }
+.invite-note { border:2px solid var(--green); padding:10px 12px; margin:0 0 12px; font-weight:600; }
+#btn-invite-link { margin-left:8px; }
+
+.mg-knew { font-size: .85rem; opacity: .8; margin: 4px 0; text-align: center; }
+.mg-knew[hidden] { display: none; }

@@ -136,7 +136,7 @@
         c.api('profile/house', { house: { v: 1, layers: layers } }).then(function (r) { if (r.ok) { dirty = false; say('Haus gespeichert.'); } else say('Speichern nicht möglich.', true); });
       });
       host.querySelector('#hs-del').addEventListener('click', function () {
-        if (!confirm('Dein Haus endgültig löschen?')) return;
+        if (!confirm(((window.MGI18n && MGI18n.t) ? MGI18n.t('Dein Haus endgültig löschen?') : 'Dein Haus endgültig löschen?'))) return;
         c.api('profile/house', { house: null }).then(function (r) { if (r.ok) { layers = empty(); hist = []; renderGrid(); pv.paint(); say('Haus gelöscht.'); } else say('Löschen nicht möglich.', true); });
       });
       renderPal(); renderTabs(); renderGrid();

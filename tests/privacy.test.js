@@ -161,3 +161,31 @@ test('Anti-Cheat: Abbruch nach 5 Antworten mit Verlust gilt als Niederlage, Gewi
     assert.ok(replay.status === 429 || replay.body.profile.mmr <= again.body.profile.mmr);
   } finally { S.stop(); }
 });
+
+test('12 Monate: alte Meldungen fallen weg, neue behalten Kennung und Status (Admin-Liste bleibt nutzbar)', () => {
+  const now = Date.now();
+  const out = purgeReports([
+    { id: 'aaaaaaaaaa', status: 'open', category: 'bug', ts: now - RETENTION_MS - 1000, text: 'alt' },
+    { id: '1234567890', status: 'confirmed', lang: 'tr', rk: 'abcdefghij', rewarded: true, category: 'frage', questionId: 1, ts: now - 1000, text: 'neu' },
+  ], now);
+  assert.strictEqual(out.length, 1);
+  assert.deepStrictEqual([out[0].id, out[0].status, out[0].lang, out[0].rk, out[0].rewarded], ['1234567890', 'confirmed', 'tr', 'abcdefghij', true]);
+});
+
+test('12 Monate: Server loescht beim Start und beim Auslesen (Datei-Speicher)', async () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const { startServer } = require('./helpers.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-ret-'));
+  const now = Date.now(), T = 'ein-langes-admin-token-1234567890';
+  fs.writeFileSync(path.join(dir, 'reports.json'), JSON.stringify([
+    { id: 'aaaaaaaaaa', status: 'open', category: 'bug', ts: now - RETENTION_MS - 60000, text: 'alt' },
+    { id: 'bbbbbbbbbb', status: 'open', category: 'bug', ts: now - RETENTION_MS + 2500, text: 'laeuft gleich ab' },
+    { id: 'cccccccccc', status: 'open', category: 'bug', ts: now, text: 'neu' },
+  ]));
+  const S = await startServer({ ADMIN_TOKEN: T, DATA_DIR: dir });
+  try {
+    await new Promise((r) => setTimeout(r, Math.max(0, now + 3500 - Date.now())));
+    const j = await (await fetch(S.url + '/api/admin/reports', { headers: { Authorization: 'Bearer ' + T } })).json();
+    assert.deepStrictEqual(j.reports.map((r) => r.id), ['cccccccccc']);
+  } finally { S.stop(); }
+});

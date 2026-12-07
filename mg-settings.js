@@ -123,6 +123,7 @@
         '<div class="mg-set-row" data-k="datenexport loeschen export delete konto"><span>Daten exportieren oder löschen</span>' + BTN('mg-set-data', 'Im Profil öffnen') + '</div>' +
         '<p class="mg-set-note">Die Anmeldung mit Google findest du im Startmenü des Spiels. Einstellungen werden nur in deinem Browser gespeichert.</p>',
       privacy:
+        '<div class="mg-set-row" data-k="cookie speicher spotify firebase zustimmung consent"><span>Speicher und Dienste von Dritten</span>' + BTN('mg-set-consent', 'Auswahl ändern') + '</div>' +
         '<div class="mg-set-row" data-k="datenschutz privacy"><span>Datenschutzerklärung</span><a class="btn" href="datenschutz.html">Öffnen</a></div>' +
         '<div class="mg-set-row" data-k="impressum imprint"><span>Impressum</span><a class="btn" href="impressum.html">Öffnen</a></div>' +
         '<div class="mg-set-row" data-k="lizenz license"><span>Lizenz</span><a class="btn" href="datenschutz.html#lizenz">Hinweise</a></div>' +
@@ -195,9 +196,10 @@
       ls(A11Y.text, b.getAttribute('data-t')); applyA11y(); syncText();
     });
     $('mg-set-tutorial').addEventListener('click', function () { close(); if (global.MGTutorial) MGTutorial.open(true); else location.href = 'game.html#tutorial'; });
+    $('mg-set-consent').addEventListener('click', function () { close(); if (global.MGConsent) MGConsent.open(); });
     $('mg-set-install').addEventListener('click', function () {
       if (installEv) { installEv.prompt(); installEv.userChoice.then(function () { installEv = null; $('mg-set-install-row').hidden = true; }); }
-      else if (isIos()) alert('Zum Installieren: Teilen-Symbol tippen und "Zum Home-Bildschirm" wählen.');
+      else if (isIos()) alert(((window.MGI18n && MGI18n.t) ? MGI18n.t('Zum Installieren: Teilen-Symbol tippen und "Zum Home-Bildschirm" wählen.') : 'Zum Installieren: Teilen-Symbol tippen und "Zum Home-Bildschirm" wählen.'));
     });
     $('mg-set-report').addEventListener('click', function () { close(); if (global.MGReport) MGReport.open(); });
     $('mg-set-view').addEventListener('change', function (e) { ls('mg_view', e.target.value); if (global.MGFpv) { if (e.target.value === 'fpv') MGFpv.enter(false); else MGFpv.exit(); } });
@@ -328,6 +330,10 @@
         if (had && !reloaded) { if (isBusy()) showUpdate(); else { reloaded = true; location.reload(); } }
         had = true;
       });
+      // Erst wenn die Seite steht, den Rest fuer offline nachladen (konkurriert so nicht mit dem ersten Besuch)
+      navigator.serviceWorker.ready.then(function (r) {
+        setTimeout(function () { var w = r.active || navigator.serviceWorker.controller; if (w) w.postMessage({ type: 'warm', lang: (global.MGI18n && MGI18n.lang) || 'de' }); }, 6000);
+      }).catch(function () {});
       navigator.serviceWorker.register('/sw.js').then(function (reg) {
         function check() { try { reg.update(); } catch (e) {} }
         setInterval(check, 30 * 60 * 1000);

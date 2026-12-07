@@ -70,7 +70,7 @@
     return { v: 1, versions: versions };
   }
 
-  function select(questions, seedText, n) {
+  function select(questions, seedText, n, blocked) {
     var p = parse(seedText);
     if (!p.ok) return p;
     n = n || TIERS.length;
@@ -100,6 +100,18 @@
       var pick = cand[Math.floor(rnd() * cand.length)];
       used[pick.id] = 1; if (pick.craft) crafting++;
       chosen.push(pick);
+    }
+    // gesperrte Fragen (Admin): nur diese ersetzen, alle anderen bleiben; Ersatz je Platz deterministisch aus Seed + Platz
+    if (blocked && blocked.length) {
+      var ban = {}; blocked.forEach(function (id) { ban[id] = 1; });
+      chosen.forEach(function (c, i) {
+        if (!ban[c.id]) return;
+        var free = pool.filter(function (q) { return q.tier === c.tier && !used[q.id] && !ban[q.id] && !q.craft; });
+        if (!free.length) free = pool.filter(function (q) { return !used[q.id] && !ban[q.id]; });
+        if (!free.length) return;
+        var repl = free[Math.floor(prng(p.seed + ':ersatz:' + i)() * free.length)];
+        used[repl.id] = 1; chosen[i] = repl;
+      });
     }
     return { ok: true, seed: p.seed, version: p.version, ids: chosen.map(function (c) { return c.id; }), questions: chosen.map(function (c) { return c.q; }) };
   }
@@ -132,7 +144,8 @@
   function shareUrl(base, seed) { return String(base || '').replace(/[?#].*$/, '') + '?c=' + encodeURIComponent(seed); }
 
   function toText(s, url) {
-    var lines = ['MineGuess Herausforderung ' + s.seed, s.correct + '/' + s.n + '  ' + s.squares, 'Punkte ' + String(s.points).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ', Serie ' + s.bestStreak + (s.seconds ? ', ' + s.seconds + ' s' : '') + (s.rank ? ', Rang ' + s.rank.label + (s.rank.mmr != null ? ' (' + s.rank.mmr + ' MMR)' : '') : '')];
+    var T = (typeof window !== 'undefined' && window.MGI18n && window.MGI18n.t) ? window.MGI18n.t : function (x) { return x; };
+    var lines = ['MineGuess ' + T('Herausforderung') + ' ' + s.seed, s.correct + '/' + s.n + '  ' + s.squares, T('Punkte') + ' ' + String(s.points).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ', ' + T('Serie') + ' ' + s.bestStreak + (s.seconds ? ', ' + s.seconds + ' s' : '') + (s.rank ? ', ' + T('Rang') + ' ' + s.rank.label + (s.rank.mmr != null ? ' (' + s.rank.mmr + ' MMR)' : '') : '')];
     if (url) lines.push(url);
     return lines.join('\n');
   }

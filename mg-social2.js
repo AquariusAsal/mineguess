@@ -137,8 +137,8 @@
     switch (e.type) {
       case 'rank_up': return 'hat einen neuen Rang erreicht: ' + (d.tier || '') + (d.division ? ' ' + d.division : '');
       case 'badge': return 'hat das Abzeichen „' + badgeName(d.id) + '“ freigeschaltet';
-      case 'duel_won': return 'hat ein Duell gegen ' + ((d.opponent && d.opponent.name) || 'einen Freund') + ' gewonnen';
-      case 'goal': return 'hat das Wochenziel „' + (g ? g.label : d.id) + '“ geschafft';
+      case 'duel_won': return 'hat ein Duell gegen ' + ((d.opponent && d.opponent.name) || ((window.MGI18n && MGI18n.t) ? MGI18n.t('einen Freund') : 'einen Freund')) + ' gewonnen';
+      case 'goal': return 'hat das Wochenziel „' + (g ? ((window.MGI18n && MGI18n.t) ? MGI18n.t(g.label) : g.label) : d.id) + '“ geschafft';
       case 'award': return 'hat eine Auszeichnung erhalten (' + d.id + ')';
       default: return 'hat etwas erreicht';
     }
@@ -202,7 +202,7 @@
         p.onclick = function (e) {
           var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), pid = b.getAttribute('data-pid');
           if (a === 'report') { if (global.MGReport) MGReport.open({ mode: 'profile', players: [g.name] }); return; }
-          if ((a === 'leave' || a === 'disband' || a === 'kick' || a === 'transfer') && !confirm({ leave: 'Die Gruppe wirklich verlassen?', disband: 'Die Gruppe wirklich auflösen?', kick: 'Mitglied wirklich entfernen?', transfer: 'Besitz wirklich übergeben?' }[a])) return;
+          if ((a === 'leave' || a === 'disband' || a === 'kick' || a === 'transfer') && !confirm(((window.MGI18n && MGI18n.t) ? MGI18n.t({ leave: 'Die Gruppe wirklich verlassen?', disband: 'Die Gruppe wirklich auflösen?', kick: 'Mitglied wirklich entfernen?', transfer: 'Besitz wirklich übergeben?' }[a]) : { leave: 'Die Gruppe wirklich verlassen?', disband: 'Die Gruppe wirklich auflösen?', kick: 'Mitglied wirklich entfernen?', transfer: 'Besitz wirklich übergeben?' }[a]))) return;
           c.api('groups/' + a, pid ? { pid: pid } : {}).then(function (r2) { if (r2.ok) { c.say('Erledigt.'); load(); } else c.say(err(r2), true); });
         };
       });
@@ -231,7 +231,7 @@
       function lst(a) { return (a && a.length) ? a.map(function (x) { return E(nm[x] || x); }).join(', ') : 'nichts'; }
       var cn = j.counts || {};
       box.innerHTML = '<h3 class="sc-h">Das sehen andere (Server-Stand)</h3><p><b>Fremde sehen:</b> ' + lst(j.strangers) + '.</p><p><b>Freunde sehen:</b> ' + lst(j.friends) + '.</p>' +
-        '<p class="sc-note">Freunde: ' + (cn.friends || 0) + ' · Anfragen: ' + (cn.incoming || 0) + ' · Blockiert: ' + (cn.blocked || 0) + ' · Offene Duelle: ' + (cn.openDuels || 0) + ' · Gruppe: ' + (cn.group ? 'ja' : 'nein') + '</p>' +
+        '<p class="sc-note">Freunde: ' + (cn.friends || 0) + ' · Anfragen: ' + (cn.incoming || 0) + ' · Blockiert: ' + (cn.blocked || 0) + ' · Offene Duelle: ' + (cn.openDuels || 0) + ' · Gruppe: ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(cn.group ? 'ja' : 'nein') : cn.group ? 'ja' : 'nein') + '</p>' +
         '<p class="sc-note">Gespeichert werden: ' + (j.stored || []).map(E).join(', ') + '.</p>' +
         '<div class="sc-row"><label for="sc-feedv">Aktivitäts-Feed für Freunde</label><select id="sc-feedv" class="form-input" style="max-width:260px"><option value="private"' + ((j.visibility && j.visibility.feed) !== 'friends' ? ' selected' : '') + '>Aus (Standard)</option><option value="friends"' + ((j.visibility && j.visibility.feed) === 'friends' ? ' selected' : '') + '>Für Freunde sichtbar</option></select></div>';
       box.querySelector('#sc-feedv').addEventListener('change', function (e) { c.api('profile/update', { visibility: { feed: e.target.value } }).then(function (r2) { if (r2.ok) c.say('Gespeichert.'); else c.say(err(r2), true); }); });

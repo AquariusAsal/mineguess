@@ -52,8 +52,14 @@
   function uriOf(embed) { var m = embed.match(/embed[/]([a-z]+)[/]([A-Za-z0-9]+)/); return m ? 'spotify:' + m[1] + ':' + m[2] : ''; }
   function fill() {
     if (loaded) return;
+    var body = island.querySelector('.mg-island-body');
+    if (global.MGConsent && !MGConsent.allowed()) {   // "Nur notwendige": nichts von Spotify laden
+      body.innerHTML = '<p>Der Spotify-Player ist ausgeschaltet, weil du nur notwendige Dienste erlaubt hast.</p><button type="button" class="btn btn-primary mg-sp-consent">Auswahl ändern</button>';
+      body.querySelector('.mg-sp-consent').addEventListener('click', function () { close(); MGConsent.open(); });
+      return;
+    }
     loaded = true;
-    var body = island.querySelector('.mg-island-body'), src = toEmbed(global.MG_SPOTIFY_URL), uri = uriOf(src);
+    var src = toEmbed(global.MG_SPOTIFY_URL), uri = uriOf(src);
     if (!src || !uri) {
       body.innerHTML = '<p>Noch keine Musik hinterlegt. Hier kann ein Spotify-Link eingebunden werden.</p>' +
         '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://open.spotify.com/search/C418%20Minecraft">In Spotify suchen: C418 Minecraft</a>';
@@ -87,6 +93,12 @@
   function open() { if (!island) build(); if (island.__sync) island.__sync(); fill(); island.classList.remove('closed'); if (btn) btn.setAttribute('aria-expanded', 'true'); }
   function close() { if (island) island.classList.add('closed'); if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); } }
   function toggle() { if (isOpen()) close(); else open(); }
+
+  document.addEventListener('mg-consent', function () {   // Wahl geaendert: Insel neu aufbauen (entfernt auch den iframe)
+    if (island) island.remove();
+    island = null; loaded = false; ctrl = null;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
 
   function mount(container) {
     var b0 = document.createElement('button'); btn = b0;

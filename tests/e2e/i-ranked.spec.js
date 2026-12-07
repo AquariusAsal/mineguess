@@ -7,7 +7,8 @@ test('Ranked: Start als Gast, Frage ohne Tipp, falsche Antworten, Ergebnis mit M
   await prep(context);
   const errors = watch(page);
   await openMenu(page);
-  await expect(page.locator('#comp-mode-tag')).toBeVisible();              // Hinweis-Etikett an der Karte (Gast: "Nur Accounts" bzw. Rang)
+  // Die Etiketten in 'Mehr Modi' sind seit der ruhigeren Oberflaeche ausgeblendet (CSS): geprueft wird die Karte selbst
+  await expect(page.locator('#comp-mode-card .mode-desc')).toBeAttached();
   await modeCard(page, 'competition').click();
   const n = await waitNewQ(page, '', 40000);
   await expect(page.locator('#comp-bar')).toHaveClass(/show/);

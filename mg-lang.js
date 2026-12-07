@@ -24,6 +24,7 @@
     if (l === cur() && !(ls('mg_lang') && ls('mg_lang') !== cur())) return;
     if (!busy()) { if (global.MGI18n) MGI18n.set(l); else { ls('mg_lang', l); location.reload(); } return; }
     ls('mg_lang', l);
+    if (global.MGAudio) MGAudio.play('lang');
     note(NOTE[l]);
     var iv = setInterval(function () { if (!busy()) { clearInterval(iv); location.reload(); } }, 2500);
     refresh(l);

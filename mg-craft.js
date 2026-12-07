@@ -19,6 +19,18 @@
     ING = j || {};
     if (lastRender && lastRender[0].isConnected) render(lastRender[0], lastRender[1]);   // nach dem Laden neu zeichnen
   });
+  // Item-Namen fuer EN/TR (nur dann geladen); data-iso-label bleibt deutsch, daran haengt das 3D-Bild
+  var NAMES = null, L = (global.MGI18n && MGI18n.lang) || 'de';
+  function getJson(u) { return fetch(BASE + u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  if (L !== 'de') Promise.all([getJson('craft-items.json'), L === 'tr' ? getJson('craft-items.tr.json') : null]).then(function (r) {
+    var tr = (r[1] && r[1].names) || {}; NAMES = {};
+    (r[0] || []).forEach(function (it) { NAMES[it.key] = tr[it.key] || it.en; });
+    if (lastRender && lastRender[0].isConnected) render(lastRender[0], lastRender[1]);
+  });
+  function shown(l, key) {
+    if (!key) return (global.MGI18n && MGI18n.t) ? MGI18n.t('leer') : l;
+    return (NAMES && NAMES[String(key).replace(/^(item|block)\//, '')]) || l;
+  }
   function texOf(key) {
     if (!key) return '';
     var k = String(key);
@@ -49,11 +61,12 @@
       var cells = '', rd = [];
       for (var c = 0; c < 3; c++) {
         var key = grid[r][c], lab = label(q, r, c);
-        rd.push(lab);
-        cells += '<div class="craft-slot' + (key ? ' full' : '') + '" role="gridcell" aria-label="Reihe ' + (r + 1) + ', Spalte ' + (c + 1) + ': ' + esc(lab) + '" title="' + esc(lab) + '">' +
+        rd.push(shown(lab, key));
+        cells += '<div class="craft-slot' + (key ? ' full' : '') + '" role="gridcell" aria-label="Reihe ' + (r + 1) + ', Spalte ' + (c + 1) + ': ' + esc(shown(lab, key)) + '" title="' + esc(shown(lab, key)) + '">' +
           (key ? img(texOf(key), 48, null, lab) : '') + '</div>';
       }
-      desc.push('Reihe ' + (r + 1) + ': ' + rd.join(', '));
+      var line = 'Reihe ' + (r + 1) + ': ' + rd.join(', ');
+      desc.push((global.MGI18n && MGI18n.t) ? MGI18n.t(line) : line);
       rows += '<div class="craft-row" role="row">' + cells + '</div>';
     }
     host.className = (host.className.replace(/craft-host/, '') + ' craft-host').trim();

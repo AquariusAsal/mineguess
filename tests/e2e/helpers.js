@@ -20,7 +20,7 @@ const real = (errors) => errors.filter((e) => !harmless(e));
 /** Vor dem Laden: Tutorial als erledigt, Sprache setzen, optional weitere localStorage-Werte. */
 async function prep(context, { lang = 'de', extra = {}, keepMore = false, tutorial = false } = {}) {
   await context.addInitScript(([l, ex]) => {
-    try { localStorage.setItem('mg_tutorial_done', '1'); if (!ex.__tutorial) { localStorage.setItem('mg_tut_done', '1'); } if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).filter((k) => !/^__/.test(k)).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
+    try { localStorage.setItem('mg_tutorial_done', '1'); if (!localStorage.getItem('mg_consent')) localStorage.setItem('mg_consent', 'necessary'); if (!ex.__tutorial) { localStorage.setItem('mg_tut_done', '1'); } if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).filter((k) => !/^__/.test(k)).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
     // Runde 51: Ranked/Daily/Hoeher-Tiefer/Challenge/Wahr-Mythos/Hardcore liegen im zugeklappten <details id=mode-more>: fuer Tests automatisch aufklappen
     if (!ex.__keepMore) { const open = () => { const d = document.getElementById('mode-more'); if (d && !d.open) d.open = true; }; new MutationObserver(open).observe(document, { childList: true, subtree: true }); document.addEventListener('DOMContentLoaded', open); }
   }, [lang, { ...extra, __keepMore: keepMore, __tutorial: tutorial }]);

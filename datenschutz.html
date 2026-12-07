@@ -28,7 +28,7 @@
 
 <main id="main" class="legal">
   <h1>Datenschutzerklärung</h1>
-  <p class="meta">Stand: 28.11.2026</p>
+  <p class="meta">Stand: 07.12.2026</p>
 
   <h2>1. Verantwortlicher</h2>
   <address>
@@ -49,7 +49,7 @@
   <p>Die Seite und der Spielserver werden bei <strong>Render Services, Inc.</strong> (USA) gehostet. Beim Aufruf verarbeitet der Hosting-Anbieter technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Datei, Browsertyp), um die Seite auszuliefern und die Sicherheit zu gewährleisten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Betrieb und Sicherheit des Angebots). Mit dem Anbieter besteht <span class="ph">[Prüfen: Auftragsverarbeitungsvertrag / Standardvertragsklauseln]</span>.</p>
 
   <h2>4. Anmeldung und Cloud-Daten (Firebase / Google)</h2>
-  <p>Für die optionale Anmeldung und das Speichern von Daten nutzen wir <strong>Firebase Authentication</strong> und <strong>Cloud Firestore</strong> der Google Ireland Limited bzw. Google LLC. Beim Laden der Firebase-Bibliotheken von Servern von Google wird deine IP-Adresse an Google übermittelt.</p>
+  <p>Für die optionale Anmeldung und das Speichern von Daten nutzen wir <strong>Firebase Authentication</strong> und <strong>Cloud Firestore</strong> der Google Ireland Limited bzw. Google LLC. Beim Laden der Firebase-Bibliotheken von Servern von Google wird deine IP-Adresse an Google übermittelt. Diese Bibliotheken werden beim Seitenaufruf nur geladen, wenn du im Speicher-Hinweis „Alle akzeptieren“ gewählt hast oder bereits mit Google angemeldet bist (Merker mg_fb im Browser, wird beim Abmelden gelöscht). Sonst werden sie erst geladen, wenn du selbst auf „Mit Google anmelden“ tippst.</p>
   <p>Bei Anmeldung mit Google speichern wir:</p>
   <ul>
     <li>Nutzerkennung (UID), Anzeigename und Profilbild-URL deines Google-Kontos,</li>
@@ -88,6 +88,10 @@
 
   <p>Fehlerjäger und Prüfsiegel: Meldungen können nur mit deinem Einverständnis (Haken im Melden-Dialog) anonym mit deinem Profil verknüpft werden; die Zuordnung wird nach der Prüfung gelöscht. Ein „Geprüft“-Siegel an Fragen bedeutet nur, dass wir die Frage kontrolliert haben, und enthält keine Daten über Spieler.</p>
 
+  <p>Verwaltung und Moderation durch den Betreiber: Um fehlerhafte Fragen und Missbrauch abzustellen, speichert der Server zusätzlich (1) die Nummern gesperrter Fragen, (2) ein Protokoll der Verwaltungsaktionen (Zeitpunkt, Art der Aktion und die betroffene Kennung, z. B. Fragen-Nummer, Meldungs-Nummer oder eine interne Spielerkennung; keine Namen und keine IP-Adressen; höchstens 500 Einträge), (3) bei einer Sperre einen Sperrvermerk am Profil bzw. einen Prüfwert (Hash) der Konto-Kennung, damit die Sperre auch nach dem Löschen und Neuanlegen des Profils erkannt wird, und (4) bei zurückgesetzten Ranglistennamen den bisherigen Namen, damit er nicht erneut angezeigt wird. Rechtsgrundlage ist unser berechtigtes Interesse an Jugend- und Missbrauchsschutz (Art. 6 Abs. 1 lit. f DSGVO). Du kannst Auskunft oder die Aufhebung einer Sperre über die oben genannte Kontaktadresse verlangen.</p>
+
+  <p>Anzeige „x % haben das gewusst“ und Einladungslinks: Die Prozentzahl stammt nur aus den anonymen Zählern je Frage und erscheint erst ab 20 Antworten. Ein Einladungslink enthält nur den Raumcode, nie ein Passwort oder deinen Namen.</p>
+
   <h2>6. Lokale Speicherung im Browser</h2>
   <p>MineGuess speichert Einstellungen und Spielstände lokal im Browser (localStorage), zum Beispiel Statistiken, Abzeichen, Blitz- und Daily-Ergebnisse, Theme, Ton, gemeldete Fragen und deinen Skin und deine Figurwahl (Steve oder Alex). Es wird keine Geschlechtsangabe gespeichert, nur der Figurenname. Für die Rückkehr in einen Multiplayer-Raum wird zusätzlich eine zufällige Sitzungskennung im sessionStorage abgelegt, die beim Schließen des Tabs gelöscht wird. Außerdem registriert die Seite einen Service Worker, der Dateien für die Offline-Nutzung zwischenspeichert. Diese Speicherung ist technisch erforderlich, um die gewünschte Funktion bereitzustellen (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst die Daten jederzeit in den Browser-Einstellungen löschen. Es werden keine Tracking-Cookies gesetzt.</p>
 
@@ -96,6 +100,10 @@
   <p>Emotes: Im Multiplayer kannst du kurze Gesten (Winken, Jubeln u. a.) aus einer festen Liste senden. Dabei wird nur die Nummer des Emotes an die Mitspieler im Raum übertragen, kein Text und keine Bilder. Emotes werden nicht gespeichert; der Server zählt sie nur ohne Bezug zu dir. Du kannst Emotes in den Einstellungen ausblenden oder einzelne Spieler stummschalten; der Host kann sie im Raum abschalten (im Klassenraum standardmäßig aus).</p>
   <p>3D-Symbole: Die isometrischen Symbole für Stufen, Treppen und ähnliche Gegenstände werden in deinem Browser aus den Minecraft-Texturen berechnet und lokal zwischengespeichert (localStorage, Schlüssel mg_iso_v1). Dabei werden keine Daten an den Server oder Dritte gesendet.</p>
 
+  <p>Speicher-Hinweis: Beim ersten Besuch fragen wir, ob du „Alle akzeptieren“ oder „Nur notwendige“ wählst. Gespeichert wird nur diese Wahl (localStorage, Schlüssel mg_consent). Ohne Wahl gilt „Nur notwendige“: Firebase wird dann nicht beim Seitenaufruf und der Spotify-Player gar nicht geladen. Du kannst die Wahl jederzeit unter Einstellungen, Datenschutz, ändern. Bei Anmeldung mit Google legt die Firebase-Bibliothek eigene Daten im Browser ab (unter anderem in IndexedDB), um die Anmeldung zu behalten.</p>
+
+  <p>Aktive Spieler je Modus: Solange das Spiel im Vordergrund geöffnet ist, meldet der Browser etwa alle 20 Sekunden den gerade gewählten Modus mit einer zufälligen Kennung, die nur für diesen Tab im Arbeitsspeicher existiert. Der Server zählt damit die Spieler je Modus. Er speichert dazu nichts dauerhaft, keine Namen und keine IP-Adresse; zum Schutz vor Missbrauch hält er nur vorübergehend einen gesalzenen Hash der IP-Adresse im Arbeitsspeicher.</p>
+
   <h2>7. Schriften, Bilder und weitere Ressourcen</h2>
   <ul>
     <li><strong>Schriften</strong> (Inter, Silkscreen) werden lokal von unserem Server ausgeliefert. Es werden keine Schriften von Google geladen.</li>
@@ -103,7 +111,7 @@
   </ul>
 
   <h2>7a. Musik (Spotify, nur nach Klick)</h2>
-  <p>Über den Notenblock-Knopf im Spiel kannst du einen Spotify-Player einblenden. Der Player (iframe von open.spotify.com) wird <strong>erst nach deinem Klick</strong> geladen. Dabei werden Daten wie deine IP-Adresse und Browserangaben an die Spotify AB (Schweden) übertragen, und Spotify kann eigene Cookies bzw. Kennungen setzen. Es gilt die Datenschutzerklärung von Spotify. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Klick). Ohne Klick findet keine Verbindung zu Spotify statt. Audiodateien von Spotify werden von uns nicht gespeichert.</p>
+  <p>Über den Notenblock-Knopf im Spiel kannst du einen Spotify-Player einblenden. Der Player (iframe von open.spotify.com) wird nur geladen, wenn du im Speicher-Hinweis „Alle akzeptieren“ gewählt hast, und auch dann <strong>erst nach deinem Klick</strong>. Dabei werden Daten wie deine IP-Adresse und Browserangaben an die Spotify AB (Schweden) übertragen, und Spotify kann eigene Cookies bzw. Kennungen setzen. Es gilt die Datenschutzerklärung von Spotify. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO (Einwilligung durch Klick). Ohne Klick findet keine Verbindung zu Spotify statt. Audiodateien von Spotify werden von uns nicht gespeichert.</p>
 
   <h2>8. Deine Rechte</h2>
   <p>Du hast nach der DSGVO das Recht auf:</p>

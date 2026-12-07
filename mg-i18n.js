@@ -9,7 +9,7 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   var LANGS = ['de', 'en', 'tr'], saved = ls('mg_lang'), nav = (navigator.language || ''), lang = LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(nav) ? 'en' : /^tr/i.test(nav) ? 'tr' : 'de');
   document.documentElement.setAttribute('lang', lang);
-  var api = { lang: lang, langs: LANGS, set: function (l) { ls('mg_lang', LANGS.indexOf(l) >= 0 ? l : 'de'); location.reload(); }, t: function (s) { return s; } };
+  var api = { lang: lang, langs: LANGS, set: function (l) { ls('mg_lang', LANGS.indexOf(l) >= 0 ? l : 'de'); var go = function () { location.reload(); }; if (global.MGAudio && MGAudio.playThen) MGAudio.playThen('lang', 700).then(go); else go(); }, t: function (s) { return s; } };
   global.MGI18n = api;
   var debug = ls('mg_i18n_debug') === '1', miss = global.__i18nMiss = {};
 
@@ -34,7 +34,7 @@
   var dict = null, exact = {}, tmpl = [];
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT)$/;
   var ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
-  var NUM = /\d+(?:[.,]\d+)*/g;
+  var NUM = /\d+(?:[.,]\d+)*/g, SIGNED = /-?\d+(?:[.,]\d+)*/g;   // zweiter Versuch mit Vorzeichen ("-300 Pkt.")
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function build(d) {
@@ -50,16 +50,32 @@
   function norm(s) { return s.replace(/\s+/g, ' ').trim(); }
   function lookup(core) {
     if (exact.hasOwnProperty(core)) return exact[core];
-    var nums = core.match(NUM);
-    if (nums) {
-      var k = core.replace(NUM, '{n}');
+    var res = [NUM, SIGNED];
+    for (var r = 0; r < res.length; r++) {
+      var nums = core.match(res[r]); if (!nums) break;
+      var k = core.replace(res[r], '{n}');
       if (exact.hasOwnProperty(k)) { var i = 0; return exact[k].replace(/\{n\}/g, function () { return nums[i++] || ''; }); }
     }
     for (var t = 0; t < tmpl.length; t++) {
       var m = tmpl[t].re.exec(core);
       if (m) return tmpl[t].out.replace(/\{(\d+)\}/g, function (_, n) { return m[+n] == null ? '' : m[+n]; });
     }
-    return null;
+    return parts(core);
+  }
+  // Zusammengesetzte Texte ("Zu niedrig – aber nah dran!", "Falsch. Zu hoch."): nur wenn JEDER Teil mit Woertern bekannt ist
+  function parts(core) {
+    var seg = core.split(/( [–·|] |: |[.!?] )/); if (seg.length < 3) return null;
+    var out = '';
+    for (var i = 0; i < seg.length; i += 2) {
+      var p = seg[i], sep = seg[i + 1] || '', end = /^[.!?] $/.test(sep) ? sep.charAt(0) : '';
+      if (/[A-Za-zÄÖÜäöüß]{2}/.test(p)) {
+        var o = lookup(p + end); if (o == null && end) { o = lookup(p); if (o != null) o += end; }
+        if (o == null) return null;
+        out += o;
+      } else out += p + end;
+      out += end ? ' ' : sep;
+    }
+    return out;
   }
   function tr(s) {
     if (!s || !/[A-Za-zÄÖÜäöüß]/.test(s)) return null;
@@ -74,7 +90,8 @@
     if (!ready) return;   // vor dem Woerterbuch nichts anfassen: brandWrap wuerde Saetze zerteilen
     var p = n.parentNode; if (!p || (p.nodeType === 1 && (SKIP.test(p.nodeName) || p.closest && p.closest('[translate="no"],.notranslate')))) return;
     var cur = n.nodeValue, rec = done.get(n); if (rec && rec.out === cur) return;
-    var out = tr(cur); if (out != null && out !== cur) { done.set(n, { src: cur, out: out }); n.nodeValue = out; }
+    var onButton = p.nodeType === 1 && p.closest && p.closest('button') && exact[norm(cur) + '@button'];
+    var out = onButton ? cur.replace(cur.trim(), onButton) : tr(cur); if (out != null && out !== cur) { done.set(n, { src: cur, out: out }); n.nodeValue = out; }
     if (lang === 'tr') brandWrap(n);
   }
   // Tuerkisch: Eigennamen mit i (Minecraft, MineGuess ...) duerfen bei text-transform:uppercase kein Punkt-I bekommen: in <span lang=en translate=no> kapseln

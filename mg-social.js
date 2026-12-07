@@ -268,7 +268,7 @@
     skinSection(p.querySelector('#sc-skinbox')); bindGoogle(p);
     p.querySelector('#sc-share').addEventListener('click', function () {
       var t = 'MineGuess: ' + (sum.answered || 0) + ' Antworten, ' + Math.round((sum.rate || 0) * 100) + ' % richtig, beste Serie ' + (sum.bestStreak || 0) + ', ' + (sum.badgesEarned || 0) + '/' + (sum.badgesTotal || 0) + ' Abzeichen.';
-      if (navigator.share) navigator.share({ text: t }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { say('Karte kopiert (nur Zahlen, keine Fragen).'); });
+      if (navigator.share) navigator.share({ text: ((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t) }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t)).then(function () { say('Karte kopiert (nur Zahlen, keine Fragen).'); });
     });
     p.querySelector('#sc-title-sel').addEventListener('change', function (e) { api('profile/update', { title: e.target.value }).then(function (r) { if (r.ok) { me.title = e.target.value; render(); say('Titel gespeichert.'); } else say(errText(r.j, r.st), true); }); });
     p.querySelector('#sc-code-new').addEventListener('click', function () { api('profile/update', { newCode: true }).then(function (r) { if (!r.ok) { say(errText(r.j, r.st), true); return; } return api('profile/me').then(function (m) { if (m.ok) { me = m.j.me; render(); say('Neuer Code erzeugt.'); } }); }); });
@@ -352,7 +352,7 @@
       l.onclick = function (e) {
         var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.getAttribute('data-a'), pid = b.getAttribute('data-pid');
         if (a === 'yes' || a === 'no') api('friends/respond', { pid: pid, accept: a === 'yes' }).then(function (r2) { if (r2.ok) { loadFriends(); say(a === 'yes' ? 'Angenommen.' : 'Abgelehnt.'); } else say(errText(r2.j, r2.st), true); });
-        else if (a === 'rm') { if (confirm(b.getAttribute('data-n') + ' wirklich aus den Freunden entfernen?')) api('friends/remove', { pid: pid }).then(function (r2) { if (r2.ok) { loadFriends(); say('Entfernt.'); } else say(errText(r2.j, r2.st), true); }); }
+        else if (a === 'rm') { if (confirm(((window.MGI18n && MGI18n.t) ? MGI18n.t(b.getAttribute('data-n') + ' wirklich aus den Freunden entfernen?') : b.getAttribute('data-n') + ' wirklich aus den Freunden entfernen?'))) api('friends/remove', { pid: pid }).then(function (r2) { if (r2.ok) { loadFriends(); say('Entfernt.'); } else say(errText(r2.j, r2.st), true); }); }
         else if (a === 'view') viewFriend(pid);
       };
     });
@@ -371,7 +371,7 @@
       exts.friendView.forEach(function (f) { try { f(body(), pid, p, ctx()); } catch (e) {} });
       body().querySelector('#sc-back').addEventListener('click', function () { tab = 'freunde'; render(); });
       body().querySelector('#sc-rep').addEventListener('click', function () { if (global.MGReport) MGReport.open({ mode: 'profile', players: [p.name] }); });
-      body().querySelector('#sc-block').addEventListener('click', function () { if (confirm(p.name + ' blockieren? Die Freundschaft endet und ihr seht einander nicht mehr.')) api('profile/block', { pid: pid, block: true }).then(function (r2) { if (r2.ok) { tab = 'freunde'; render(); say('Blockiert.'); } else say(errText(r2.j, r2.st), true); }); });
+      body().querySelector('#sc-block').addEventListener('click', function () { if (confirm(((window.MGI18n && MGI18n.t) ? MGI18n.t(p.name + ' blockieren? Die Freundschaft endet und ihr seht einander nicht mehr.') : p.name + ' blockieren? Die Freundschaft endet und ihr seht einander nicht mehr.'))) api('profile/block', { pid: pid, block: true }).then(function (r2) { if (r2.ok) { tab = 'freunde'; render(); say('Blockiert.'); } else say(errText(r2.j, r2.st), true); }); });
     });
   }
 

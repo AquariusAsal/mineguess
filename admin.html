@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
 <title>MineGuess Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
@@ -13,19 +14,23 @@ body { margin:0; padding:16px; max-width:1100px; margin-inline:auto; }
 h1 { font-family:var(--font-px); font-size:1.2rem; margin:0 0 12px; }
 h2 { font-family:var(--font-px); font-size:.95rem; margin:0 0 8px; }
 .ad-login { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
-.ad-login input[type=password] { flex:1 1 220px; min-width:0; min-height:44px; padding:0 12px; background:var(--bg1); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); font:inherit; }
-.ad-login .btn { min-height:44px; }
+.ad-login input[type=password], .ad-filter input, .ad-filter select { min-width:0; min-height:44px; padding:0 12px; background:var(--bg1); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); font:inherit; }
+.ad-login input[type=password], .ad-filter input { flex:1 1 220px; }
+.ad-login .btn, .ad-filter .btn, .ad-tabs .btn { min-height:44px; }
 .ad-msg { min-height:1.4em; font-weight:700; margin-bottom:8px; } .ad-msg.bad { color:var(--red); }
+.ad-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; } .ad-tabs .btn[aria-current="page"] { border-color:var(--green); color:var(--green); }
+.ad-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 .ad-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .ad-card { background:var(--bg1); border:2px solid var(--border); border-radius:var(--r); padding:14px; }
 .ad-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
-.ad-kpi { background:var(--bg2); border-radius:var(--r); padding:8px; text-align:center; } .ad-kpi b { display:block; font-family:var(--font-px); font-size:1.2rem; } .ad-kpi span { font-size:.72rem; color:var(--muted); }
+.ad-kpi { background:var(--bg2); border-radius:var(--r); padding:8px; text-align:center; } .ad-kpi b { display:block; font-family:var(--font-px); font-size:1.1rem; overflow-wrap:anywhere; } .ad-kpi span { font-size:.72rem; color:var(--muted); }
 .ad-bar { display:grid; grid-template-columns:110px 1fr auto; gap:8px; align-items:center; font-size:.82rem; margin:3px 0; } .ad-bar i { display:block; height:10px; background:var(--green); } .ad-bar .t { background:var(--bg3); }
-.ad-list { list-style:none; margin:0; padding:0; font-size:.85rem; display:grid; gap:4px; } .ad-list li { display:flex; gap:8px; } .ad-list b { min-width:2.5ch; text-align:right; }
-.ad-days { display:flex; align-items:flex-end; gap:3px; height:80px; } .ad-days i { flex:1; background:var(--green); min-height:2px; }
+.ad-list { list-style:none; margin:0; padding:0; font-size:.85rem; display:grid; gap:6px; }
+.ad-list li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:6px; }
+.ad-list li > span:first-child { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
+.ad-act { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; } .ad-act .btn { min-height:40px; font-size:.8rem; padding:4px 10px; }
 .ad-muted { color:var(--muted); font-size:.8rem; }
-.ad-act { display:flex; gap:6px; margin-left:auto; } .ad-act .btn { min-height:40px; font-size:.8rem; padding:4px 10px; } .ad-list li { align-items:center; flex-wrap:wrap; }
-pre { white-space:pre-wrap; font-size:.78rem; margin:0; }
+pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; }
 </style>
 </head>
 <body>
@@ -38,56 +43,173 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; }
   <button class="btn" type="button" id="clear">Token vergessen</button>
 </form>
 <div class="ad-msg" id="msg" role="status" aria-live="polite"></div>
+<nav class="ad-tabs" id="tabs" aria-label="Bereiche" hidden>
+  <button class="btn" type="button" data-tab="overview">Übersicht</button>
+  <button class="btn" type="button" data-tab="reports">Meldungen</button>
+  <button class="btn" type="button" data-tab="questions">Fragen</button>
+  <button class="btn" type="button" data-tab="players">Spieler</button>
+  <button class="btn" type="button" data-tab="rooms">Räume</button>
+  <button class="btn" type="button" data-tab="log">Protokoll</button>
+</nav>
+<div id="filter"></div>
 <div id="out"></div>
 <script>
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, KEY = 'mg_admin_tok';
+  var token = '', tab = 'overview', seq = 0;
+  // Alles, was vom Server kommt, ist Daten (Raum- und Spielernamen sind Nutzertext): immer durch esc()
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function say(t, bad) { var m = $('msg'); m.textContent = t || ''; m.className = 'ad-msg' + (bad ? ' bad' : ''); }
   try { var saved = sessionStorage.getItem(KEY); if (saved) { $('tok').value = saved; $('keep').checked = true; } } catch (e) {}
+
+  // Token nur im Header, nie in der URL
+  function api(path, body) {
+    return fetch('api/admin/' + path, { method: body ? 'POST' : 'GET', cache: 'no-store', referrerPolicy: 'no-referrer',
+      headers: Object.assign({ Authorization: 'Bearer ' + token }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+      if (r.status === 404 && !body) throw new Error('Admin-Bereich ist nicht eingerichtet (ADMIN_TOKEN fehlt).');
+      if (r.status === 429) throw new Error('Zu viele Anfragen oder Fehlversuche. Bitte kurz warten (nach Fehlversuchen 10 Minuten).');
+      if (r.status === 401 || r.status === 403) { token = ''; $('tabs').hidden = true; $('out').innerHTML = ''; $('filter').innerHTML = ''; throw new Error('Token falsch.'); }
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error('Fehler ' + r.status + (j.error ? ' (' + j.error + ')' : '') + '.'); return j; });
+    }, function () { throw new Error('Server nicht erreichbar.'); });
+  }
+  function fail(e) { say(e.message || 'Fehler.', true); }
+  // Veraendernde Aktion: erst bestaetigen, dann mit confirm:true senden
+  function change(question, path, body, after) {
+    if (!window.confirm(question)) return;
+    body.confirm = true;
+    api(path, body).then(function (j) { say(j.rewarded ? 'Gespeichert, Fehlerjäger-Punkt vergeben.' : 'Gespeichert.'); after(); }, fail);
+  }
+
   function kpi(l, v) { return '<div class="ad-kpi"><b>' + esc(v == null ? '–' : v) + '</b><span>' + esc(l) + '</span></div>'; }
+  function card(title, html) { return '<section class="ad-card"><h2>' + esc(title) + '</h2>' + html + '</section>'; }
   function bars(obj) {
-    var k = Object.keys(obj || {}), mx = Math.max.apply(null, k.map(function (x) { return obj[x]; }).concat([1]));
-    return k.sort(function (a, b) { return obj[b] - obj[a]; }).map(function (x) { return '<div class="ad-bar"><span>' + esc(x) + '</span><span class="t"><i style="width:' + Math.round(obj[x] / mx * 100) + '%"></i></span><b>' + esc(obj[x]) + '</b></div>'; }).join('') || '<p class="ad-muted">Keine Daten.</p>';
+    var k = Object.keys(obj || {}), mx = Math.max.apply(null, k.map(function (x) { return Number(obj[x]) || 0; }).concat([1]));
+    return k.sort(function (a, b) { return obj[b] - obj[a]; }).map(function (x) { return '<div class="ad-bar"><span>' + esc(x) + '</span><span class="t"><i style="width:' + Math.round((Number(obj[x]) || 0) / mx * 100) + '%"></i></span><b>' + esc(obj[x]) + '</b></div>'; }).join('') || '<p class="ad-muted">Keine Daten.</p>';
   }
-  function render(j) {
-    var r = j.reports || {}, rm = j.rooms || {}, rk = j.ranked || {}, pf = j.profiles || {}, h = j.health || {};
-    var days = r.perDay || {}, dk = Object.keys(days).sort().slice(-30), mxd = Math.max.apply(null, dk.map(function (d) { return days[d]; }).concat([1]));
-    $('out').innerHTML = '<p class="ad-muted">Stand: ' + esc(j.generatedAt ? new Date(j.generatedAt).toLocaleString('de-DE') : '–') + '</p><div class="ad-grid">' +
-      '<section class="ad-card"><h2>Server</h2><div class="ad-kpis">' + kpi('Meldungen', r.total) + kpi('Räume', rm.total) + kpi('Spieler online', rm.playersConnected) + kpi('Ranked-Läufe aktiv', rk.activeRuns) + '</div><pre>' + esc(JSON.stringify(h, null, 1)) + '</pre></section>' +
-      '<section class="ad-card"><h2>Meldungen nach Kategorie</h2>' + bars(r.byCategory) + '</section>' +
-      '<section class="ad-card"><h2>Meldungen nach Modus</h2>' + bars(r.byMode) + '</section>' +
-      '<section class="ad-card"><h2>Meldungen nach Grund</h2>' + bars(r.byReason) + '</section>' +
-      '<section class="ad-card"><h2>Meistgemeldete Fragen</h2><ul class="ad-list">' + ((r.topQuestions || []).map(function (q) { return '<li><b>' + esc(q.n) + '×</b><span>#' + esc(q.id) + ' ' + esc(q.question) + '</span></li>'; }).join('') || '<li class="ad-muted">Keine.</li>') + '</ul></section>' +
-      '<section class="ad-card"><h2>Meldungen pro Tag (30 Tage)</h2><div class="ad-days" role="img" aria-label="Meldungen pro Tag">' + dk.map(function (d) { return '<i title="' + esc(d) + ': ' + days[d] + '" style="height:' + Math.max(3, Math.round(days[d] / mxd * 100)) + '%"></i>'; }).join('') + '</div></section>' +
-      '<section class="ad-card"><h2>Räume</h2><div class="ad-kpis">' + kpi('Öffentlich', rm.public) + kpi('Privat', rm.private) + '</div>' + bars(rm.byPhase) + '</section>' +
-      '<section class="ad-card"><h2>Ranked und Profile</h2><div class="ad-kpis">' + kpi('Ranked-Einträge', rk.entries) + kpi('Profile', pf.total) + kpi('Gruppen', pf.groups) + kpi('Duelle', pf.duels) + '</div></section>' +
-      '<section class="ad-card" id="ad-rep"><h2>Offene Meldungen</h2><p class="ad-muted">Lade …</p></section>' +
-      '<section class="ad-card"><h2>Fehler</h2><pre>' + esc(JSON.stringify(j.errors == null ? {} : j.errors, null, 1)) + '</pre></section></div>';
+  function list(rows, empty) { return rows.length ? '<ul class="ad-list">' + rows.join('') + '</ul>' : '<p class="ad-muted">' + esc(empty) + '</p>'; }
+  function btn(action, id, label, extra) { return '<button class="btn" type="button" data-a="' + esc(action) + '" data-id="' + esc(id) + '"' + (extra || '') + '>' + esc(label) + '</button>'; }
+  function row(text, buttons) { return '<li><span>' + text + '</span><span class="ad-act">' + buttons + '</span></li>'; }
+  function uptime(s) { s = Number(s) || 0; return Math.floor(s / 86400) + ' T ' + Math.floor(s % 86400 / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
+  function options(pairs, value) { return pairs.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === value ? ' selected' : '') + '>' + p[1] + '</option>'; }).join(''); }
+
+  var state = { rstatus: 'open', rcat: '', qq: '', qfilter: 'all', pq: '' };
+
+  var TABS = {
+    overview: function () {
+      return api('overview').then(function (j) {
+        var r = j.reports || {}, rm = j.rooms || {}, rk = j.ranked || {}, pf = j.profiles || {}, h = j.health || {};
+        return '<p class="ad-muted">Stand: ' + esc(j.generatedAt ? new Date(j.generatedAt).toLocaleString('de-DE') : '–') + '</p><div class="ad-grid">' +
+          card('Server', '<div class="ad-kpis">' + kpi('Laufzeit', uptime(h.uptimeSec)) + kpi('Speicher', h.persist) + kpi('Speicherfehler', h.persistError ? 'ja' : 'nein') + kpi('Mail', h.mail) + kpi('Fragen', h.questions) + kpi('Version', h.version) + '</div>') +
+          card('Aktive Spieler je Modus', bars(j.presence)) +
+          card('Räume und Konten', '<div class="ad-kpis">' + kpi('Offene Räume', rm.total) + kpi('Spieler in Räumen', rm.playersConnected) + kpi('Konten', pf.total) + kpi('Gesperrte Konten', pf.banned) + kpi('Gesperrte Fragen', j.blockedQuestions) + kpi('Ranked-Einträge', rk.entries) + kpi('Ranked-Läufe aktiv', rk.activeRuns) + kpi('Gruppen', pf.groups) + kpi('Duelle', pf.duels) + '</div>') +
+          card('Meldungen nach Kategorie', bars(r.byCategory)) +
+          card('Meldungen nach Modus', bars(r.byMode)) +
+          card('Meldungen nach Grund', bars(r.byReason)) +
+          card('Meldungen pro Tag (14 Tage)', bars(r.perDay)) +
+          card('Fehlerzähler', '<pre>' + esc(JSON.stringify(j.errors || {}, null, 1)) + '</pre>') + '</div>';
+      });
+    },
+    reports: function () {
+      return api('reports?status=' + encodeURIComponent(state.rstatus) + (state.rcat ? '&category=' + encodeURIComponent(state.rcat) : '') + '&limit=100').then(function (j) {
+        var rows = (j.reports || []).map(function (r) {
+          var text = esc(r.ts ? new Date(r.ts).toLocaleDateString('de-DE') : '–') + ' · <b>' + esc(r.category) + (r.reason ? '/' + esc(r.reason) : '') + '</b> · ' + esc(r.mode || '–') +
+            (r.questionId != null ? ' · #' + esc(r.questionId) + ' ' + esc(r.question || '') : '') + (r.count > 1 ? ' (' + esc(r.count) + '×)' : '') + (r.lang ? ' · ' + esc(r.lang) : '') +
+            (r.device ? ' · ' + esc(r.device) + ' ' + esc(r.browser || '') : '') + (r.errors && r.errors.length ? '<br><span class="ad-muted">' + esc(r.errors.join(' | ')) + '</span>' : '');
+          var b = r.status === 'open' ? btn('confirm', r.id, 'Erledigt') + btn('reject', r.id, 'Ablehnen') : btn('reopen', r.id, 'Wieder öffnen');
+          return row(text, b + (r.questionId != null ? btn('goto', r.questionId, 'Zur Frage') : ''));
+        });
+        return card('Meldungen (' + rows.length + ')', list(rows, 'Keine Meldungen mit diesem Filter.'));
+      });
+    },
+    questions: function () {
+      return api('questions?q=' + encodeURIComponent(state.qq) + '&filter=' + encodeURIComponent(state.qfilter) + '&limit=50').then(function (j) {
+        var rows = (j.items || []).map(function (q) {
+          return row('<b>#' + esc(q.id) + '</b> ' + esc(q.question) + ' <span class="ad-muted">(' + esc(q.category) + ', Antwort: ' + esc(q.answer) + ')</span><br><span class="ad-muted">' +
+            (q.pct == null ? esc(q.n) + ' Antworten, Quote erst ab 20' : esc(q.pct) + ' % richtig bei ' + esc(q.n) + ' Antworten') + ' · ' + esc(q.reports) + ' Meldungen' + (q.blocked ? ' · GESPERRT' : '') + '</span>',
+          q.blocked ? btn('unblock', q.id, 'Entsperren') : btn('block', q.id, 'Sperren'));
+        });
+        return card('Fragen: ' + (j.total || 0) + ' Treffer, ' + rows.length + ' angezeigt', list(rows, 'Keine Treffer.'));
+      });
+    },
+    players: function () {
+      if (state.pq.length < 2) return Promise.resolve(card('Spieler', '<p class="ad-muted">Mindestens 2 Zeichen des Namens eingeben.</p>'));
+      return api('players?q=' + encodeURIComponent(state.pq)).then(function (j) {
+        var rows = (j.players || []).map(function (p) {
+          return row('<b>' + esc(p.name) + '</b> <span class="ad-muted">' + (p.kind === 'profile' ? 'Profil' : 'Ranglisten-Eintrag') + (p.createdDay ? ' · seit ' + esc(p.createdDay) : '') + (p.lastDay ? ' · zuletzt ' + esc(p.lastDay) : '') + (p.banned ? ' · GESPERRT' : '') + '</span>',
+            btn('reset_name', p.id, 'Name zurücksetzen', ' data-name="' + esc(p.name) + '"') + btn(p.banned ? 'unban' : 'ban', p.id, p.banned ? 'Entsperren' : 'Sperren', ' data-name="' + esc(p.name) + '"'));
+        });
+        return card('Spieler (' + rows.length + ')', list(rows, 'Niemand gefunden.'));
+      });
+    },
+    rooms: function () {
+      return api('rooms').then(function (j) {
+        var rows = (j.rooms || []).map(function (r) {
+          return row('<b>' + esc(r.name) + '</b> <span class="ad-muted">' + esc(r.id) + ' · ' + (r.isClass ? 'Klassenraum' : r.isPublic ? 'öffentlich' : 'privat') + (r.hasPassword ? ' · Passwort' : '') + (r.permanent ? ' · fester Raum' : '') + ' · ' + esc(r.phase) + ' · ' + esc(r.players) + '/' + esc(r.max) + '</span>',
+            btn('close', r.id, 'Schließen', ' data-name="' + esc(r.name) + '"'));
+        });
+        return card('Räume (' + rows.length + ')', list(rows, 'Keine Räume.'));
+      });
+    },
+    log: function () {
+      return api('log').then(function (j) {
+        var rows = (j.entries || []).map(function (e) { return row(esc(new Date(e.ts).toLocaleString('de-DE')) + ' · <b>' + esc(e.action) + '</b> · ' + esc(e.target), ''); });
+        return card('Protokoll', list(rows, 'Noch keine Aktionen.'));
+      });
+    }
+  };
+
+  var FILTERS = {
+    reports: function () {
+      return '<select name="rstatus" aria-label="Status">' + options([['open', 'Offen'], ['confirmed', 'Erledigt'], ['rejected', 'Abgelehnt']], state.rstatus) + '</select>' +
+        '<select name="rcat" aria-label="Kategorie">' + options([['', 'Alle Kategorien'], ['frage', 'Frage'], ['bug', 'Bug'], ['cheat', 'Cheat'], ['name', 'Name'], ['vorschlag', 'Vorschlag'], ['sonstiges', 'Sonstiges']], state.rcat) + '</select>';
+    },
+    questions: function () {
+      return '<input name="qq" type="search" maxlength="80" aria-label="Frage suchen" placeholder="Text, Antwort oder ID" value="' + esc(state.qq) + '">' +
+        '<select name="qfilter" aria-label="Filter">' + options([['all', 'Alle'], ['hard', 'Auffällig schwer'], ['easy', 'Auffällig leicht'], ['reported', 'Meistgemeldet'], ['blocked', 'Gesperrt']], state.qfilter) + '</select>';
+    },
+    players: function () { return '<input name="pq" type="search" maxlength="30" aria-label="Spieler suchen" placeholder="Name (mind. 2 Zeichen)" value="' + esc(state.pq) + '">'; }
+  };
+
+  function refresh() {
+    var n = ++seq;
+    return TABS[tab]().then(function (html) { if (n === seq && token) $('out').innerHTML = html; return true; }, function (e) { if (n === seq) fail(e); return false; });
   }
-  function load() {
-    var t = $('tok').value.trim(); if (!t) { say('Bitte Token eingeben.', true); return; }
-    try { if ($('keep').checked) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY); } catch (e) {}
-    say('Lade …');
-    fetch('api/admin/overview', { headers: { Authorization: 'Bearer ' + t }, cache: 'no-store' }).then(function (r) {
-      if (r.status === 404) { say('Admin-Bereich ist nicht eingerichtet (ADMIN_TOKEN fehlt).', true); return null; }
-      if (r.status === 429) { say('Zu viele Fehlversuche. Bitte 10 Minuten warten.', true); return null; }
-      if (r.status === 401 || r.status === 403) { say('Token falsch.', true); return null; }
-      if (!r.ok) { say('Fehler ' + r.status + '.', true); return null; }
-      return r.json();
-    }).then(function (j) { if (j) { say('Geladen.'); render(j); loadReports(t); } }).catch(function () { say('Server nicht erreichbar.', true); });
+  function open(name) {
+    tab = name; say(''); $('out').innerHTML = '<p class="ad-muted">Lade …</p>';
+    [].forEach.call($('tabs').children, function (b) { if (b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('filter').innerHTML = FILTERS[name] ? '<form class="ad-filter">' + FILTERS[name]() + '<button class="btn" type="submit">Suchen</button></form>' : '<div class="ad-filter"><button class="btn" type="button" data-reload>Aktualisieren</button></div>';
+    return refresh();
   }
-  function api(path, t, body) { return fetch('api/admin/' + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }); }); }
-  function loadReports(t) {
-    api('reports?status=open&limit=30', t).then(function (j) {
-      var box = $('ad-rep'); if (!box) return; var l = (j && j.reports) || [];
-      box.innerHTML = '<h2>Offene Meldungen (' + l.length + ')</h2>' + (l.length ? '<ul class="ad-list">' + l.map(function (r) { return '<li data-id="' + esc(r.id) + '"><span>' + esc(r.category) + (r.reason ? '/' + esc(r.reason) : '') + ' · ' + esc(r.mode) + ' · #' + esc(r.questionId || '–') + ' ' + esc(r.question || '') + (r.count > 1 ? ' (' + r.count + '×)' : '') + (r.linked ? ' · mit Profil' : '') + '</span><span class="ad-act"><button class="btn" data-a="confirm" type="button">Bestätigen</button><button class="btn btn-ghost" data-a="reject" type="button">Ablehnen</button></span></li>'; }).join('') + '</ul>' : '<p class="ad-muted">Keine offenen Meldungen.</p>');
-      box.onclick = function (e) { var b = e.target.closest('button[data-a]'); if (!b) return; var id = b.closest('li').getAttribute('data-id'); api('report-action', t, { id: id, action: b.getAttribute('data-a') }).then(function (r2) { say(r2.ok ? (r2.rewarded ? 'Bestätigt, Fehlerjäger-Punkt vergeben.' : 'Gespeichert.') : 'Aktion fehlgeschlagen.', !r2.ok); loadReports(t); }); };
-    }).catch(function () {});
-  }
-  $('login').addEventListener('submit', function (e) { e.preventDefault(); load(); });
-  $('clear').addEventListener('click', function () { try { sessionStorage.removeItem(KEY); } catch (e) {} $('tok').value = ''; $('keep').checked = false; $('out').innerHTML = ''; say('Token vergessen.'); });
+
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b && token) open(b.getAttribute('data-tab')); });
+  $('filter').addEventListener('submit', function (e) {
+    e.preventDefault();
+    [].forEach.call(e.target.elements, function (f) { if (f.name) state[f.name] = f.value.trim(); });
+    say(''); refresh();
+  });
+  $('filter').addEventListener('click', function (e) { if (e.target.closest('[data-reload]')) refresh(); });
+  $('out').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), name = b.getAttribute('data-name') || id;
+    if (a === 'goto') { state.qq = id; state.qfilter = 'all'; open('questions'); return; }
+    if (a === 'confirm' || a === 'reject' || a === 'reopen') change('Meldung ' + { confirm: 'als erledigt markieren', reject: 'ablehnen', reopen: 'wieder öffnen' }[a] + '?', 'report-action', { id: id, action: a }, refresh);
+    else if (a === 'block' || a === 'unblock') change('Frage #' + id + (a === 'block' ? ' in allen Modi sperren?' : ' wieder freigeben?'), 'question-block', { questionId: Number(id), blocked: a === 'block' }, refresh);
+    else if (a === 'reset_name' || a === 'ban' || a === 'unban') change({ reset_name: 'Namen zurücksetzen von', ban: 'Sperren:', unban: 'Entsperren:' }[a] + ' „' + name + '“?', 'player-action', { id: id, action: a }, refresh);
+    else if (a === 'close') change('Raum „' + name + '“ schließen? Alle Spieler fliegen raus.', 'room-close', { roomId: id }, refresh);
+  });
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    token = $('tok').value.trim(); if (!token) { say('Bitte Token eingeben.', true); return; }
+    try { if ($('keep').checked) sessionStorage.setItem(KEY, token); else sessionStorage.removeItem(KEY); } catch (er) {}
+    open('overview').then(function (ok) { $('tabs').hidden = !ok; });
+  });
+  $('clear').addEventListener('click', function () {
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    token = ''; seq++; $('tok').value = ''; $('keep').checked = false; $('out').innerHTML = ''; $('filter').innerHTML = ''; $('tabs').hidden = true; say('Token vergessen.');
+  });
 })();
 </script>
 </body>

@@ -98,6 +98,7 @@
       [].forEach.call(body.querySelectorAll('button.tu-cell'), function (c) {
         c.addEventListener('click', function () {
           if (c.firstChild) return;
+          try { if (global.MGAudio) MGAudio.play('place'); } catch (e) {}
           c.innerHTML = img('block/oak_planks', 32); c.classList.remove('tu-point'); placed++;
           if (placed === 4) { q('#tu-result').classList.add('on'); done(true, t('Richtig! Vier Bretter ergeben eine Werkbank.')); }
         });

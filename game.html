@@ -1324,9 +1324,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 #game-wrapper .session-score { display:none; }
 #game-wrapper main:has(.result-panel.show) .session-score { display:grid; }
 </style>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<link rel="stylesheet" href="mg-menu-neu.css">
+  <script src="mg-consent.js"></script>
+  <script>if (window.MGConsent) MGConsent.writeFirebase();</script>
   <script src="mg-png.js"></script>
   <script src="mg-skin.js"></script>
 <script src="mg-emote.js"></script>
@@ -1346,6 +1346,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <script src="mg-lang.js"></script>
   <script src="mg-settings.js"></script>
 <script src="mg-tutorial.js"></script>
+<script src="mg-presence.js"></script>
+<script src="mg-share.js"></script>
+<script src="mg-wake.js"></script>
 <script src="mg-report.js"></script>
 <script src="mg-rounds.js"></script>
 <script src="mg-social.js"></script>
@@ -1541,6 +1544,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     </div>
     <div style="display:flex;gap:10px;margin-top:4px;width:100%">
       <button class="btn-ce-lb" onclick="showLeaderboard()" style="flex:1">Rankliste</button>
+      <button type="button" class="btn-ce-home" id="blitz-share" onclick="shareBlitz()" style="flex:1">Ergebnis teilen</button>
       <button class="btn-ce-home" onclick="MGRounds.open()" style="flex:1;background:var(--bg2);color:var(--text)">Rundenübersicht</button>
       <button class="btn-ce-home" onclick="location.reload()" style="flex:1">Nochmal</button>
     </div>
@@ -1563,6 +1567,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     </div>
     <div class="daily-calendar" id="daily-calendar"></div>
     <div class="daily-next">Nächste Challenge in: <span id="daily-countdown-txt">--:--:--</span></div>
+    <button type="button" class="btn-ce-home" id="daily-share" onclick="shareDaily()" style="width:100%;margin-top:4px">Ergebnis teilen</button>
     <button class="btn-ce-home" onclick="MGRounds.open()" style="width:100%;margin-top:4px;background:var(--bg2);color:var(--text)">Rundenübersicht</button>
     <button class="btn-ce-home" onclick="location.reload()" style="width:100%;margin-top:4px">Zurück</button>
   </div>
@@ -1819,6 +1824,14 @@ const CIRCUMFERENCE = 2 * Math.PI * 24; // r=24 → ~150.8
 
 // ── State ────────────────────────────────────────────────────────────────────
 let allQuestions = [];
+// Vom Admin gesperrte Fragen (nur IDs). Nicht erreichbar = nichts gesperrt.
+let blockedIds = new Set();
+const isBlocked = q => !!q && blockedIds.has(q.id);
+function loadBlocked() {
+  const load = fetch('api/blocked-questions').then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && Array.isArray(j.ids)) blockedIds = new Set(j.ids); }).catch(() => {});
+  return Promise.race([load, new Promise(r => setTimeout(r, 2500))]);
+}
 let questionOrder = [];
 let currentIndex = 0;
 let question = null;
@@ -1938,6 +1951,8 @@ function getFeedback(q, userAnswer) {
 
 // ── Add guess row ─────────────────────────────────────────────────────────────
 function addGuessRow(value, unit, fb) {
+  // Anzeige in der Sprache der Seite (der gepruefte Wert bleibt deutsch)
+  if (value !== 'Raster' && !unit && window.MGQ && MGQ.loc) value = MGQ.loc(value);
   try { (window.__roundGuesses = window.__roundGuesses || []).push(String(unit ? value + ' ' + unit : value) + (value === 'Raster' && fb && fb.text ? ' (' + fb.text + ')' : '')); } catch (e) {}
   const list = document.getElementById('guesses-list');
   const row = document.createElement('div');
@@ -2063,6 +2078,7 @@ function showResult(won, ptsThisQuestion, speedBonus) {
   if (window._build) window._build.finish(won, question);
   else if (window.MGCraft && question && question.type === 'crafting') { MGCraft.reveal(document.getElementById('craft-host'), question); if (window.MGHand) MGHand.reveal(document.querySelector('#craft-host .craft-slot.out')); }
   document.getElementById('funfact-text').textContent = MGQ.ff(question) || '';
+  if (window.MGShare) MGShare.knew(raEl, question.id);
   { const fb = document.getElementById('funfact-text').closest('.funfact-box'); if (fb) fb.style.display = (MGQ.ff(question) && String(MGQ.ff(question)).trim()) ? '' : 'none'; }
   document.getElementById('input-area').style.visibility = 'hidden'; // Höhe behalten, kein Layout-Sprung
   document.getElementById('hint-btn').disabled = true;
@@ -2369,6 +2385,7 @@ async function init() {
   updateStatsDisplay();
 
   // Fragen: einzige Quelle ist /questions.json (gleiche Datei nutzt der Multiplayer-Server)
+  const blockedReady = loadBlocked();
   let questions = [];
   try {
     const res = await fetch('questions.json', { cache: 'no-cache' });
@@ -2380,6 +2397,7 @@ async function init() {
     showToast('Fragen konnten nicht geladen werden. Bitte Seite neu laden.', 6000);
     return;
   }
+  await blockedReady;
   // Shuffle questions for this session
   try { MGQ.attach(questions); MGQ.ready.then(() => MGQ.attach(allQuestions)); } catch (e) {}   // EN-Fassungen: nie warten; bis sie da sind (oder bei null) wird Deutsch gezeigt
   allQuestions = questions;
@@ -2479,7 +2497,7 @@ async function loadNextQuestion() {
       question = _srvQ;
     } else {
       // Ranked lokal: Frage passend zur aktuellen MMR-Zone (adaptiv), keine Wiederholung im Lauf
-      const _ri = MGRanked.pickIndex(allQuestions, rankedEnsure().mmr, compUsed, Math.random, { seen: seenLoad(), picked: compPicked });
+      const _ri = MGRanked.pickIndex(allQuestions, rankedEnsure().mmr, new Set([...compUsed, ...allQuestions.map((q, i) => isBlocked(q) ? i : -1).filter(i => i >= 0)]), Math.random, { seen: seenLoad(), picked: compPicked });
       compUsed.add(_ri);
       compPicked.push(allQuestions[_ri]);
       question = allQuestions[_ri];
@@ -2493,7 +2511,7 @@ async function loadNextQuestion() {
     question = chState.qs[chState.i]; chState.i++; chState.qStart = Date.now();
     { const e = document.getElementById('ch-n'); if (e) e.textContent = chState.i; }
   } else if (gameMode === 'hardcore') {
-    const hn = MGModes.hardcore.next(allQuestions, hcState, Math.random, seenLoad(), { craftPref: craftModePref() });
+    const hn = MGModes.hardcore.next(allQuestions.filter(q => !isBlocked(q)), hcState, Math.random, seenLoad(), { craftPref: craftModePref() });
     question = hn.question; hcVariant = hn.variant; hcLast = hn;
     MAX_ATTEMPTS = hn.variant === 'build' ? ((MGModes.BUILD && MGModes.BUILD.checks) || 3) : 1;
     updateHcBar();
@@ -2570,23 +2588,21 @@ async function loadNextQuestion() {
 }
 
 // ── Share button ──────────────────────────────────────────────────────────────
+const SHARE_MODE = { endless: 'Endlosmodus', blitz: 'Blitz-Modus', crafting: 'Crafting-Rätsel', daily: 'Tägliche Challenge', competition: 'Ranked', tf: 'Wahr oder Mythos', hardcore: 'Hardcore' };
 document.getElementById('btn-share').addEventListener('click', () => {
-  const dots = document.querySelectorAll('.attempt-dot');
-  const emojis = [...dots].map(d =>
-    d.classList.contains('correct') ? 'O' :
-    d.classList.contains('failed')  ? 'X' :
-    d.classList.contains('used')    ? '-' : '_'
-  ).join('');
+  const squares = [...document.querySelectorAll('.attempt-dot')].map(d => d.classList.contains('correct') ? '■' : d.classList.contains('failed') || d.classList.contains('used') ? '□' : '·').join('');
   const won = document.getElementById('result-title').classList.contains('correct-title');
-  const text = 'MineGuess\n' + (won ? attempts + '/' + MAX_ATTEMPTS : 'X/' + MAX_ATTEMPTS) + '\n' + emojis + '\n\nScore: ' + sessCorrect + '/' + sessTotal;
-  navigator.clipboard.writeText(text).then(() => showToast('Kopiert!'));
+  MGShare.result(SHARE_MODE[gameMode] || 'Endlosmodus', [(won ? attempts + '/' + MAX_ATTEMPTS : 'X/' + MAX_ATTEMPTS) + '  ' + squares, sessCorrect + '/' + sessTotal]);
 });
+function shareDaily() { MGShare.result('Tägliche Challenge', [document.getElementById('daily-correct-num').textContent + '/5', MGI18n.t('Tage in Folge') + ': ' + document.getElementById('daily-streak-num').textContent]); }
+function shareBlitz() { MGShare.result('Blitz-Modus', [MGI18n.t('Punkte') + ': ' + document.getElementById('blitz-score').textContent]); }
 
 // ── Firebase & Auth ──────────────────────────────────────────────────────────
 let fbAuth = null, fbDb = null, currentUser = null, isGuest = true;
 
 function initFirebase() {
   if (typeof FIREBASE_ENABLED === 'undefined' || !FIREBASE_ENABLED || !FIREBASE_CONFIG) return false;
+  if (typeof firebase === 'undefined') return false;   // ohne Zustimmung nicht geladen
   try {
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     fbAuth = firebase.auth();
@@ -2595,12 +2611,33 @@ function initFirebase() {
   } catch(e) { console.warn('Firebase init:', e); return false; }
 }
 
+function firebaseConfigured() { return typeof FIREBASE_ENABLED !== 'undefined' && !!FIREBASE_ENABLED && !!FIREBASE_CONFIG; }
+// Nach "Alle akzeptieren": Firebase nachladen und eine vorhandene Anmeldung wiederherstellen (nie mitten in einer Runde)
+function lateFirebase() {
+  if (fbAuth || !firebaseConfigured() || !window.MGConsent) return;
+  MGConsent.loadFirebase().then(function () {
+    if (!initFirebase()) return;
+    var un = fbAuth.onAuthStateChanged(function (user) {
+      un();
+      var menu = document.getElementById('mode-screen'), auth = document.getElementById('auth-modal');
+      if (!user || currentUser || (menu.classList.contains('hidden') && auth.classList.contains('hidden'))) return;
+      currentUser = user; isGuest = false; MGConsent.login(true);
+      loadCloudStats().then(function () { _authDone = false; finishAuth(); });
+    });
+  }).catch(function () {});
+}
+document.addEventListener('mg-consent', function (e) { if (e.detail.value === 'all') lateFirebase(); });
+
 async function signInGoogle() {
+  if (!fbAuth && firebaseConfigured() && window.MGConsent) {
+    try { await MGConsent.loadFirebase(); initFirebase(); } catch (e) { console.warn(e); }
+  }
   if (!fbAuth) { showToast('Firebase nicht konfiguriert'); return; }
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     const result   = await fbAuth.signInWithPopup(provider);
     currentUser = result.user; isGuest = false;
+    if (window.MGConsent) MGConsent.login(true);
     await loadCloudStats();
     finishAuth();
   } catch(e) { showToast('Anmeldung fehlgeschlagen'); console.error(e); }
@@ -2640,6 +2677,7 @@ function finishAuth() {
 
 async function doSignOut() {
   if (fbAuth) await fbAuth.signOut();
+  if (window.MGConsent) MGConsent.login(false);
   currentUser = null; isGuest = true;
   localStorage.removeItem('mg_user_mode');
   location.reload();
@@ -2819,7 +2857,7 @@ function getHintText(q, level) {
     const ans = q.answer, margin = Math.max(Math.round(Math.abs(ans||1) * (level===1?0.3:0.12)), 3);
     return `Tipp ${level}: Die Antwort liegt zwischen <strong>${ans - margin}</strong> und <strong>${ans + margin}</strong>${MGQ.unit(q)?' '+MGQ.unit(q):''}.`;
   } else {
-    const ans = q.answer;
+    const ans = String(MGQ.ans(q));   // Buchstaben aus der Antwort in der angezeigten Sprache
     if (level === 1) return `Tipp 1: Die Antwort beginnt mit <strong>"${ans[0].toUpperCase()}"</strong>.`;
     return `Tipp 2: Die Antwort hat <strong>${ans.length} Buchstaben</strong> und enthält in der Mitte ein <strong>"${ans[Math.floor(ans.length/2)].toUpperCase()}"</strong>.`;
   }
@@ -3017,7 +3055,8 @@ async function playChallenge(seedText, opts) {
   if (!allQuestions.length) { (window.questionsReady || Promise.resolve()).then(() => { if (allQuestions.length) playChallenge(seedText, opts); }); return; }
   try { const j = await fetch('challenge-pool.json').then(x => x.json()); MGChallenge.setSnapshot(j); } catch (e) {}
   const p = seedText ? MGChallenge.parse(seedText) : { ok: true, seed: MGChallenge.newSeed() };
-  const s = p.ok ? MGChallenge.select(allQuestions, p.seed) : { ok: false };
+  await loadBlocked();
+  const s = p.ok ? MGChallenge.select(allQuestions, p.seed, undefined, [...blockedIds]) : { ok: false };
   if (!s.ok) { showToast('Dieser Herausforderungs-Link ist ungültig oder abgelaufen. Du kannst im Menü eine neue Herausforderung starten.', 6000); try { history.replaceState(null, '', location.pathname); } catch (e) {} return; }
   chState = { seed: s.seed, qs: s.questions, i: 0, results: [], qStart: 0, duelId: (opts && opts.duelId) || null };
   try { if (window.MGSocial) MGSocial.close(); } catch (e) {}
@@ -3216,6 +3255,8 @@ function seenAdd(id) {
 }
 // Reihenfolge ohne Zuruecklegen: ungesehene zuerst (gemischt), danach gesehene, aelteste zuerst
 function freshOrder(indices) {
+  const open = indices.filter(ix => !isBlocked(allQuestions[ix]));
+  if (open.length) indices = open;
   const age = new Map(seenLoad().map((id, i) => [id, i]));
   const fresh = [], old = [];
   indices.forEach(ix => { (age.has(allQuestions[ix].id) ? old : fresh).push(ix); });
@@ -3664,6 +3705,7 @@ function selectMode(mode, craftChosen) {
 }
 
 function actualStartMode(mode) {
+  loadBlocked();   // fuer die naechste Runde auffrischen
   if (mode === 'tf') {
     const tp = allQuestions.map((q, i) => q.fmt === 'tf' ? i : -1).filter(i => i !== -1);
     if (!tp.length) { showToast('Wahr-oder-Mythos-Fragen sind noch nicht geladen.', 3500); document.getElementById('mode-screen').classList.remove('hidden'); return; }
@@ -3741,7 +3783,14 @@ function actualStartMode(mode) {
     dailyIndex = 0; dailyCorrect = 0; dailyScore = 0;
     const dailySeed = parseInt(getDailyKey().replace(/[^0-9]/g,''), 10);
     const pool = [...Array(allQuestions.length).keys()];
-    dailyOrder = lcgShuffle(pool, dailySeed).slice(0, DAILY_TOTAL);
+    // Erst mischen, dann nur gesperrte Plaetze durch die naechsten aus derselben Liste ersetzen (alle anderen bleiben gleich)
+    const shuffled = lcgShuffle(pool, dailySeed);
+    let spare = DAILY_TOTAL;
+    dailyOrder = shuffled.slice(0, DAILY_TOTAL).map(ix => {
+      if (!isBlocked(allQuestions[ix])) return ix;
+      while (spare < shuffled.length && isBlocked(allQuestions[shuffled[spare]])) spare++;
+      return spare < shuffled.length ? shuffled[spare++] : ix;
+    });
   } else if (mode === 'challenge') {
     document.getElementById('comp-bar').classList.remove('show');
     questionOrder = freshOrder([...Array(allQuestions.length).keys()]);
@@ -4028,7 +4077,9 @@ initBgCanvas();
 (function() {
   window.questionsReady = init(); // load questions.json first
   if (!initFirebase()) {
-    finishAuth();
+    // Firebase vorhanden, aber ohne Zustimmung nicht geladen: Anmeldefenster trotzdem anbieten
+    if (firebaseConfigured() && typeof firebase === 'undefined' && !guestChosen()) document.getElementById('auth-modal').classList.remove('hidden');
+    else finishAuth();
     return;
   }
   var unsub = fbAuth.onAuthStateChanged(function(user) {
@@ -4036,6 +4087,7 @@ initBgCanvas();
     if (user) {
       currentUser = user;
       isGuest = false;
+      if (window.MGConsent) MGConsent.login(true);
       loadCloudStats().then(finishAuth);
     } else if (!_authDone && guestChosen()) {
       isGuest = true; finishAuth();   // in dieser Browser-Sitzung schon als Gast gewaehlt: Fenster nicht erneut oeffnen

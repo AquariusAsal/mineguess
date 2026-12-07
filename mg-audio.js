@@ -7,7 +7,11 @@
     wrong:   { src: 'sounds/anvil-drop.mp3', vol: 0.45 },
     joker:   { src: 'sounds/totem.mp3', vol: 0.6 },
     rankup:  { src: 'sounds/rare-achievement.mp3', vol: 0.6 },
-    bell:    { src: 'sounds/bell.mp3', vol: 0.8 }
+    bell:    { src: 'sounds/bell.mp3', vol: 0.8 },
+    click:   { src: 'sounds/button_click.mp3', vol: 0.45 },
+    lang:    { src: 'sounds/language_change.mp3', vol: 0.6 },
+    place:   { src: 'sounds/craftung_place.mp3', vol: 0.55 },
+    count:   { src: 'sounds/New%20countdown...3times.mp3', vol: 0.6 }   // Dateiname vom Auftraggeber
   };
   var ctx = null, started = false, buffers = {}, current = {}, playing = {};
   function getVolume() { try { var v = parseFloat(localStorage.getItem('mg_volume')); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch (e) { return 1; } }
@@ -28,23 +32,26 @@
   // Ein Sound wird erst bei erster Nutzung geladen und dekodiert (keine Sound-Requests beim Seitenaufruf)
   function loadOne(k) {
     if (buffers[k] || loading[k] || !FILES[k] || !ensureCtx()) return loading[k] || Promise.resolve();
-    loading[k] = fetch(FILES[k].src).then(function (r) { return r.arrayBuffer(); })
-      .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+    loading[k] = fetch(FILES[k].src).then(function (r) { if (!r.ok) throw new Error('sound'); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(function () {}); }); })
       .then(function (b) { buffers[k] = b; }).catch(function () {});
     return loading[k];
   }
   function load() { ensureCtx(); }
   function unlock() { load(); if (ctx && ctx.state === 'suspended') ctx.resume().catch(function () {}); }
-  function play(name) {
+  var plays = 0;                                   // zaehlt Spiel-Toene, damit der Klick-Ton nie zusaetzlich kommt
+  function play(name, rate) {
     if (!isOn()) return;
+    if (name !== 'click') plays++;
     unlock();
     var f = FILES[name], b = buffers[name];
-    if (f && !b) { loadOne(name).then(function () { if (buffers[name] && !playing[name]) { playing[name] = 1; play(name); delete playing[name]; } }); return; }
+    if (f && !b) { loadOne(name).then(function () { if (buffers[name] && !playing[name]) { playing[name] = 1; play(name, rate); delete playing[name]; } }); return; }
     if (!f || !b || !ctx) return;
     try {
       if (current[name]) { try { current[name].stop(); } catch (e) {} }
       var src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = b; g.gain.value = f.vol * getVolume();
+      src.playbackRate.value = rate || 1;       // aendert bewusst auch die Tonhoehe
       src.connect(g); g.connect(ctx.destination);
       src.onended = function () { if (current[name] === src) delete current[name]; };
       current[name] = src; src.start(0);
@@ -59,11 +66,15 @@
     if (harpTried || !ctx || !global.MG_NOTE_HARP) return;
     harpTried = true;
     fetch('sounds/note-harp.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
-      .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+      .then(function (ab) { return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(function () {}); }); })
       .then(function (b) { harp = b; }).catch(function () {});
   }
+  var RATES = [1, 1.12, 1.26];                    // 3, 2, 1: dieselbe Datei, jedes Mal hoeher; "Los" bleibt der Notenton
   function countdown(i) {
     if (!isOn()) return;
+    if (i < 3) { play('count', RATES[Math.max(0, i)]); return; }
+    plays++;
+    if (current.count) { try { current.count.stop(); } catch (e) {} }
     unlock(); loadHarp();
     if (!ctx) return;
     var f = STEPS[Math.max(0, Math.min(3, i))], go = i >= 3, t = ctx.currentTime;
@@ -88,8 +99,27 @@
       }
     } catch (e) {}
   }
+  // Spielt einen Ton und meldet sich nach hoechstens maxMs (z. B. vor dem Neuladen beim Sprachwechsel)
+  function playThen(name, maxMs) {
+    return new Promise(function (res) {
+      if (!isOn()) { res(); return; }
+      var done = false, end = function () { if (!done) { done = true; res(); } };
+      setTimeout(end, maxMs);
+      unlock(); plays++;
+      loadOne(name).then(function () { if (done) return; play(name); if (buffers[name]) setTimeout(end, Math.min(maxMs, buffers[name].duration * 1000)); });
+    });
+  }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-    global.addEventListener(ev, unlock, { once: true, passive: true });
+    global.addEventListener(ev, function () { unlock(); if (isOn()) { loadOne('click'); loadOne('count'); } }, { once: true, passive: true });
   });
-  global.MGAudio = { setVolume: setVolume, getVolume: getVolume, play: play, isOn: isOn, setOn: setOn, unlock: unlock, countdown: countdown };
+  // Klick-Ton fuer Menue- und Bedienknoepfe. Antwort- und Spielflaechen bleiben stumm (dort kommen die Spiel-Toene).
+  var CLICKABLE = 'button, summary, a.btn, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"]';
+  var SILENT = '#game-wrapper main, #game-screen, #mg-hl, .tu-body, #mg-emote, #craft-host, [data-nosound]';
+  if (global.document) global.document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest(CLICKABLE) : null;
+    if (!el || el.disabled || el.closest(SILENT)) return;
+    var before = plays;
+    setTimeout(function () { if (plays === before) play('click'); }, 0);
+  }, true);
+  global.MGAudio = { setVolume: setVolume, getVolume: getVolume, play: play, playThen: playThen, isOn: isOn, setOn: setOn, unlock: unlock, countdown: countdown };
 })(window);

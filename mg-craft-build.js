@@ -184,7 +184,7 @@
     function place(r, c, key) {
       if (done || busy) return false;
       if (grid[r][c] === key) return false;
-      grid[r][c] = key; changed(); paintSlot(r, c); pop(r, c); vibrate(8); updateCheck(); if (H) H.place(slotAt(r, c)); return true;
+      grid[r][c] = key; changed(); paintSlot(r, c); pop(r, c); vibrate(8); updateCheck(); if (H) H.place(slotAt(r, c)); if (global.MGAudio) global.MGAudio.play('place'); return true;
     }
     function remove(r, c) {
       if (done || busy || !grid[r][c]) return false;

@@ -333,7 +333,7 @@
       if (a === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(CLS.code) : Promise.reject()).then(function () { $('cl-msg').textContent = 'Code kopiert.'; }, function () { $('cl-msg').textContent = 'Bitte den Code abschreiben.'; }); }
       else if (a === 'start') socket.emit('class_start');
       else if (a === 'export' || a === 'print') { CLS.want = a; socket.emit('class_export'); }
-      else if (a === 'close') { if (confirm('Klassenraum für alle schließen?')) socket.emit('class_close'); }
+      else if (a === 'close') { if (confirm(((window.MGI18n && MGI18n.t) ? MGI18n.t('Klassenraum für alle schließen?') : 'Klassenraum für alle schließen?'))) socket.emit('class_close'); }
     };
   }
   socket.on('class_created', function (d) {
