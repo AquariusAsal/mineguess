@@ -430,6 +430,10 @@
         <button type="button" class="toggle-opt" data-v="8">8 s</button><button type="button" class="toggle-opt" data-v="10">10 s</button><button type="button" class="toggle-opt" data-v="15">15 s</button></div></div>
       <div class="hs-row"><span class="form-label" id="hs-l-diff">Schwierigkeit</span><div class="toggle-row" role="group" aria-labelledby="hs-l-diff" data-key="difficulty">
         <button type="button" class="toggle-opt" data-v="mixed">Gemischt</button><button type="button" class="toggle-opt" data-v="easy">Leicht</button><button type="button" class="toggle-opt" data-v="medium">Mittel</button><button type="button" class="toggle-opt" data-v="hard">Schwer</button></div></div>
+      <div class="hs-row"><span class="form-label" id="hs-l-late">Später einsteigen</span><div class="toggle-row" role="group" aria-labelledby="hs-l-late" data-key="lateJoin">
+        <button type="button" class="toggle-opt" data-v="on">An</button><button type="button" class="toggle-opt" data-v="off">Aus</button></div></div>
+      <div class="hs-row"><span class="form-label" id="hs-l-spec">Zuschauer</span><div class="toggle-row" role="group" aria-labelledby="hs-l-spec" data-key="spectators">
+        <button type="button" class="toggle-opt" data-v="on">An</button><button type="button" class="toggle-opt" data-v="off">Aus</button></div></div>
       <div class="hs-row"><label class="form-label" for="hs-max">Max. Spieler</label>
         <select id="hs-max" class="form-input" style="max-width:120px"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
       <div class="hs-row"><span class="form-label" id="hs-l-vis">Sichtbarkeit</span><div class="toggle-row" role="group" aria-labelledby="hs-l-vis" data-key="isPublic">
@@ -809,7 +813,8 @@ socket.on('public_rooms_update', (rooms) => {
     const row  = document.createElement('button');
     row.type = 'button';
     row.className = 'room-row';
-    row.disabled = full;
+    const joinable = !full && !(r.running && r.lateJoin === false);
+    row.disabled = !joinable;
     const waiting = r.phase === 'waiting';
     row.innerHTML = `<span class="dot ${waiting ? 'wait' : 'run'}" aria-hidden="true"></span>
       <span class="room-row-info">
@@ -817,8 +822,13 @@ socket.on('public_rooms_update', (rooms) => {
         <span class="room-row-meta" style="display:block">${waiting ? 'Wartet' : 'Runde ' + esc(r.roundNum)} · Code ${esc(r.id)}${full ? ' · voll' : ''}</span>
       </span>
       <span class="room-row-players">${esc(r.playerCount)}/${esc(r.maxPlayers)}</span>`;
-    if (!full) row.addEventListener('click', () => joinPublicRoom(r.id));
-    list.appendChild(row);
+    if (joinable) row.addEventListener('click', () => joinPublicRoom(r.id));
+    if (!r.spectators) { list.appendChild(row); return; }
+    const wrap = document.createElement('div'); wrap.className = 'room-line';
+    const watch = document.createElement('button'); watch.type = 'button'; watch.className = 'btn btn-ghost room-watch'; watch.textContent = 'Zuschauen';
+    watch.setAttribute('aria-label', 'Zuschauen: ' + r.displayName);
+    watch.addEventListener('click', () => { if (window.MGRoomTools) MGRoomTools.spectate(r.id); });
+    wrap.appendChild(row); wrap.appendChild(watch); list.appendChild(wrap);
   });
 });
 
@@ -1649,7 +1659,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('#host-settings .toggle-opt');
   if (!b) return;
   const key = b.parentElement.getAttribute('data-key'), v = b.getAttribute('data-v');
-  const val = key === 'isPublic' ? v === 'true' : (v === 'mixed' || v === 'easy' || v === 'medium' || v === 'hard') ? v : parseInt(v, 10);
+  const val = key === 'isPublic' ? v === 'true' : (v === 'on' || v === 'off' || v === 'mixed' || v === 'easy' || v === 'medium' || v === 'hard') ? v : parseInt(v, 10);
   pushSettings({ [key]: val });
 });
 document.addEventListener('change', (e) => {
@@ -1670,8 +1680,8 @@ socket.on('kicked', ({ reason }) => {
   el('room-status').textContent = 'Multiplayer';
 });
 
-socket.on('room_closed', () => {
-  showToast('Der Raum wurde vom Betreiber geschlossen.', 4500);
+socket.on('room_closed', (d) => {
+  showToast(d && d.reason === 'empty' ? 'Der Raum ist leer und wurde geschlossen.' : 'Der Raum wurde vom Betreiber geschlossen.', 4500);
   clearSession(); clearInterval(nextInterval); closeVote(); el('result-panel').classList.remove('show');
   hide('lobby-screen'); hide('game-screen'); show('join-screen');
   el('room-status').textContent = 'Multiplayer';
@@ -1727,6 +1737,8 @@ requestPublicRooms();
 </script>
 <script src="mg-craft-build.js"></script>
 <script src="mg-mp2.js"></script>
+<script src="mg-qr.js"></script>
+<script src="mg-roomtools.js"></script>
 <script>
 (function(){
   var b = document.getElementById('scene-toggle'); if (!b) return;

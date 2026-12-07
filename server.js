@@ -336,17 +336,19 @@ app.get('/api/room-info', (req, res) => {
   const room = Object.prototype.hasOwnProperty.call(rooms, code) ? rooms[code] : null;
   if (!room || room.dead || room.isClass) return res.json({ ok: true, state: 'not_found' });
   const n = playerCount(room);
-  res.json({ ok: true, state: n >= room.maxPlayers ? 'full' : 'ok', hasPassword: !!room.password, players: n, max: room.maxPlayers });
+  res.json({ ok: true, state: n >= room.maxPlayers ? 'full' : 'ok', hasPassword: !!room.password, players: n, max: room.maxPlayers,
+    running: isRunning(room), lateJoin: room.lateJoin === 'on', spectators: room.spectators === 'on', spectatorCount: room.spectatorIds.size });
 });
 app.get('/api/blocked-questions', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json({ ok: true, ids: mod.blockedIds() }); });
 function closeRoom(room) {
+  endSpectating(room, 'admin', 'room_closed');
   io.to(room.id).emit('room_closed', { reason: 'admin' });
   const permanent = room.permanent, n = Number(String(room.id).split('-')[1]);
   io.in(room.id).socketsLeave(room.id);
   destroyRoom(room);
   if (permanent) { makePermanentRoom(n); broadcastPublicRooms(); }
 }
-require('./lib/admin.js').mount({ app, express, guard: adminGuard, mod, store, getQuestions: () => allQuestions, rankedStore, keyHash, getProfiles: () => profilesApi, getRooms: () => rooms, closeRoom, log, purgeReports: purgeOldReports });
+require('./lib/admin.js').mount({ app, express, guard: adminGuard, mod, store, getQuestions: () => allQuestions, rankedStore, keyHash, getProfiles: () => profilesApi, getRooms: () => rooms, closeRoom, log, purgeReports: purgeOldReports, announce: (code) => { io.emit('server_notice', { code }); return io.engine.clientsCount; } });
 
 app.get('/api/verified-questions', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
@@ -587,6 +589,9 @@ function makeRoom({ id, displayName, isPublic, password, categories, permanent, 
     maxPlayers:    Number.isInteger(maxPlayers) && maxPlayers >= 2 && maxPlayers <= MAX_PLAYERS ? maxPlayers : MAX_PLAYERS,
     history:       [],          // Rundenuebersicht (Verlaufseintraege)
     teams:         null,        // { list:[{id,name,symbol,color}] } wenn Teams aktiv
+    lateJoin:      'on',        // Beitritt in laufende Spiele
+    spectators:    'on',        // Zuschauer erlaubt
+    spectatorIds:  new Set(),
     teamCarry:     {},          // Punkte ausgeschiedener Spieler je Team
     build:         'off',       // Bau-Runden: off | mix | only
     tf:            'mix',       // Wahr oder Mythos: mix | only | off
@@ -662,6 +667,7 @@ function stopTimers(room) { clearInterval(room.timerIv); room.timerIv = null; cl
 
 function destroyRoom(room) {
   room.dead = true;
+  endSpectating(room, 'empty', 'room_closed');
   stopTimers(room);
   if (room.vote) clearTimeout(room.vote.timer); clearTimeout(room.rematchTimer);
   Object.values(room.players).forEach(p => clearTimeout(p.dcTimer));
@@ -709,6 +715,20 @@ function setFpvMode(room, mode) {
 }
 function connectedIds(room) { return Object.values(room.players).filter(p => p.connected).map(p => p.id); }
 function playerCount(room)  { return Object.keys(room.players).length; }
+// Spieler, die an der laufenden Frage teilnehmen (spaet Eingestiegene warten bis zur naechsten)
+function activeIds(room) { return Object.values(room.players).filter(p => p.connected && !p.waiting).map(p => p.id); }
+const isRunning = (room) => room.phase !== 'waiting' && room.phase !== 'game_over';
+const MAX_SPECTATORS = 10;
+const ON_OFF = ['on', 'off'];
+// Zuschauer sind nur im Socket-Raum, nie in room.players: alle Aktionen (getRoom) bleiben ihnen verwehrt
+function endSpectating(room, reason, event) {
+  room.spectatorIds.forEach((sid) => {
+    const s = io.sockets.sockets.get(sid);
+    if (!s) return;
+    s.emit(event || 'spectate_ended', { reason }); s.leave(room.id); s.data.watching = null;
+  });
+  room.spectatorIds.clear();
+}
 
 function newRoomId() {
   const words = ['epic','cool','wild','dark','fire','iron','diamond','golden','creeper','zombie','blaze','wither','steve','alex'];
@@ -730,11 +750,11 @@ function uniqueName(room, base) {
 }
 
 function publicPlayer(p, room) {
-  return { id: p.id, name: p.name, score: p.score, skinId: p.skinId || null, character: p.character, connected: p.connected, totem: !!p.hasTotem, streak: p.streak || 0, ready: room ? room.ready.has(p.id) : false, teamId: p.teamId || null };
+  return { id: p.id, name: p.name, score: p.score, skinId: p.skinId || null, character: p.character, connected: p.connected, waiting: !!p.waiting, totem: !!p.hasTotem, streak: p.streak || 0, ready: room ? room.ready.has(p.id) : false, teamId: p.teamId || null };
 }
 // Voller Datensatz inkl. Skin: nur einmalig (joined-Roster, player_joined, player_updated)
 function fullPlayer(p) {
-  return { id: p.id, name: p.name, score: p.score, skin: p.skin || null, skinId: p.skinId || null, character: p.character, connected: p.connected, totem: !!p.hasTotem, streak: p.streak || 0, teamId: p.teamId || null };
+  return { id: p.id, name: p.name, score: p.score, skin: p.skin || null, skinId: p.skinId || null, character: p.character, connected: p.connected, waiting: !!p.waiting, totem: !!p.hasTotem, streak: p.streak || 0, teamId: p.teamId || null };
 }
 function scoreList(room) {
   return Object.values(room.players)
@@ -745,7 +765,8 @@ function scoreList(room) {
 function getPublicRooms() {
   return Object.values(rooms)
     .filter(r => r.isPublic)
-    .map(r => ({ id: r.id, displayName: r.displayName, playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum }))
+    .map(r => ({ id: r.id, displayName: r.displayName, playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
+      running: isRunning(r), lateJoin: r.lateJoin === 'on', spectators: r.spectators === 'on', spectatorCount: r.spectatorIds.size }))
     .sort((a, b) => b.playerCount - a.playerCount);
 }
 let pubTimer = null;
@@ -756,7 +777,7 @@ function broadcastPublicRooms() {
 
 function settingsOf(room) {
   return { rounds: room.rounds, answerTime: room.answerTime, categories: room.categories, difficulty: room.difficulty,
-           maxPlayers: room.maxPlayers, isPublic: room.isPublic, hasPassword: !!room.password, teams: teamsOf(room), build: room.build, buildSeconds: room.buildSeconds, tf: room.tf, emotes: room.emotes, fpv: room.fpv, isClass: !!room.isClass };
+           maxPlayers: room.maxPlayers, isPublic: room.isPublic, hasPassword: !!room.password, lateJoin: room.lateJoin, spectators: room.spectators, teams: teamsOf(room), build: room.build, buildSeconds: room.buildSeconds, tf: room.tf, emotes: room.emotes, fpv: room.fpv, isClass: !!room.isClass };
 }
 
 // ── Teams ─────────────────────────────────────────────────────────────────────
@@ -808,6 +829,7 @@ function broadcastLobby(room) {
     teams: teamsOf(room), teamScores: teamScoresOf(room),
     readyCount: room.ready.size,
     totalCount: connectedIds(room).length,
+    spectators: room.spectatorIds.size,
   };
   io.to(room.id).emit('room_state', state);
   broadcastPublicRooms();
@@ -915,6 +937,7 @@ function questionPayload(room) {
 // ── Frage starten ─────────────────────────────────────────────────────────────
 function nextQuestion(room) {
   stopTimers(room);
+  Object.values(room.players).forEach(p => { p.waiting = false; });
   room.lockedOut     = new Set();
   room.currentBuzzer = null;
   room.answered      = false;
@@ -1006,7 +1029,7 @@ function takePenalty(p, amount) {
 function penaltyFor(room, id) { return id === room.firstBuzzer ? PTS_BELL_WRONG : PTS_WRONG; }
 
 function answerDone(room) {
-  const ids = connectedIds(room);
+  const ids = activeIds(room);
   return ids.length === 0 || ids.every(id => room.answers.has(id));
 }
 function checkAnswerPhaseDone(room) {
@@ -1092,7 +1115,7 @@ function resolveAnswers(room) {
   }
   // Spieler ohne Antwort: -50 (Laeutender -100), nur verbundene bzw. der Laeutende
   for (const p of Object.values(room.players)) {
-    if (room.answers.has(p.id)) continue;
+    if (room.answers.has(p.id) || p.waiting) continue;
     if (!p.connected && p.id !== room.firstBuzzer) continue;
     const isBell = p.id === room.firstBuzzer;
     const penalty = takePenalty(p, isBell ? PTS_BELL_WRONG : PTS_WRONG);
@@ -1210,7 +1233,7 @@ function startBuildCountdown(room) {
 }
 function checkBuildDone(room) {
   if (!room || room.dead || room.phase !== 'building' || room.resolving || !room.builds) return;
-  const ids = connectedIds(room);
+  const ids = activeIds(room);
   if (ids.length && ids.every(id => { const b = room.builds.get(id); return b && (b.done || b.attempts >= BUILD_CHECKS); })) resolveBuild(room);
 }
 function cleanBuildGrid(g) {
@@ -1243,11 +1266,11 @@ function resolveBuild(room) {
     answers.push({ playerId: id, playerName: p.name, text: '', correct: true, deviationPct: null, ms: b.ms, points: pts, delta: pts, winner: true, skipped: false, firstBuzzer: false, rank: i + 1 });
   });
   for (const p of Object.values(room.players)) {
-    if (points.has(p.id) || !p.connected) continue;
+    if (points.has(p.id) || !p.connected || p.waiting) continue;
     answers.push({ playerId: p.id, playerName: p.name, text: '', correct: false, deviationPct: null, ms: null, points: 0, delta: 0, winner: false, skipped: false, firstBuzzer: false, noAnswer: true });
   }
   for (const p of Object.values(room.players)) {
-    if (!p.connected) continue;
+    if (!p.connected || p.waiting) continue;
     if ((points.get(p.id) || 0) > 0) {
       p.streak = Math.min(TOTEM_STREAK, (p.streak || 0) + 1);
       if (p.streak >= TOTEM_STREAK && !p.hasTotem) { p.hasTotem = true; p.streak = 0; io.to(room.id).emit('totem_earned', { playerId: p.id, playerName: p.name }); }
@@ -1298,14 +1321,14 @@ function resetRoom(room) {
   room.lockedOut = new Set(); room.currentBuzzer = null; room.answered = false;
   room.ready.clear(); room.lastResult = null; room.lastGameOver = null;
   room.rematch = new Set(); clearTimeout(room.rematchTimer); room.rematchTimer = null;
-  Object.values(room.players).forEach(p => { p.score = 0; });
+  Object.values(room.players).forEach(p => { p.score = 0; p.waiting = false; });
   broadcastLobby(room);
 }
 
 // Wenn kein Spieler mehr buzzern kann (alle gesperrt/weg) → aufloesen
 function checkBuzzerDeadlock(room) {
   if (room.phase !== 'buzzer') return;
-  const ids = connectedIds(room);
+  const ids = activeIds(room);
   if (ids.length > 0 && ids.every(id => room.lockedOut.has(id))) revealResult(room, null);
 }
 
@@ -1492,6 +1515,7 @@ io.on('connection', (socket) => {
       if (err) return;
       const rtt = Date.now() - t0;
       socket.data.rtt = socket.data.rtt ? socket.data.rtt * 0.6 + rtt * 0.4 : rtt;
+      socket.emit('ping_info', { rtt: Math.round(socket.data.rtt) });
     });
   };
   const pingIv = setInterval(measure, 8000);
@@ -1515,8 +1539,10 @@ io.on('connection', (socket) => {
       p = { id: socket.id, name: uniqueName(room, name), score: 0, skin: skin || null, skinId: skinIdOf(skin),
             character: validCharacter(character), hasTotem: false, streak: 0,
             token: crypto.randomBytes(16).toString('hex'), connected: true, dcTimer: null };
+      p.waiting = ['buzzer', 'answering', 'building'].includes(room.phase);      // laufende Frage: erst ab der naechsten
       room.players[socket.id] = p;
     }
+    stopWatching();
     assignTeam(room, p);
     currentRoom = room.id;
     socket.join(room.id);
@@ -1534,6 +1560,39 @@ io.on('connection', (socket) => {
     sendSnapshot(socket, room);
     maybeAutoStart(room);
   }
+
+  // Zuschauen beenden (ohne Meldung, wenn der Socket selbst beitritt oder geht)
+  function stopWatching(notify) {
+    const id = socket.data.watching;
+    if (!id) return;
+    socket.data.watching = null;
+    socket.leave(id);
+    const room = rooms[id];
+    if (room && room.spectatorIds.delete(socket.id) && !room.dead) broadcastLobby(room);
+    if (notify) socket.emit('spectate_ended', { reason: 'left' });
+  }
+  on('spectate_room', (d) => {
+    d = d || {};
+    const deny = (code) => socket.emit('spectate_error', { code });
+    if (Date.now() < joinBlockUntil) return deny('rate');
+    const rid = typeof d.roomId === 'string' ? d.roomId.toLowerCase().trim().slice(0, 40) : '';
+    const room = Object.prototype.hasOwnProperty.call(rooms, rid) ? rooms[rid] : null;
+    const fail = (code) => { if (++joinFails >= 6) { joinBlockUntil = Date.now() + 30000; joinFails = 0; } deny(code); };
+    if (!room || room.dead) return fail('not_found');
+    if (room.spectators !== 'on') return fail('off');
+    const ban = room.kickBan.get(ipOf(socket));
+    if (ban && ban > Date.now()) return fail('banned');
+    if (room.password && room.password !== d.password) return fail('password');
+    if (!room.spectatorIds.has(socket.id) && room.spectatorIds.size >= MAX_SPECTATORS) return deny('full');
+    joinFails = 0;
+    if (currentRoom) leaveCurrent(true);
+    if (socket.data.watching !== room.id) stopWatching();
+    socket.data.watching = room.id;
+    room.spectatorIds.add(socket.id);
+    socket.join(room.id);
+    socket.emit('spectating', { roomId: room.id, displayName: room.displayName, settings: settingsOf(room), hostId: room.hostId, players: Object.values(room.players).map(fullPlayer), teams: teamsOf(room), spectators: room.spectatorIds.size, max: MAX_SPECTATORS });
+    sendSnapshot(socket, room);
+  });
 
   function leaveCurrent(immediate) {
     const room = getRoom();
@@ -1605,6 +1664,8 @@ io.on('connection', (socket) => {
       answerTime: d.answerTime, difficulty: d.difficulty, maxPlayers: d.maxPlayers,
       hostId: socket.id,
     });
+    if (ON_OFF.includes(d.lateJoin)) room.lateJoin = d.lateJoin;
+    if (ON_OFF.includes(d.spectators)) room.spectators = d.spectators;
     room.questionOrder = shuffle(buildPool(room.categories, room.difficulty, room.build, room.tf));
     rooms[rid] = room;
     joinRoomAs(room, cleanText(d.playerName, MAX_NAME_LEN) || 'Host', validSkin(d.skin), null, d.character);
@@ -1623,6 +1684,7 @@ io.on('connection', (socket) => {
     };
     if (!room || room.dead || room.isClass) return fail(`Raum "${cleanText(rid, 40)}" nicht gefunden.`);      // Klassenraeume nur ueber join_class
     if (currentRoom === rid && room.players[socket.id]) return;     // schon drin
+    if (room.lateJoin === 'off' && (isRunning(room) || room.starting)) return socket.emit('join_error', { message: 'Das Spiel läuft schon.', code: 'running' });
     if (playerCount(room) >= room.maxPlayers) return fail('Raum voll.');
     const ban = room.kickBan.get(ipOf(socket));
     if (ban && ban > Date.now()) return fail('Du wurdest aus diesem Raum entfernt.');
@@ -1652,7 +1714,7 @@ io.on('connection', (socket) => {
     const cats = Array.isArray(d.categories) ? d.categories.filter((c) => typeof c === 'string' && KNOWN_CATEGORIES.has(c)).slice(0, 30) : [];
     const room = makeRoom({ rounds: ROUND_CHOICES.includes(d.rounds) ? d.rounds : DEFAULT_ROUNDS, id: code.toLowerCase(), displayName: 'Klasse ' + code, isPublic: false, password: null, categories: cats,
       answerTime: d.answerTime, difficulty: d.difficulty, maxPlayers: MAX_PLAYERS, hostId: socket.id });
-    room.isClass = true; room.emotes = 'off'; room.maxPlayers = CLASS_MAX; room.teacherToken = crypto.randomBytes(16).toString('hex'); room.lastActivity = now;
+    room.isClass = true; room.spectators = 'off'; room.emotes = 'off'; room.maxPlayers = CLASS_MAX; room.teacherToken = crypto.randomBytes(16).toString('hex'); room.lastActivity = now;
     if (TF_CHOICES.includes(d.tf)) room.tf = d.tf;
     if (BUILD_CHOICES.includes(d.build)) room.build = d.build;
     room.questionOrder = shuffle(buildPool(room.categories, room.difficulty, room.build, room.tf));
@@ -1762,7 +1824,7 @@ io.on('connection', (socket) => {
     socket.to(room.id).emit('typing', { playerId: socket.id });
   });
 
-  on('leave_room', () => leaveCurrent(true));
+  on('leave_room', () => { stopWatching(true); leaveCurrent(true); });
 
   // Oeffentliche Raeume ────────────────────────────────────────────────────────
   on('get_public_rooms', () => socket.emit('public_rooms_update', getPublicRooms()));
@@ -1782,7 +1844,7 @@ io.on('connection', (socket) => {
     const room = getRoom();
     if (!room || room.phase !== 'buzzer') return;
     const player = room.players[socket.id];
-    if (!player || !player.connected || room.lockedOut.has(socket.id)) return;
+    if (!player || !player.connected || player.waiting || room.lockedOut.has(socket.id)) return;
     const rtt = Math.min(Math.max(socket.data.rtt || 0, 0), 600);
     const entry = { id: socket.id, t: Date.now() - rtt / 2 };
     if (!room.buzzQueue) {
@@ -1802,6 +1864,7 @@ io.on('connection', (socket) => {
     if (room.resolving) return socket.emit('answer_rejected', { reason: 'late' });
     const player = room.players[socket.id];
     if (!player || !player.connected) return;
+    if (player.waiting) return socket.emit('answer_rejected', { reason: 'wait' });
     if (room.answers.has(socket.id)) return socket.emit('answer_rejected', { reason: 'dup' });
     const raw = d && (typeof d.answer === 'string' || typeof d.answer === 'number') ? String(d.answer).slice(0, MAX_ANSWER_LEN) : '';
     const q = room.question;
@@ -1876,6 +1939,8 @@ io.on('connection', (socket) => {
     if (d.tf !== undefined && !TF_CHOICES.includes(d.tf)) return deny('tf');
     if (d.emotes !== undefined && !EMOTE_CHOICES.includes(d.emotes)) return deny('emotes');
     if (d.fpv !== undefined && !FPV_CHOICES.includes(d.fpv)) return deny('fpv');
+    if (d.lateJoin !== undefined && !ON_OFF.includes(d.lateJoin)) return deny('lateJoin');
+    if (d.spectators !== undefined && !ON_OFF.includes(d.spectators)) return deny('spectators');
     if (d.rounds !== undefined) room.rounds = d.rounds;
     if (d.answerTime !== undefined) room.answerTime = d.answerTime;
     if (d.difficulty !== undefined) room.difficulty = d.difficulty;
@@ -1884,6 +1949,8 @@ io.on('connection', (socket) => {
     if (d.tf !== undefined) room.tf = d.tf;
     if (d.emotes !== undefined) room.emotes = d.emotes;
     if (d.fpv !== undefined) setFpvMode(room, d.fpv);
+    if (d.lateJoin !== undefined) room.lateJoin = d.lateJoin;
+    if (d.spectators !== undefined) { room.spectators = d.spectators; if (d.spectators === 'off') endSpectating(room, 'off'); }
     if (d.buildSeconds !== undefined) room.buildSeconds = d.buildSeconds;
     if (d.categories !== undefined) {
       const cats = d.categories.filter(c => typeof c === 'string' && KNOWN_CATEGORIES.has(c)).slice(0, 30);
@@ -1984,7 +2051,7 @@ io.on('connection', (socket) => {
     const room = getRoom();
     if (!room || room.phase !== 'building' || room.resolving || !room.question || !room.builds) return;
     const p = room.players[socket.id];
-    if (!p || !p.connected) return;
+    if (!p || !p.connected || p.waiting) return;
     const st = room.builds.get(socket.id) || { attempts: 0, done: false, ms: null, order: 0, timeLeft: 0 };
     if (st.done || st.attempts >= BUILD_CHECKS) return socket.emit('build_result', { valid: true, correct: !!st.done, final: true, attemptsLeft: 0 });
     const grid = cleanBuildGrid(d && d.grid);
@@ -2125,6 +2192,7 @@ io.on('connection', (socket) => {
   // Disconnect ─────────────────────────────────────────────────────────────────
   socket.on('disconnect', () => {
     clearInterval(pingIv);
+    try { stopWatching(); } catch (e) { /* ignorieren */ }
     try { leaveCurrent(false); } catch (e) { log('error', 'disconnect_error', { error: String(e && e.message).slice(0, 120) }); }
     broadcastPublicRooms();
   });
@@ -2167,9 +2235,12 @@ function shutdown(sig) {
   shuttingDown = true;
   log('info', 'shutdown', { signal: sig });
   const force = setTimeout(() => process.exit(0), 8000); force.unref();
-  try { io.emit('server_restart', {}); } catch (e) {}
-  try { server.close(); } catch (e) {}
-  store.flush().catch(() => {}).finally(() => process.exit(0));
+  try { io.emit('server_notice', { code: 'restart_now' }); io.emit('server_restart', {}); } catch (e) {}
+  // kurz warten, damit der Hinweis die Clients noch erreicht
+  setTimeout(() => {
+    try { server.close(); } catch (e) {}
+    store.flush().catch(() => {}).finally(() => process.exit(0));
+  }, 700);
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

@@ -172,9 +172,14 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
     players: function () { return '<input name="pq" type="search" maxlength="30" aria-label="Spieler suchen" placeholder="Name (mind. 2 Zeichen)" value="' + esc(state.pq) + '">'; }
   };
 
+  // Hinweis an alle offenen Verbindungen: nur feste Codes, die Texte liegen in der Spielseite
+  function announceCard() {
+    return card('Ankündigung an alle', '<div class="ad-filter"><select id="ann-code" aria-label="Hinweis">' + options([['restart_10', 'Neustart in 10 Minuten'], ['restart_5', 'Neustart in 5 Minuten'], ['restart_1', 'Neustart in 1 Minute'], ['maintenance', 'Wartung folgt'], ['cancelled', 'Neustart abgesagt']], 'restart_10') + '</select>' + btn('announce', '', 'Senden') + '</div>');
+  }
+
   function refresh() {
     var n = ++seq;
-    return TABS[tab]().then(function (html) { if (n === seq && token) $('out').innerHTML = html; return true; }, function (e) { if (n === seq) fail(e); return false; });
+    return TABS[tab]().then(function (html) { if (n === seq && token) $('out').innerHTML = (tab === 'rooms' ? announceCard() : '') + html; return true; }, function (e) { if (n === seq) fail(e); return false; });
   }
   function open(name) {
     tab = name; say(''); $('out').innerHTML = '<p class="ad-muted">Lade …</p>';
@@ -193,6 +198,7 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
   $('out').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), name = b.getAttribute('data-name') || id;
+    if (a === 'announce') { var sel = $('ann-code'); change('Hinweis „' + sel.options[sel.selectedIndex].text + '“ an alle senden?', 'announce', { code: sel.value }, refresh); return; }
     if (a === 'goto') { state.qq = id; state.qfilter = 'all'; open('questions'); return; }
     if (a === 'confirm' || a === 'reject' || a === 'reopen') change('Meldung ' + { confirm: 'als erledigt markieren', reject: 'ablehnen', reopen: 'wieder öffnen' }[a] + '?', 'report-action', { id: id, action: a }, refresh);
     else if (a === 'block' || a === 'unblock') change('Frage #' + id + (a === 'block' ? ' in allen Modi sperren?' : ' wieder freigeben?'), 'question-block', { questionId: Number(id), blocked: a === 'block' }, refresh);

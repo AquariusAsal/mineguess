@@ -1202,3 +1202,30 @@ body.legal-page main.legal td.k { overflow-wrap:anywhere; }
 }
 body.legal-page .mg-footer { background:var(--bg1); }
 @media (max-width:860px) { body.legal-page main.legal { margin:10px 8px 20px; padding:16px 12px 24px; } }
+
+/* Raum-Werkzeuge: Ping, Streamer-Ansicht, QR-Code */
+#mg-roombar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 12px; margin-bottom:8px; font-size:.85rem; color:var(--muted); }
+#mg-roombar[hidden], #mg-names-row[hidden], #mg-qr[hidden] { display:none; }
+#mg-ping { margin-right:auto; font-variant-numeric:tabular-nums; }
+#mg-streamer-btn { min-height:44px; padding:6px 12px; font-size:.85rem; }
+#mg-streamer-btn[aria-pressed="true"] { border-color:var(--green); color:var(--green); }
+#mg-names-row { display:inline-flex; align-items:center; gap:6px; min-height:44px; cursor:pointer; }
+#mg-names-row input { width:20px; height:20px; }
+#mg-qr { display:block; margin:12px auto 0; width:min(280px,100%); height:auto; image-rendering:pixelated; border:3px solid #000; background:#fff; }
+body.fpv-on #mg-roombar { display:none; }
+body.mg-streamer .room-code-box > :not(.room-code-label), body.mg-streamer #room-status, body.mg-streamer #invite-note, body.mg-streamer #hs-pw { display:none !important; }
+body.mg-streamer .room-code-label::after { content:" \2022\2022\2022\2022\2022\2022"; }
+body.mg-streamer #game-screen #question-text { font-size:clamp(1.5rem,4.2vw,2.4rem); line-height:1.35; }
+#mg-roominfo, #mg-notice { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; padding:10px 12px; background:var(--bg1); color:var(--text); border:3px solid var(--gold); text-align:center; font-weight:700; }
+#mg-roominfo { margin-bottom:10px; }
+#mg-roominfo[hidden], #mg-notice[hidden], #mg-spec-leave[hidden] { display:none; }
+#mg-notice { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + var(--safe-b, 0px)); width:min(520px, calc(100% - 20px)); z-index:5000; }
+#mg-spec-join { width:100%; margin-top:8px; }
+.room-line { display:flex; gap:6px; align-items:stretch; }
+.room-line .room-row { flex:1; min-width:0; }
+.room-watch { min-height:44px; padding:6px 10px; font-size:.85rem; }
+body.mg-spectator #buzzer-area, body.mg-spectator #totem-row, body.mg-spectator #answer-area, body.mg-spectator #buzz-status, body.mg-spectator .lobby-actions, body.mg-spectator #mp-host-fold, body.mg-spectator #mg-fab-dock, body.mg-spectator #btn-rematch, body.mg-spectator .kick-btn,
+body.mg-waiting #buzzer-area, body.mg-waiting #totem-row, body.mg-waiting #answer-area { display:none !important; }
+body.mg-spectator #craft-host, body.mg-waiting #craft-host { pointer-events:none; }
+/* schmale Handys: Spielername im Warteraum nicht auf null zusammendruecken */
+@media (max-width:440px) { #lobby-players .player-row { flex-wrap:wrap; } #lobby-players .player-row .player-name { min-width:8ch; } }

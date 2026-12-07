@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="mg.css">
-<script>try{if(localStorage.getItem('mg_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<script>try{var L=localStorage,H=document.documentElement;if(L.getItem('mg_theme')==='light')H.setAttribute('data-theme','light');if(L.getItem('mg_contrast')==='1')H.setAttribute('data-contrast','high');if(L.getItem('mg_font')==='1')H.setAttribute('data-font','read');var T=L.getItem('mg_text');if(T==='l'||T==='xl')H.setAttribute('data-text',T);}catch(e){}</script>
 <script src="mg-i18n.js"></script>
 <script src="mg-lang.js"></script>
 </head>
@@ -62,6 +62,7 @@
 
   <h2>5. Multiplayer (Echtzeitverbindung)</h2>
   <p>Für den Multiplayer besteht eine WebSocket-Verbindung (Socket.io) zum Spielserver. Übertragen und verarbeitet werden: dein gewählter Spielername, Raumname und Raumcode, ggf. ein Raumpasswort, Bereit-Status, Buzzer, Antworten und Punkte sowie, falls du ihn hochlädst, dein <strong>Skin</strong> (64x64-Bild) und deine Figurwahl.</p>
+  <p>Beim Zuschauen wird kein Name übertragen, nur der Raumcode und ggf. das Passwort. Die Ping-Anzeige misst nur die Antwortzeit deiner Verbindung und wird nicht gespeichert.</p>
   <ul>
     <li>Dein Skin (64x64-PNG) wird in deinem Browser verarbeitet und lokal gespeichert. Die Datei wird nicht auf unseren Server hochgeladen. Nur wenn du einen Multiplayer-Raum betrittst, wird die kleine, normalisierte Skin-Grafik (wenige KB) zusammen mit deiner Figurwahl (Steve oder Alex) an den Spieleserver und die Mitspieler im Raum gesendet. Dort liegt sie nur im Arbeitsspeicher und wird mit dem Raum gelöscht.</li>
     <li>Diese Daten liegen im Arbeitsspeicher des Servers und werden gelöscht, sobald du den Raum verlässt oder der Raum geschlossen wird. Nach einem Verbindungsabbruch wird dein Platz bis zu 30 Sekunden gehalten, damit du zurückkehren kannst. Es erfolgt keine dauerhafte Speicherung in einer Datenbank; Spielername und Raumcode können jedoch in den technischen Logs des Hosting-Anbieters erscheinen.</li>
@@ -117,7 +118,7 @@
   <table>
     <thead><tr><th scope="col">Was</th><th scope="col">Schlüssel</th><th scope="col">Wann weg</th></tr></thead>
     <tbody>
-      <tr><td>Einstellungen (Design, Sprache, Ton, Lautstärken, Vibration, Barrierefreiheit, Ich-Ansicht, Emotes)</td><td class="k" translate="no">mg_theme, mg_lang, mg_sound, mg_volume, mg_vol_*, mg_vibrate, mg_contrast, mg_font, mg_text, mg_reduce_motion, mg_more_time, mg_num_help, mg_nobob, mg_view, mg_fpv_*, mg_emote*, mg_scene_off, mg_craft_mode</td><td>Browserdaten löschen</td></tr>
+      <tr><td>Einstellungen (Design, Sprache, Ton, Lautstärken, Vibration, Barrierefreiheit, Ich-Ansicht, Emotes)</td><td class="k" translate="no">mg_theme, mg_lang, mg_sound, mg_volume, mg_vol_*, mg_vibrate, mg_contrast, mg_font, mg_text, mg_reduce_motion, mg_more_time, mg_num_help, mg_nobob, mg_view, mg_fpv_*, mg_emote*, mg_scene_off, mg_craft_mode, mg_streamer, mg_streamer_names</td><td>Browserdaten löschen</td></tr>
       <tr><td>Spielstände und Abzeichen</td><td class="k" translate="no">mg_stats, mg_cat_stats, mg_bstats, mg_badges, mg_badge_dates, mg_blitz_*, mg_daily_*, mg_today_*, mg_hc_best, mg_hl_best, mg_seen, mg_craft_recent, mg_reported</td><td>Browserdaten löschen</td></tr>
       <tr><td>Spielername, Figur, Skin, zufällige Kennung</td><td class="k" translate="no">mg_player_name, mg_character, mg_skin_*, mg_gid</td><td>Browserdaten löschen</td></tr>
       <tr><td>Ranked und Profil</td><td class="k" translate="no">mg_ranked, mg_ranked_key, mg_ranked_token, mg_pt</td><td>Browserdaten bzw. Profil löschen</td></tr>
