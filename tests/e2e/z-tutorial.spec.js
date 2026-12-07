@@ -1,5 +1,5 @@
 // (z) Tutorial beim Erstbesuch (mg_tut_done): erscheint automatisch, Esc/Ueberspringen setzt das Flag, kein erneutes Anzeigen,
-// "Wie spielt man?" oeffnet erneut, Uebungsfrage mit Autovervollstaendigung "cre" -> Creeper. DE/EN/TR, 390/1280 px.
+// "Wie spielt man?" oeffnet erneut, Uebungsfrage mit Autovervollstaendigung "cre" -> Creeper, danach alle Modus-Schritte mit je einem Beispiel. DE/EN/TR, 390/1280 px.
 const { test, expect } = require('@playwright/test');
 const { watch, real, prep } = require('./helpers');
 
@@ -7,6 +7,24 @@ const TXT = { de: /So funktioniert es/, en: /How it works/i, tr: /Nasıl çalı�
 async function guestIn(page) {
   const g = page.locator('#btn-guest-play'); await g.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
   if (await g.isVisible().catch(() => false)) await g.click();
+}
+async function walk(page, vp) {
+  const steps = await page.evaluate(() => window.MGTutorial.steps.map((x) => ({ id: x.id, type: x.type || (x.choice ? 'choice' : '') })));
+  expect(steps.map((x) => x.id)).toEqual(['intro', 'endless', 'blitz', 'daily', 'joker', 'cats', 'hardcore', 'challenge', 'ranked', 'hl', 'tf', 'guess', 'build', 'mp', 'teams', 'end']);
+  const next = page.locator('#tu-next');
+  for (const st of steps) {
+    if (st.id === 'end') break;
+    if (st.type) await expect(next, st.id + ': erst nach dem Beispiel').toBeDisabled();
+    if (st.type === 'input') { await page.locator('#tu-input').fill('creeper'); await page.locator('#tu-input').press('Enter'); }
+    else if (st.type === 'build') { for (const k of [0, 1, 3, 4]) await page.locator(`.tu-body [data-cell="${k}"]`).click(); }
+    else if (st.type) await page.locator('.tu-body .tu-point').first().click();
+    if (st.type) await expect(page.locator('#tu-fb'), st.id).toHaveClass(/ok/);
+    await expect(next).toBeEnabled();
+    const b = await next.boundingBox();
+    expect.soft(b && b.y + b.height <= vp.height + 1, st.id + ': Weiter im Fenster').toBeTruthy();
+    await next.click();
+  }
+  await expect(page.locator('#tu-play')).toBeVisible();
 }
 for (const lang of ['de', 'en', 'tr']) {
   for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
@@ -24,6 +42,7 @@ for (const lang of ['de', 'en', 'tr']) {
         // gesamte Karte im Fenster
         const box = await page.locator('.tu-card').boundingBox();
         expect.soft(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width + 1 && box.y + box.height <= vp.height + 1, 'Tutorial-Karte passt ins Fenster').toBeTruthy();
+        await expect(page.locator('.tu-progress')).toHaveAttribute('aria-valuenow', '1');
         // Schritt 2: Uebungsfrage mit Autovervollstaendigung
         await page.locator('#tu-next').click();
         const inp = page.locator('#tu-input'); await expect(inp).toBeVisible();
@@ -48,6 +67,12 @@ for (const lang of ['de', 'en', 'tr']) {
         await expect(page.locator('#mg-tutorial.open')).toBeVisible();
         await page.locator('#tu-skip').click();
         await expect(page.locator('#mg-tutorial.open')).toHaveCount(0);
+        // Kompletter Durchlauf: je Schritt das Beispiel antippen, "Weiter" bleibt sichtbar
+        await page.locator('#play-how').click();
+        await walk(page, vp);
+        await page.locator('#tu-menu').click();
+        await expect(page.locator('#mg-tutorial.open')).toHaveCount(0);
+        expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(false);
         // "Sofort spielen" startet eine Frage
         await page.locator('#play-now').click();
         await expect(page.locator('#question-text')).toBeVisible({ timeout: 20000 });

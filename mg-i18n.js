@@ -25,6 +25,12 @@
   germanOnlyNote();
   if (lang === 'de') return;
 
+  // Kein deutsches Aufblitzen: Seite unsichtbar halten, bis Woerterbuch geladen UND DOM uebersetzt ist (Notausgang nach 2,5 s).
+  var root = document.documentElement; root.style.visibility = 'hidden';
+  function reveal() { root.style.visibility = ''; }
+  var ready = false;   // Woerterbuch geladen
+  setTimeout(function () { if (ready) walk(document.documentElement); reveal(); }, 4000);
+
   var dict = null, exact = {}, tmpl = [];
   var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT)$/;
   var ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
@@ -65,6 +71,7 @@
   }
   var done = new WeakMap();
   function doText(n) {
+    if (!ready) return;   // vor dem Woerterbuch nichts anfassen: brandWrap wuerde Saetze zerteilen
     var p = n.parentNode; if (!p || (p.nodeType === 1 && (SKIP.test(p.nodeName) || p.closest && p.closest('[translate="no"],.notranslate')))) return;
     var cur = n.nodeValue, rec = done.get(n); if (rec && rec.out === cur) return;
     var out = tr(cur); if (out != null && out !== cur) { done.set(n, { src: cur, out: out }); n.nodeValue = out; }
@@ -125,8 +132,9 @@
   api.flush = function () { walk(document.documentElement); };   // Pruefung/Debug: sofort alles uebersetzen
   api.t = function (s) { var o = tr(s); return o == null ? s : o; };
   fetch('i18n-' + lang + '.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
-    build(d); walk(document.documentElement); document.addEventListener('DOMContentLoaded', function () { walk(document.documentElement); });
-    metaTr();
+    build(d); ready = true;
+    function done() { walk(document.documentElement); metaTr(); reveal(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', done); else done();
     try { global.dispatchEvent(new Event('mg-i18n-ready')); } catch (e) {}
   });
   // Tuerkisch: Silkscreen zeigt Kleinbuchstaben als Grossbuchstaben ohne Punkt (i -> I). Alle Elemente mit Pixelschrift werden daher

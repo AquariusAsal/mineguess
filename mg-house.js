@@ -106,7 +106,7 @@
       function say(t, bad) { msg.textContent = t || ''; msg.style.color = bad ? '#c0392b' : ''; }
       function thumb(id) { var t = TEX[id] || ['block/stone']; return BASE + (t[2] ? t[0] : (t[1] && t[1].indexOf('side') > 0 && id !== 'grass_block' ? t[1] : t[0])) + '.png'; }
       function cellHtml(id) { return id ? '<img alt="" src="' + esc(thumb(id)) + '" style="width:30px;height:30px;image-rendering:pixelated">' : ''; }
-      function name(b) { return (global.MGLang && MGLang.get && MGLang.get() === 'en' ? b.en : b.de) || b.id; }
+      function name(b) { var n = b.de || b.id; return global.MGI18n && MGI18n.t ? MGI18n.t(n) : n; }
       function renderPal() {
         pal.innerHTML = '<button type="button" class="btn btn-ghost" data-id="" aria-pressed="' + (sel === null) + '" title="Radierer" style="min-width:44px;min-height:44px' + (sel === null ? ';outline:2px solid #6c3' : '') + '">&#10005;</button>' + cat.map(function (b) {
           return '<button type="button" class="btn btn-ghost" data-id="' + esc(b.id) + '"' + (b.unlocked ? '' : ' disabled') + ' aria-pressed="' + (sel === b.id) + '" title="' + esc(name(b) + (b.unlocked ? '' : ' (gesperrt)')) + '" style="min-width:44px;min-height:44px;padding:4px' + (sel === b.id ? ';outline:2px solid #6c3' : '') + (b.unlocked ? '' : ';opacity:.4') + '">' + cellHtml(b.id) + '</button>';
