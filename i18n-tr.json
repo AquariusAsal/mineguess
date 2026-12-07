@@ -1541,7 +1541,6 @@
  "Einladungslink teilen": "Davet bağlantısını paylaş",
  "Dieser Einladungslink ist ungültig.": "Bu davet bağlantısı geçersiz.",
  "Du wurdest eingeladen. Gib deinen Namen ein und tippe auf „Beitreten“.": "Davet edildin. Adını yaz ve “Katıl” düğmesine dokun.",
- "Der Server wacht gerade auf. Das kann bis zu einer Minute dauern.": "Sunucu uyanıyor. Bu bir dakika kadar sürebilir.",
  "Dieser Raum wurde nicht gefunden. Vielleicht ist er schon geschlossen.": "Bu oda bulunamadı. Belki de kapatılmıştır.",
  "Dieser Raum ist gerade voll.": "Bu oda şu anda dolu.",
  "Dieser Raum braucht ein Passwort. Frag die Person, die dich eingeladen hat.": "Bu oda şifre istiyor. Seni davet eden kişiye sor.",
@@ -1557,5 +1556,13 @@
  "Zahl {n}": "Sayı {n}",
  "Auswahl {n}": "Seçim {n}",
  "ODER {n}": "VEYA {n}",
- "und": "ve"
+ "und": "ve",
+ "Frage 1 / 5": "Soru 1 / 5",
+ "Frage 1 / 10": "Soru 1 / 10",
+ "Tippe unten auf die Bretter und dann auf vier Felder im Quadrat.": "Alttaki tahtalara, sonra kare oluşturan dört göze dokun.",
+ "Herzen": "kalp",
+ "Nicht ganz: Es sind 10 Herzen.": "Tam değil: 10 kalp.",
+ "Ein Joker ist verbraucht, der Tipp war kostenlos.": "Bir joker harcandı, ipucu ücretsizdi.",
+ "Nicht ganz: Der Enderman ist höher.": "Tam değil: Enderman daha uzun.",
+ "Noch nicht: vier Bretter als Quadrat, sonst nichts.": "Henüz değil: kare şeklinde dört tahta, başka bir şey yok."
 }

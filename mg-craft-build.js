@@ -83,7 +83,9 @@
     opts = opts || {};
     var grid = [[null, null, null], [null, null, null], [null, null, null]];
     var cursor = null, eraser = false, busy = false, done = false, active = [0, 0], marks = null;
-    var recent = []; try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(function (k) { return typeof k === 'string'; }).slice(0, 8); } catch (e) {}
+    var demo = opts.demo || null;   // Beispiel in "Wie spielt man?": feste Zutatenleiste, nichts wird gespeichert, kein Tipp
+    var recent = demo ? (demo.recent || []).slice() : [];
+    if (!demo) try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(function (k) { return typeof k === 'string'; }).slice(0, 8); } catch (e) {}
     var count = q.resultCount > 1 ? q.resultCount : 0;
     var resKey = q.resultKey || q.answer;
     function resPath() { return global.MGCraft && MGCraft.resultIcon ? MGCraft.resultIcon(q) : iconOf(resKey); }
@@ -171,7 +173,7 @@
     }
     function remember(k) {
       recent = [k].concat(recent.filter(function (x) { return x !== k; })).slice(0, 8);
-      try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch (e) {}
+      if (!demo) try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent)); } catch (e) {}
     }
     function setEraser(on) {
       eraser = !!on; eraserBtn.setAttribute('aria-pressed', String(eraser)); eraserBtn.classList.toggle('on', eraser);
@@ -399,6 +401,7 @@
     $('#cb-clear').onclick = function () { if (done || busy) return; grid = [[null, null, null], [null, null, null], [null, null, null]]; changed(); paintAll(); setStatus('Raster geleert'); };
     $('#cb-hint').onclick = function () { if (!done && !busy && opts.onHint) opts.onHint(); };
 
+    if (demo) $('#cb-hint').hidden = true;
     paintAll(); renderHand(); renderRecent();
     if (global.MGIcon && MGIcon.ready) MGIcon.ready.then(function () { MGIcon.__ok = true; fillOut(); });
     function fillOut() { var n = $('#cb-out'); if (n) n.innerHTML = imgP(resPath(), 'craft-big', 64, q.answer) + (count ? '<span class="craft-count">' + count + '</span>' : ''); }

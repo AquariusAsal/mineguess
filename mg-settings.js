@@ -195,7 +195,7 @@
       var b = e.target.closest('button[data-t]'); if (!b) return;
       ls(A11Y.text, b.getAttribute('data-t')); applyA11y(); syncText();
     });
-    $('mg-set-tutorial').addEventListener('click', function () { close(); if (global.MGTutorial) MGTutorial.open(true); else location.href = 'game.html#tutorial'; });
+    $('mg-set-tutorial').addEventListener('click', function () { close(); if (global.MGTutorial) MGTutorial.open(); else location.href = 'game.html#tutorial'; });
     $('mg-set-consent').addEventListener('click', function () { close(); if (global.MGConsent) MGConsent.open(); });
     $('mg-set-install').addEventListener('click', function () {
       if (installEv) { installEv.prompt(); installEv.userChoice.then(function () { installEv = null; $('mg-set-install-row').hidden = true; }); }

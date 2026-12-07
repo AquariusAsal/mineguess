@@ -1,5 +1,6 @@
 // (z) Tutorial beim Erstbesuch (mg_tut_done): erscheint automatisch, Esc/Ueberspringen setzt das Flag, kein erneutes Anzeigen,
-// "Wie spielt man?" oeffnet erneut, Uebungsfrage mit Autovervollstaendigung "cre" -> Creeper, danach alle Modus-Schritte mit je einem Beispiel. DE/EN/TR, 390/1280 px.
+// "Wie spielt man?" oeffnet erneut, Uebungsfrage mit Autovervollstaendigung "cre" -> Creeper, danach alle Modus-Schritte mit je einem Beispiel.
+// Seit Runde 55 im Design der Einstellungen: Liste links (frei waehlbar), Beispiele mit den Bauteilen des Spiels. DE/EN/TR, 390/1280 px.
 const { test, expect } = require('@playwright/test');
 const { watch, real, prep } = require('./helpers');
 
@@ -8,20 +9,36 @@ async function guestIn(page) {
   const g = page.locator('#btn-guest-play'); await g.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
   if (await g.isVisible().catch(() => false)) await g.click();
 }
+// "Wie spielt man?" am Handy beginnt (wie die Einstellungen) mit der Liste
+async function pick(page, i) {
+  const cat = page.locator('.mgs-cat[data-step="' + i + '"]');
+  if (await cat.isVisible()) await cat.click();
+}
 async function walk(page, vp) {
-  const steps = await page.evaluate(() => window.MGTutorial.steps.map((x) => ({ id: x.id, type: x.type || (x.choice ? 'choice' : '') })));
+  const steps = await page.evaluate(() => window.MGTutorial.steps.map((x) => ({ id: x.id, type: x.type || '', right: x.right || '' })));
   expect(steps.map((x) => x.id)).toEqual(['intro', 'endless', 'blitz', 'daily', 'joker', 'cats', 'hardcore', 'challenge', 'ranked', 'hl', 'tf', 'guess', 'build', 'mp', 'teams', 'end']);
-  const next = page.locator('#tu-next');
+  await pick(page, 0);
+  const next = page.locator('#tu-next'), body = page.locator('.tu-body');
   for (const st of steps) {
     if (st.id === 'end') break;
-    if (st.type) await expect(next, st.id + ': erst nach dem Beispiel').toBeDisabled();
-    if (st.type === 'input') { await page.locator('#tu-input').fill('creeper'); await page.locator('#tu-input').press('Enter'); }
-    else if (st.type === 'build') { for (const k of [0, 1, 3, 4]) await page.locator(`.tu-body [data-cell="${k}"]`).click(); }
-    else if (st.type) await page.locator('.tu-body .tu-point').first().click();
+    if (st.type === 'input' || st.type === 'number') { await page.locator('#tu-input').fill(st.type === 'input' ? 'creeper' : '10'); await page.locator('#tu-input').press('Enter'); }
+    else if (st.type === 'choice' || st.type === 'guess') await body.locator('.choice-btn[data-opt="' + st.right + '"]').click();
+    else if (st.type === 'hint') await page.locator('#tu-hint').click();
+    else if (st.type === 'chips') await body.locator('.tu-chip').first().click();
+    else if (st.type === 'share') await page.locator('#tu-share').click();
+    else if (st.type === 'bell') await page.locator('#tu-bell').click();
+    else if (st.type === 'hl') await body.locator('[data-up="1"]').click();
+    else if (st.type === 'build') {
+      await expect(body.locator('.cb-grid')).toBeVisible();
+      await body.locator('.cb-rc[data-k="oak_planks"]').click();
+      for (const [r, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) await body.locator('.cb-slot[data-r="' + r + '"][data-c="' + c + '"]').click();
+      await page.locator('#cb-check').click();
+    }
     if (st.type) await expect(page.locator('#tu-fb'), st.id).toHaveClass(/ok/);
     await expect(next).toBeEnabled();
     const b = await next.boundingBox();
     expect.soft(b && b.y + b.height <= vp.height + 1, st.id + ': Weiter im Fenster').toBeTruthy();
+    expect.soft(await body.evaluate((e) => e.scrollWidth - e.clientWidth), st.id + ': kein Querscrollen').toBeLessThanOrEqual(1);
     await next.click();
   }
   await expect(page.locator('#tu-play')).toBeVisible();
@@ -46,13 +63,11 @@ for (const lang of ['de', 'en', 'tr']) {
         // Schritt 2: Uebungsfrage mit Autovervollstaendigung
         await page.locator('#tu-next').click();
         const inp = page.locator('#tu-input'); await expect(inp).toBeVisible();
-        await expect(page.locator('#tu-next')).toBeDisabled();                   // erst nach der Antwort
         await inp.fill(''); await inp.pressSequentially('cre', { delay: 60 });
         const item = page.locator('.mg-ac-item', { hasText: /creeper/i }).first();
         await expect(item, 'Autovervollstaendigung "cre" -> Creeper').toBeVisible({ timeout: 8000 });
         await item.click();
         await expect(page.locator('#tu-fb')).toHaveClass(/ok/, { timeout: 5000 });
-        await expect(page.locator('#tu-next')).toBeEnabled();
         // Esc beendet und setzt das Flag
         await page.keyboard.press('Escape');
         await expect(tut).toBeHidden();
@@ -65,11 +80,18 @@ for (const lang of ['de', 'en', 'tr']) {
         // "Wie spielt man?" oeffnet erneut
         await page.locator('#play-how').click();
         await expect(page.locator('#mg-tutorial.open')).toBeVisible();
-        await page.locator('#tu-skip').click();
+        await page.locator('#tu-skip, #tu-close').filter({ visible: true }).first().click();
         await expect(page.locator('#mg-tutorial.open')).toHaveCount(0);
+        // Links frei waehlbar; die Beispiele melden nichts an den Server
+        const posts = []; page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/api/')) posts.push(r.url()); });
+        await page.locator('#play-how').click();
+        await pick(page, 10);
+        await expect(page.locator('.tu-body .tf-btn')).toHaveCount(2);
+        await page.keyboard.press('Escape');
         // Kompletter Durchlauf: je Schritt das Beispiel antippen, "Weiter" bleibt sichtbar
         await page.locator('#play-how').click();
         await walk(page, vp);
+        expect(posts.filter((u) => /stats|ranked|report|profile/.test(u)), 'Beispiele rein lokal').toEqual([]);
         await page.locator('#tu-menu').click();
         await expect(page.locator('#mg-tutorial.open')).toHaveCount(0);
         expect(await page.evaluate(() => !!document.fullscreenElement)).toBe(false);

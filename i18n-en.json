@@ -1540,7 +1540,6 @@
  "Einladungslink teilen": "Share invite link",
  "Dieser Einladungslink ist ungültig.": "This invite link is invalid.",
  "Du wurdest eingeladen. Gib deinen Namen ein und tippe auf „Beitreten“.": "You have been invited. Enter your name and tap “Join”.",
- "Der Server wacht gerade auf. Das kann bis zu einer Minute dauern.": "The server is just waking up. This can take up to a minute.",
  "Dieser Raum wurde nicht gefunden. Vielleicht ist er schon geschlossen.": "This room was not found. It may already be closed.",
  "Dieser Raum ist gerade voll.": "This room is full right now.",
  "Dieser Raum braucht ein Passwort. Frag die Person, die dich eingeladen hat.": "This room needs a password. Ask the person who invited you.",
@@ -1556,5 +1555,13 @@
  "Zahl {n}": "Number {n}",
  "Auswahl {n}": "Choice {n}",
  "ODER {n}": "OR {n}",
- "und": "and"
+ "und": "and",
+ "Frage 1 / 5": "Question 1 / 5",
+ "Frage 1 / 10": "Question 1 / 10",
+ "Tippe unten auf die Bretter und dann auf vier Felder im Quadrat.": "Tap the planks below, then four slots forming a square.",
+ "Herzen": "hearts",
+ "Nicht ganz: Es sind 10 Herzen.": "Not quite: it is 10 hearts.",
+ "Ein Joker ist verbraucht, der Tipp war kostenlos.": "One joker is used up, the hint was free.",
+ "Nicht ganz: Der Enderman ist höher.": "Not quite: the Enderman is taller.",
+ "Noch nicht: vier Bretter als Quadrat, sonst nichts.": "Not yet: four planks as a square, nothing else."
 }

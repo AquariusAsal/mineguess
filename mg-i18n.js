@@ -107,7 +107,7 @@
     if (after.nodeValue && BRAND.test(after.nodeValue)) brandWrap(after);
   }
   function doAttrs(el) {
-    if (!el.getAttribute) return;
+    if (!ready || !el.getAttribute) return;   // vor dem Woerterbuch nichts pruefen (sonst gelten uebersetzte Attribute als fehlend)
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i], v = el.getAttribute(a); if (!v) continue;
       var key = '__mgi_' + a; if (el[key] === v) continue;

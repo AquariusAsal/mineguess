@@ -1,7 +1,7 @@
 // MineGuess Service Worker — Offline Support
 // Version bei jedem Deploy erhöhen. HTML/JS/CSS/JSON: network-first (frische Deploys),
 // Bilder/Fonts: cache-first. Socket.io und Firebase werden nie abgefangen.
-const CACHE = 'mineguess-v360';
+const CACHE = 'mineguess-v364';
 // ASSETS_START (generiert von tools/gen-sw-assets.js)
 const ASSETS = [
   "/",
@@ -15,7 +15,6 @@ const ASSETS = [
   "/mg-consent.js",
   "/mg-presence.js",
   "/mg-share.js",
-  "/mg-wake.js",
   "/mg-audio.js",
   "/mg-spotify.js",
   "/spotify-config.js",
@@ -131,7 +130,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;                 // Firebase, Google Fonts etc. unberührt
   if (url.pathname.startsWith('/socket.io/')) return;              // Echtzeit nie cachen
   if (url.pathname.includes('firebase-config')) return;
-  if (url.pathname === '/health') return;                          // Kaltstart-Hinweis braucht die echte Antwort
+  if (url.pathname === '/health') return;                          // Serverstatus nie aus dem Cache
   if (url.pathname === '/api/presence') return;                    // Live-Zahlen nie aus dem Cache (offline = keine Anzeige)
   if (url.pathname.startsWith('/api/admin/') || url.pathname === '/api/room-info' || url.pathname === '/api/question-stats') return;   // Admin-Daten nie speichern, Rest immer frisch
 
