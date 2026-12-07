@@ -54,6 +54,15 @@ h2.sec { font-family:var(--font-px); font-size:clamp(1.3rem,4vw,1.9rem); line-he
 @media (prefers-reduced-motion: reduce) { .hero-scene.mg-scene { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(15,17,20,.45); } }
 [data-motion="reduce"] .hero-scene.mg-scene, .no-blur .hero-scene.mg-scene { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(15,17,20,.45); }
 .hero-note { margin-top:18px; font-size:.82rem; color:var(--muted2); }
+.hero .hero-note { margin-bottom:0; }
+.mg-latest { display:flex; flex-direction:column; gap:3px; margin-top:16px; padding:10px 12px; text-decoration:none; color:var(--text); background:var(--bg1); border:2px solid var(--border2); box-shadow:inset 0 -3px 0 rgba(0,0,0,.28); border-radius:var(--r); }
+.mg-latest[hidden] { display:none; }
+.mg-latest:hover { border-color:var(--green); }
+.mgl-head { font-size:.75rem; color:var(--muted); }
+.mgl-head::before { content:"Latest update · "; }
+.mgl-title { color:var(--green); font-size:.95rem; line-height:1.35; }
+.mgl-excerpt { font-size:.84rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mgl-more { font-size:.82rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 
 /* Modi als Bildkarten (gedimmte Block-Textur als Kopfbereich) */
 .modes { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
@@ -179,6 +188,12 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
           <a class="btn btn-xl" href="multiplayer.html">Multiplayer</a>
         </div>
         <p class="hero-note">Kostenlos, ohne Anmeldung spielbar.</p>
+        <a class="mg-latest" id="mg-latest" href="news.html" lang="en" translate="no" hidden>
+          <span class="mgl-head mgl-date"></span>
+          <strong class="mgl-title"></strong>
+          <span class="mgl-excerpt"></span>
+          <span class="mgl-more">Click to read more</span>
+        </a>
       </div>
       <div class="hero-wrap"><div class="hero-scene mg-scene-host" id="hero-scene" role="img" aria-label="Spielfiguren stehen um einen Tisch mit einer Glocke"></div><button type="button" class="btn hero-bell" id="hero-bell">Glocke läuten</button></div>
     </div>
@@ -337,6 +352,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
 <script src="mg-settings.js"></script>
 <script src="mg-tutorial.js"></script>
 <script src="mg-report.js"></script>
+<script src="mg-latest.js"></script>
 <script>
   try { var cn = navigator.connection; if (cn && cn.saveData) document.documentElement.classList.add('no-blur'); } catch (e) {}
   MGSkin.mountChip(document.getElementById('nav-chip'), { className: 'compact', label: 'Profil', onClick: function () { location.href = 'game.html#profil'; } });
