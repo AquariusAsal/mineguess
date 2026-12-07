@@ -181,13 +181,24 @@
     if (vis && !on && !auto && ls('mg_view') === 'fpv' && scene()) { auto = true; enter(false); }
     if (!vis) auto = false;
   }
+  // Handy: Ich-Ansicht- und Emote-Knopf stehen in einer eigenen Zeile unter der Eingabe statt fest ueber "Antworten"/"Melden"
+  function dock() {
+    var d = document.getElementById('mg-fab-dock'); if (!d) return;
+    var use = global.innerWidth <= 640 && !document.body.classList.contains('fpv-on') && !!d.parentNode.offsetParent;
+    [btn, document.querySelector('.mge-fab')].forEach(function (el) {
+      if (!el) return;
+      var to = use ? d : document.body;
+      if (el.parentNode !== to) to.appendChild(el);
+      el.classList.toggle('docked', use);
+    });
+  }
   function init(o) {
     cfg = o || {};
     if (!btn) {
       btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fpv-btn'; btn.hidden = true;
       btn.addEventListener('click', function () { toggle(true); });
       document.body.appendChild(btn);
-      setInterval(update, 150);
+      setInterval(function () { update(); dock(); }, 150);
     }
     update();
   }

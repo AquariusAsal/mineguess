@@ -449,8 +449,7 @@
       bellLip: R.buffer(boxVerts(8, 2, 8, 0, 13, 0, 32, 32)),
       book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] })),
       tItemFlat: R.buffer(plainBox(5, 0.3, 5, { all: [0, 0, 1, 1] })),
-      tItemUp: R.buffer(plainBox(8, 8, 0.3, { all: [0, 0, 1, 1] })),
-      house: R.buffer(plainBox(24, 18, 0.2, { all: [0, 0, 1, 1] }))
+      tItemUp: R.buffer(plainBox(8, 8, 0.3, { all: [0, 0, 1, 1] }))
     };
     this.tex = { top: null, side: null };
     function img(src, key) {
@@ -769,25 +768,6 @@
     var m = {}; (ids || []).forEach(function (i) { m[i] = 1; }); this.locked = m; this.needsRender = true;
   };
   // Items auf dem Tisch (4 Draw-Calls): Karte, Buch (blaettert bei neuer Frage), Kompass (dreht sich kurz), Totem (leuchtet bei Totem-Event). Niedrige Grafikstufe: aus; reduzierte Animation: statisch.
-  // Spielerhaus als kleines Diorama (ein Billboard hinter der Figur, 1 Draw-Call je Haus). house = {v:1, layers}; null/leer = entfernen. Bei niedriger Stufe aus.
-  Scene.prototype.setHouse = function (id, house) {
-    var self = this, f = this.figs[id]; this.houses = this.houses || {};
-    if (!house || !house.layers || !global.MGHouse || !this.R) { delete this.houses[id]; return; }
-    var sig = JSON.stringify(house.layers); if (this.houses[id] && this.houses[id].sig === sig) return;
-    var R = this.R, rec = this.houses[id] = { sig: sig, tex: null };
-    function up(cv) { if (self.houses[id] !== rec) return; if (rec.tex) { try { R.gl.deleteTexture(rec.tex); } catch (e) {} } rec.tex = R.texFromCanvas(cv); self.needsRender = true; }
-    up(MGHouse.canvasFor(house, up));
-  };
-  Scene.prototype.drawHouses = function () {
-    if (!this.houses || this.gfxLevel() >= 2 || this.preview) return;
-    var self = this, R = this.R, th = this.eye ? Math.atan2(this.eye[0], this.eye[2]) : 0;
-    Object.keys(this.houses).forEach(function (id) {
-      var h = self.houses[id], f = self.figs[id]; if (!h || !h.tex || !f) return;
-      if ((self.fpvK || 0) > 0.5 && id === self.fpvId) return;   // eigenes Haus liegt in der Ich-Ansicht hinter der Kamera
-      var d = Math.sqrt(f.x * f.x + f.z * f.z) || 1, ux = f.x / d, uz = f.z / d, off = (self.solo ? 0 : 1) * 14 + 16;
-      R.draw(self.geo.house, M.mul(M.t(f.x + ux * off, 12, f.z + uz * off), M.ry(th)), h.tex, [1, 1, 1]);
-    });
-  };
   Scene.prototype.totemGlow = function () { this.totemT0 = performance.now(); this.needsRender = true; if (this.wake) this.wake(); };
   Scene.prototype.drawTableItems = function (tsc) {
     if (this.gfxLevel() >= 2 || this.preview) return;
@@ -929,7 +909,7 @@
       R.draw(this.geo.table, M.mul(M.t(0, 13, 0), M.s(tsc, 1, tsc)), top, tint);
       var lx = [-9 * tsc, 9 * tsc], lz = [-9 * tsc, 9 * tsc];
       for (i = 0; i < 4; i++) R.draw(this.geo.leg, M.t(lx[i & 1], 6, lz[i >> 1]), side, this.tex.side ? [1, 1, 1] : [0.55, 0.45, 0.22]);
-      this.drawHouses();   // Tisch-Items (Karte, Buch, Kompass, Totem) auf Wunsch des Auftraggebers entfernt: Tischplatte bleibt frei
+      // Tisch-Items (Karte, Buch, Kompass, Totem) auf Wunsch des Auftraggebers entfernt: Tischplatte bleibt frei
       if (this.solo) {
         /* Tischplatte bleibt frei */
       } else {
@@ -1058,7 +1038,7 @@
       buzz: function (id) { s.buzz(id); }, think: function (id, on) { s.think(id, on); },
       say: function (id, t, k) { s.say(id, t, k); }, clearBubble: function (id) { s.clearBubble(id); },
       react: function (id, k) { s.react(id, k); }, setLocked: function (ids) { s.setLocked(ids); },
-      resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setHouse: function (i, h) { s.setHouse(i, h); }, setMyId: function (id) { s.myId = id; },
+      resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setMyId: function (id) { s.myId = id; },
       playEmote: function (id, e) { s.playEmote(id, e); }, setFpv: function (on, id) { s.setFpv(on, id); }, setLook: function (id, y, p) { s.setLook(id, y, p); }, setBiome: function (n) { s.setBiome(n); }, get stats() { return s.R ? { calls: s.R.calls || 0, tris: Math.round(s.R.tris || 0), gfx: s.gfxLevel() } : null; }, setGfx: function (q) { s.setGfx(q); }, get fps() { return s._fpsAvg || 0; }, get gfx() { return s.gfxLevel(); }, get fpvYaw() { return s.fpvYaw || 0; }, get fpvPitch() { return s.fpvPitch == null ? -0.36 : s.fpvPitch; }, fpvLook: function (a, b) { s.fpvLook(a, b); }, get fpvOn() { return !!s.fpvOn; }, get fpvAmount() { return s.fpvK || 0; }, get figs() { return s.figs; },
       isGL: function () { return !!s.R; }, setViewYaw: function (v) { s.viewYaw = v; s.needsRender = true; s.wake(); }, destroy: function () { s.destroy(); }
     };

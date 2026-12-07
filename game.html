@@ -1352,7 +1352,6 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script src="mg-rounds.js"></script>
 <script src="mg-social.js"></script>
 <script src="mg-social2.js"></script>
-<script src="mg-house.js"></script>
   <script src="mg-icons.js"></script>
   <script src="mg-iso.js"></script>
   <script src="mg-audio.js"></script>
@@ -1706,6 +1705,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <div class="input-area" id="input-area">
     <!-- dynamically filled -->
   </div>
+  <div class="mg-fab-dock" id="mg-fab-dock"></div>
   <div class="hint-area" style="position:relative">
     <button class="report-btn" id="report-btn" onclick="openReport()" title="Frage melden" aria-label="Frage melden"><img class="mc-icon" src="assets/mc/item/writable_book.png" width="20" height="20" alt="" style="vertical-align:-4px;margin-right:4px">Melden</button>
     <div class="joker-row">
@@ -1920,8 +1920,19 @@ function updateStatsDisplay() {
 }
 
 // ── Feedback logic ───────────────────────────────────────────────────────────
+// Antwortsprachen: DE und TR akzeptieren auch englische Namen, EN nur englische (Auswahlfragen und Zahlen unveraendert)
+function checkByLang(q, userAnswer) {
+  const lang = (window.MGQ && MGQ.lang) || 'de';
+  if (q.type === 'number' || Array.isArray(q.choices)) return MGAnswer.check(q, userAnswer);
+  if (lang === 'en' && q.en && q.en.answer) return MGAnswer.check({ type: q.type, answer: q.en.answer, acceptedAnswers: q.en.acceptedAnswers }, userAnswer);
+  // TR: nur tuerkische und englische Namen
+  const r = (lang === 'tr' && q.tr && q.tr.answer) ? MGAnswer.check({ type: q.type, answer: q.tr.answer, tr: q.tr }, userAnswer) : MGAnswer.check(q, userAnswer);
+  const de = (!r.correct && lang !== 'en' && window.MGAc) ? MGAc.native(userAnswer) : null;
+  if (de) { const r2 = MGAnswer.check(q, de); if (r2.correct) return r2; }
+  return r;
+}
 function getFeedback(q, userAnswer) {
-  const r = MGAnswer.check(q, userAnswer);
+  const r = checkByLang(q, userAnswer);
   if (!r.valid) {
     return { correct: false, invalid: true, arrow: MGIcon.html('px.ask', 16), cls: 'fb-wrong',
              text: q.type === 'number' ? 'Bitte eine Zahl eingeben' : 'Bitte eine Antwort eingeben' };
@@ -4131,7 +4142,6 @@ if ('serviceWorker' in navigator) {
     try { scene = MGScene.create(host, { solo: true }); scene.setPlayers(players()); } catch (e) { scene = null; }
     if (scene && window.MGEmote) MGEmote.init({ getScene: () => scene, selfId: () => 'player', solo: true });   // Emote-Rad (Taste B): nur die eigene Figur
     window.addEventListener('mg-skin-change', function () { if (scene) scene.setPlayers(players()); });
-    if (scene && window.MGHouse) MGHouse.loadOwn(function (h) { try { if (scene) scene.setHouse('player', h); } catch (e) {} });   // eigenes Spielerhaus hinter der Figur (nur angemeldet, nur wenn vorhanden)
     return scene;
   }
   var _load = window.loadNextQuestion;

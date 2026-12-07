@@ -94,7 +94,6 @@
     var p = NAMES && NAMES[name];
     if (FIX[name]) return FIX[name];
     if (p) { p = String(p).replace(/.png$/, ''); var m = /^block[/](.+)_door_top$/.exec(p); if (m) return 'item/' + m[1] + '_door'; m = /^block[/](.+)_pane_top$/.exec(p); if (m) return 'block/' + m[1]; return p; }
-    if (p) return String(p).replace(/.png$/, '');
     return forName(name, enName) || 'item/barrier';
   }
   /** Item-Bild als HTML (gleiche 3D-/Flach-Regel wie ueberall: data-iso-label -> mg-iso.js); leer, wenn es keine Textur gibt */

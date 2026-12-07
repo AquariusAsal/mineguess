@@ -189,3 +189,31 @@ test('12 Monate: Server loescht beim Start und beim Auslesen (Datei-Speicher)', 
     assert.deepStrictEqual(j.reports.map((r) => r.id), ['cccccccccc']);
   } finally { S.stop(); }
 });
+
+test('Haus-Altdaten: nur house/visibility.house verschwinden, Rest identisch; zweiter Lauf und defekte Datei schreiben nichts', async () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const { startServer } = require('./helpers.js');
+  const { stripHouseData } = require('../lib/privacy.js');
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rest = {
+    aaaaaaaaaa: { pid: 'aaaaaaaaaa', key: 'g:eins', name: 'eins', friends: ['bbbbbbbbbb'], incoming: [], outgoing: [], blocked: [], visibility: { header: 'public', feed: 'private' }, stats: { answered: 3 }, badges: ['x'], hunter: 2 },
+    bbbbbbbbbb: { pid: 'bbbbbbbbbb', key: 'g:zwei', name: 'zwei', friends: ['aaaaaaaaaa'], incoming: [], outgoing: [], blocked: [], visibility: { header: 'private' } },
+    cccccccccc: { pid: 'cccccccccc', key: 'g:drei', name: 'drei', friends: [], incoming: [], outgoing: [], blocked: [] },
+  };
+  const old = JSON.parse(JSON.stringify(rest));
+  old.aaaaaaaaaa.house = { v: 1, layers: [] }; old.aaaaaaaaaa.visibility.house = 'friends'; old.bbbbbbbbbb.visibility.house = 'private';
+  assert.strictEqual(stripHouseData(JSON.parse(JSON.stringify(rest))), 0);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-haus-')), file = path.join(dir, 'profiles.json');
+  const run = async () => { const S = await startServer({ DATA_DIR: dir }); await wait(2800); S.stop(); await wait(200); };
+  fs.writeFileSync(file, JSON.stringify(old));
+  await run();
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, 'utf8')), rest);
+  // nichts zu entfernen: Datei bleibt Byte fuer Byte (kein Schreibzugriff)
+  const pretty = JSON.stringify(rest, null, 2); fs.writeFileSync(file, pretty);
+  await run();
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), pretty);
+  // nicht lesbare Datei: wird nicht mit leerem Stand ueberschrieben
+  fs.writeFileSync(file, '{"kaputt":');
+  await run();
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), '{"kaputt":');
+});

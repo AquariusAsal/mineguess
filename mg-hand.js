@@ -7,7 +7,8 @@
    Die Spiellogik reagiert sofort; die Hand folgt nur visuell. "Animationen reduzieren": statische Hand an der Ruheposition. */
 (function (global) {
   'use strict';
-  var S = 10;                                     // Pixel je Skin-Pixel (Arm 48 px breit)
+  var S = 10;                                     // Pixel je Skin-Pixel (Arm 40 px breit; auf dem Handy 6)
+  function narrow() { return (global.innerWidth || 1000) < 600; }
   var STEVE = 'assets/mc/entity/player/wide/steve.png', ALEX = 'assets/mc/entity/player/slim/alex.png';
   var root = null, posEl = null, bobEl = null, tiltEl = null, armEl = null, slvEl = null, itemEl = null;
   var anchor = null, rest = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, tgt = { x: 0, y: 0 };
@@ -39,14 +40,36 @@
   function resolveSkin() {
     var ch = (global.MGSkin && global.MGSkin.getCharacter && global.MGSkin.getCharacter()) || 'steve';
     var custom = global.MGSkin && global.MGSkin.get ? global.MGSkin.get() : null;
-    var def = ch === 'alex' ? ALEX : STEVE, key = (custom || def) + '|' + ch;
+    S = narrow() ? 6 : 10;
+    var def = ch === 'alex' ? ALEX : STEVE, key = (custom || def) + '|' + ch + '|' + S;
     if (key === skinKey) return;
     skinKey = key;
     build(def, ch === 'alex');                       // sofort Standardfigur, dann ggf. eigener (geprueft)
     if (custom && global.MGScene && global.MGScene.loadSkin) {
-      global.MGScene.loadSkin(custom).then(function (s) { if (skinKey === key) build(custom, !!s.slim); },
+      global.MGScene.loadSkin(custom).then(function (s) { return square(custom, !!s.slim).then(function (src) { if (skinKey === key) build(src, !!s.slim); }); }).catch(
         function (err) { try { console.warn('[MineGuess] Hand: eigener Skin verworfen (' + ((err && err.message) || '?') + '), Standardfigur wird gezeigt.'); } catch (e) {} });
     }
+  }
+
+  // Eigener Skin fuer die CSS-Flaechen: immer quadratisch (alte 64x32-Skins wuerden sonst auf 64x64 gestreckt und zeigen Pixelsalat),
+  // Arm-Grundschicht muss weitgehend deckend sein (sonst bleibt Steve/Alex)
+  function square(url, slim) {
+    return new Promise(function (res, rej) {
+      var im = new Image(); im.crossOrigin = 'anonymous';
+      im.onerror = function () { rej(new Error('image')); };
+      im.onload = function () {
+        try {
+          var n = im.naturalWidth, k = n / 64, c = document.createElement('canvas'); c.width = c.height = n;
+          var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          var d = x.getImageData(40 * k, 20 * k, (slim ? 14 : 16) * k, 12 * k).data, solid = 0;
+          for (var i = 3; i < d.length; i += 4) if (d[i] > 200) solid++;
+          if (solid < d.length / 4 * 0.9) return rej(new Error('arm transparent'));
+          if (im.naturalHeight < n) x.clearRect(0, n / 2, n, n / 2);   // altes Format: keine Aermelschicht
+          res(c.toDataURL('image/png'));
+        } catch (e) { rej(e); }
+      };
+      im.src = url;
+    });
   }
 
   function ensure() {
@@ -56,7 +79,7 @@
     document.body.appendChild(root);
     posEl = root.querySelector('.mgh-pos'); bobEl = root.querySelector('.mgh-bob'); tiltEl = root.querySelector('.mgh-tilt');
     armEl = root.querySelectorAll('.mgh-arm')[0]; slvEl = root.querySelector('.mgh-sleeve'); itemEl = root.querySelector('.mgh-item');
-    global.addEventListener('resize', measure); global.addEventListener('scroll', measure, { passive: true });
+    global.addEventListener('resize', function () { if (root && !root.hidden) resolveSkin(); measure(); }); global.addEventListener('scroll', measure, { passive: true });
     global.addEventListener('mg-skin-change', function () { skinKey = ''; if (root && !root.hidden) resolveSkin(); });
   }
   function draw() {
@@ -67,7 +90,9 @@
     if (!root || root.hidden || !anchor) return;
     if (!anchor.isConnected) { hide(); return; }
     var r = anchor.getBoundingClientRect();
-    rest = { x: r.right - 34, y: r.bottom - 70 };
+    // Ruheposition: am rechten unteren Rand des Rasters, aber so weit innen, dass der Arm nicht aus dem Bild ragt
+    var reach = S * 14;
+    rest = { x: Math.min(r.right - 34, (global.innerWidth || 1000) - reach), y: r.bottom - (narrow() ? 46 : 70) };
     if (!active) { tgt = { x: rest.x, y: rest.y }; if (!raf) { cur = { x: tgt.x, y: tgt.y }; lean = baseLean; draw(); } }
   }
   function tick(t) {
@@ -99,6 +124,7 @@
     ensure(); root.hidden = false; if (a) anchor = a;
     resolveSkin(); active = false; measure();
     cur = { x: rest.x, y: rest.y }; tgt = { x: rest.x, y: rest.y }; draw(); idle();
+    setTimeout(measure, 350); setTimeout(measure, 1200);   // Layout verschiebt sich noch (Bilder, Szene): Ruheposition nachziehen
   }
   function hide() { if (root) root.hidden = true; active = false; clearTimeout(relT); }
   function idle() { if (!root) return; baseLean = -52; active = false; clearTimeout(relT); bobEl.classList.toggle('on', !reduced()); go(rest.x, rest.y); }

@@ -487,6 +487,7 @@
     </div>
 
     <div class="feedback-box" id="feedback-box" role="status" aria-live="polite"></div>
+    <div class="mg-fab-dock" id="mg-fab-dock"></div>
   </div>
 
   <div class="card" id="result-panel" style="margin-top:14px">
@@ -877,7 +878,6 @@ socket.on('room_state', ({ players, phase, lockedOut, currentBuzzer, readyCount,
     const old = roster[p.id] || {};
     const keepSkin = old.skin && (!p.skinId || p.skinId === old.skinId) ? old.skin : (p.skin || null);
     roster[p.id] = Object.assign({}, old, p, { skin: keepSkin });
-    if (p.house === undefined) delete roster[p.id].house;   // Haus nicht mehr sichtbar (Widerruf): altes Haus nicht behalten
   });
   Object.keys(roster).forEach(id => { if (!(players || []).some(p => p.id === id)) delete roster[id]; });
   syncRoster();
@@ -1359,13 +1359,11 @@ let scene = null, sceneSig = '', lastTyping = 0, lastGiven = {}, lastBuzz = { id
 function sceneInit() {
   if (scene || !window.MGScene || !el('mp-scene')) return;
   try { scene = MGScene.create(el('mp-scene'), { myId }); } catch (e) { scene = null; }
-  if (scene && window.MGHouse) MGHouse.loadOwn((h) => { try { if (scene) scene.setHouse(myId, h); } catch (e) {} });
   if (scene && window.MGEmote) MGEmote.init({ getScene: () => scene, selfId: () => myId, send: (id) => socket.emit('emote', { id }), enabled: () => !mpSettings || mpSettings.emotes !== 'off', solo: false });
   if (scene && window.MGFpv) MGFpv.init({ mode: 'mp', sceneId: 'mp-scene', getScene: () => scene, id: () => myId, canUse: () => !!mpSettings && (mpSettings.fpv === 'allowed' || mpSettings.fpv === 'all'), onChange: (on) => socket.emit('fpv_respond', { accept: !!on }), sendPose: (y, p) => socket.emit('pose', { yaw: y, pitch: p }) });
 }
 function sceneSync() {
   if (!scene) return;
-  try { Object.values(roster).forEach(p => { if (scene.setHouse && (p.house !== undefined || p.id !== myId)) scene.setHouse(p.id, p.house || null); }); } catch (e) {}   // Haeuser der Mitspieler: optionales Feld players[].house (nur bei erlaubter Sichtbarkeit)
   scene.setMyId && scene.setMyId(myId);
   const list = Object.values(roster).map(p => ({ id: p.id, name: p.name, skin: p.skin, character: p.character, connected: p.connected !== false }));
   const sig = JSON.stringify(list.map(p => [p.id, p.name, p.character, p.connected, p.skin ? p.skin.length : 0]));
@@ -1725,7 +1723,6 @@ requestPublicRooms();
 </script>
 <script src="mg-craft-build.js"></script>
 <script src="mg-mp2.js"></script>
-<script src="mg-house.js"></script>
 <script>
 (function(){
   var b = document.getElementById('scene-toggle'); if (!b) return;

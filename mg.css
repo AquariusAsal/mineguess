@@ -1131,3 +1131,14 @@ body.fpv-on #game-wrapper main.fpv-map .rounds-btn { display:none; }
 body.fpv-on #game-wrapper main.fpv-map .choice-btn { min-height:38px; font-size:.82rem; }
 body.fpv-on #game-wrapper main.fpv-map { overflow-y:auto; }
 @media (max-width:700px) { body.fpv-on #game-wrapper main.fpv-map { width:min(360px,92vw); max-height:46vh; } body.fpv-on #game-wrapper main.fpv-map #ch-seed, body.fpv-on #game-wrapper main.fpv-map .hc-bar span:has(#ch-seed) { display:none; } }
+/* Englischer Zweitname in den Vorschlaegen (DE/TR) */
+.mg-ac-en, .cb-en { color:var(--muted); font-size:.85em; margin-left:4px; overflow-wrap:anywhere; }
+/* Handy: die Frage steht direkt unter der Szene, die Frage-Sprechblase verdeckte Koepfe und Oberkoerper */
+@media (max-width:600px) { .mg-scene .mg-bubble.ask { display:none; } .mg-scene.solo .mg-bubble { font-size:.7rem; padding:3px 8px; line-height:1.2; } }
+/* Handy: Szenen-Knoepfe im Seitenfluss (mg-fpv.js dock), verdecken nichts mehr */
+.mg-fab-dock { display:flex; justify-content:center; gap:14px; }
+.mg-fab-dock:not(:empty) { margin:10px 0 4px; }
+.fpv-btn.docked, .mge-fab.docked { position:static !important; flex:none; margin:0; }
+/* Kategorie-Chip: Icon klein, mit Abstand zum Text */
+.category-pill#category-pill, .category-pill#q-category { gap:7px; }
+.category-pill#category-pill .mc-icon, .category-pill#q-category .mc-icon { width:18px; height:18px; flex:none; margin:0; object-fit:contain; }

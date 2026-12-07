@@ -29,7 +29,8 @@
       return arr;
     }).then(function (arr) {
       catalog = arr.map(function (it) {
-        var names = [it.de, it.en, it.tr].concat(it.aliases || []);
+        // Suchnamen je Spielsprache: DE = deutsch + englisch, TR = tuerkisch + englisch, EN = nur englisch
+        var l = lang(), names = l === 'en' ? [it.en] : (l === 'tr' ? [it.tr, it.en] : [it.de, it.en].concat(it.aliases || []));
         return { key: it.key, de: it.de || it.en || it.key, en: it.en || '', tr: it.tr || '', icon: String(it.icon || '').replace(/\.png$/, ''), f: names.map(fold).filter(Boolean), fd: fold(it.de) };
       });
       catalog.forEach(function (it) { byKey[it.key] = it; });
@@ -199,7 +200,7 @@
       results = list; activeOpt = list.length ? 0 : -1;
       resEl.hidden = !list.length && !qEl.value.trim();
       resEl.innerHTML = list.map(function (it, i) {
-        return '<button type="button" role="option" class="cb-opt' + (i === 0 ? ' on' : '') + '" id="cb-o' + i + '" data-k="' + esc(it.key) + '" aria-selected="' + (i === 0) + '">' + img(it.key, 'cb-mini', 28) + '<span>' + esc(dispName(it)) + '</span></button>';
+        return '<button type="button" role="option" class="cb-opt' + (i === 0 ? ' on' : '') + '" id="cb-o' + i + '" data-k="' + esc(it.key) + '" aria-selected="' + (i === 0) + '">' + img(it.key, 'cb-mini', 28) + '<span>' + esc(dispName(it)) + (lang() !== 'en' && it.en && it.en !== dispName(it) ? ' <small class="cb-en" translate="no">· ' + esc(it.en) + '</small>' : '') + '</span></button>';
       }).join('') || (qEl.value.trim() ? '<div class="cb-none">Keine Zutat gefunden</div>' : '');
       resEl.hidden = !resEl.innerHTML;
       qEl.setAttribute('aria-expanded', String(!resEl.hidden));

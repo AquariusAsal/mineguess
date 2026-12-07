@@ -1,20 +1,20 @@
 /* MineGuess isometrische Item-Icons (Stufen, Treppen, Zaeune, Zauntore, Mauern, Falltueren, Druckplatten, Knoepfe, Teppiche und Bloecke mit Seitenansicht).
    Aus den vorhandenen offiziellen Texturen (assets/mc/block/*.png) mit Seitenschattierung per Canvas 2D gerendert, einmal je Name, als dataURL gecacht
-   (Speicher + localStorage mg_iso_v1). Rendern nur bei Bedarf (kein Frame-Loop). Fallback bei jedem Fehler: das bisherige flache Icon.
+   (Speicher + localStorage mg_iso_v2; Fehlschlaege werden NICHT dauerhaft gemerkt). Rendern nur bei Bedarf (kein Frame-Loop). Fallback bei jedem Fehler: das bisherige flache Icon.
    Einbindung: <img data-iso-label="Quarzstufe"> oder MGIso.attach(img, 'Quarzstufe'). Modelltyp aus dem deutschen Namen (Muster) bzw. aus
    assets/mc/models.json ({ "Name": { "m": "slab_bottom", "t": "block/x" } }), falls vorhanden.
    Textur-Zuordnung: Pfad des flachen Icons aus MGIcon.forLabel(name). Vorhandene Texturen werden nie veraendert. */
 (function (global) {
   'use strict';
-  var BASE = 'assets/mc/', SIZE = 96, KEY = 'mg_iso_v1', cache = {}, pending = {}, imgs = {}, meta = null, metaP = null;
+  var BASE = 'assets/mc/', SIZE = 96, KEY = 'mg_iso_v2', cache = {}, pending = {}, imgs = {}, meta = null, metaP = null;
   try { var st = JSON.parse(localStorage.getItem(KEY) || '{}'); if (st && typeof st === 'object') cache = st; } catch (e) {}
-  function persist() { try { var s = JSON.stringify(cache); if (s.length < 450000) localStorage.setItem(KEY, s); } catch (e) {} }
+  function persist() { try { var s = JSON.stringify(cache, function (k, v) { return v === '' ? undefined : v; }); if (s.length < 450000) localStorage.setItem(KEY, s); } catch (e) {} }
 
-  var blocks = null, catIcon = null, catKey = {};
+  var blocks = null, catIcon = null, catKey = {}, incomplete = false;
   function loadImg(path) {
     if (imgs[path]) return imgs[path];
     if (blocks && path.indexOf('block/') === 0 && !blocks[path.slice(6)]) return (imgs[path] = Promise.resolve(null));   // gibt es nicht: keine Anfrage
-    imgs[path] = new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = BASE + path + '.png'; });
+    imgs[path] = new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { delete imgs[path]; res(null); }; i.src = BASE + path + '.png'; });
     return imgs[path];
   }
   function solid(im) {
@@ -26,6 +26,7 @@
     var get = function (f) { return fetch(BASE + f).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
     metaP = Promise.all([get('models.json'), get('block-list.json'), get('craft-items.json'), (global.MGI18n && MGI18n.lang === 'tr') ? get('craft-items.tr.json') : Promise.resolve(null)]).then(function (r) {
       meta = r[0] || {};
+      if (!r[0] || !r[1] || !r[2]) { metaP = null; incomplete = true; } else incomplete = false;   // Netzfehler: naechstes Mal neu laden
       if (Array.isArray(r[1])) { blocks = {}; r[1].forEach(function (n) { blocks[n] = 1; }); }
       catIcon = {}; if (Array.isArray(r[2])) r[2].forEach(function (it) { if (it && it.de && it.key) catKey[it.de] = it.key; if (it && it.en && it.key) catKey[it.en] = it.key; if (it && it.en && it.icon && /^block[/]/.test(it.icon)) catIcon[it.en] = String(it.icon).replace(/[.]png$/, ''); if (it && it.de && it.icon && /^block[/]/.test(it.icon)) catIcon[it.de] = String(it.icon).replace(/[.]png$/, ''); });
       if (r[3] && r[3].names && Array.isArray(r[2])) r[2].forEach(function (it) { var n = it && r[3].names[it.key]; if (n) { catKey[n] = it.key; if (it.icon && /^block[/]/.test(it.icon)) catIcon[n] = String(it.icon).replace(/[.]png$/, ''); } });   // tuerkische Namen
@@ -58,8 +59,8 @@
     return 'cube';
   }
   var EXTRA = { 'Amboss': 'block/anvil', 'Bruchsteintreppe': 'block/cobblestone', 'Bruchsteinstufe': 'block/cobblestone', 'Bruchsteinmauer': 'block/cobblestone' };
-  // Im Spiel flache Sprites: nie 3D (Tueren, Schilder, Boote, Floesse, Laternen, Ketten, Kerzen, Fackeln, Scheiben, Truhe)
-  var FLAT = /(^|[^l])tür$|schild$|boot$|floß$|laterne$|kette$|kerze$|fackel$|scheibe$|^truhe$|(^|[^a-z])(door|sign|boat|raft|lantern|chain|candle|torch|glass pane|chest)$/i;
+  // Im Spiel flache Sprites: nie 3D (Tueren, Schilder, Boote, Floesse, Laternen, Ketten, Kerzen, Fackeln, Scheiben)
+  var FLAT = /(^|[^l])tür$|schild$|boot$|floß$|laterne$|kette$|kerze$|fackel$|scheibe$|(^|[^a-z])(door|sign|boat|raft|lantern|chain|candle|torch|glass pane)$/i;
   function flatPath(label) {
     if (FLAT.test(label)) return '';
     if (meta && meta[label] && meta[label].t) return meta[label].t;
@@ -68,6 +69,44 @@
     var p = global.MGIcon && MGIcon.forLabel ? MGIcon.forLabel(label, '') : '';
     return (p && p.indexOf('block/') === 0) ? p : '';
   }
+
+  // ── Truhen und Betten: im Spiel eigene Modelle, Texturen aus assets/mc/entity ──
+  var CHEST = [[/^(truhe|chest)$/i, 'normal'], [/^(endertruhe|ender[ _]chest)$/i, 'ender'], [/^(redstone-truhe|trapped[ _]chest)$/i, 'trapped']];
+  function chestKind(s) { for (var i = 0; i < CHEST.length; i++) if (s && CHEST[i][0].test(s)) return CHEST[i][1]; return null; }
+  var BEDS = { Wei\u00df: 'white', Orang: 'orange', Magenta: 'magenta', Hellblau: 'light_blue', Gelb: 'yellow', Hellgr\u00fcn: 'lime', Rosa: 'pink', Grau: 'gray', Hellgrau: 'light_gray', T\u00fcrkis: 'cyan', Violett: 'purple', Blau: 'blue', Braun: 'brown', Gr\u00fcn: 'green', Rot: 'red', Schwarz: 'black' };   // Farbwort vor "Bett"
+  function canvas16(draw) { var c = document.createElement('canvas'); c.width = c.height = 16; var x = c.getContext('2d'); x.imageSmoothingEnabled = false; draw(x); return c; }
+  function chest(im) {
+    // Seitenflaeche: Deckel (5 Zeilen) + Unterteil (9 Zeilen); die Entity-Textur steht auf dem Kopf
+    function side(u, front) {
+      return function (x, ox) {
+        x.save(); x.translate(ox, 7); x.scale(1, -1); x.drawImage(im, u, 14, 14, 5, 0, 0, 14, 5); x.restore();
+        x.save(); x.translate(ox, 16); x.scale(1, -1); x.drawImage(im, u, 33, 14, 9, 0, 0, 14, 9); x.restore();
+        if (front) { x.save(); x.translate(ox + 6, 9); x.scale(1, -1); x.drawImage(im, 1, 1, 2, 4, 0, 0, 2, 4); x.restore(); }
+      };
+    }
+    return { boxes: [[1, 0, 1, 15, 14, 15]], tex: {
+      left: canvas16(function (x) { side(42, true)(x, 1); }), right: canvas16(function (x) { side(28, false)(x, 1); }),
+      top: canvas16(function (x) { x.drawImage(im, 28, 0, 14, 14, 1, 1, 14, 14); }) } };
+  }
+  function bed(im, wood) {
+    // Matratze 8 x 6 x 16 (halber Massstab), Kopfteil hinten
+    var top = canvas16(function (x) { x.drawImage(im, 6, 6, 16, 16, 4, 0, 8, 8); x.drawImage(im, 6, 28, 16, 16, 4, 8, 8, 8); });
+    var long = canvas16(function (x) {
+      [[6, 0], [28, 8]].forEach(function (p) { x.save(); x.translate(p[1], 13); x.rotate(-Math.PI / 2); x.drawImage(im, 0, p[0], 6, 16, 0, 0, 6, 8); x.restore(); });
+    });
+    var end = canvas16(function (x) { x.drawImage(im, 22, 22, 16, 6, 4, 7, 8, 6); });
+    var leg = { top: wood, left: wood, right: wood }, t = { top: top, left: end, right: long };
+    return { boxes: [[4, 0, 0, 6, 3, 2, leg], [10, 0, 0, 12, 3, 2, leg], [4, 0, 14, 6, 3, 16, leg], [10, 0, 14, 12, 3, 16, leg], [4, 3, 0, 12, 9, 16, t]], tex: t };
+  }
+  function special(label) {
+    var ck = catKey[label], c = chestKind(label) || chestKind(ck);
+    if (c) return loadImg('entity/chest/' + c).then(function (im) { return im ? chest(im) : null; });
+    var m = ck && /^(.+)_bed$/.exec(ck), b = /^(?:(.+?)(?:es)? )?Bett$/.exec(label), color = (m && m[1]) || (b && (b[1] ? BEDS[b[1]] : 'red'));
+    if (color) return Promise.all([loadImg('entity/bed/' + color), loadImg('block/oak_planks')]).then(function (r) { return r[0] && r[1] ? bed(r[0], r[1]) : null; });
+    return null;
+  }
+  // Block-Texturen, die im Spiel KEIN voller Wuerfel sind (Pflanzen, Schienen, Gitter, Fackeln, Kerzen, Tueren, Technik-Kleinteile)
+  var NOCUBE = /rail$|allium|amethyst_(cluster|bud)|_bud$|bluet|orchid|mushroom$|fungus$|candle|cake|cobweb|comparator|repeater|conduit|cornflower|dandelion|_door|dragon_egg|end_rod|iron_bars|ladder|^lantern$|soul_lantern|lever|lightning_rod|lilac|lily|tulip|daisy|peony|poppy|rose|sunflower|torch|tripwire|sea_pickle|vine|water|pane|stonecutter|daylight|sculk_sensor|grindstone|sapling|carpet|bell_|lectern|hopper|anvil/;
 
   // ── Rendering ──
   function render(boxes, tex, canvas) {
@@ -81,7 +120,9 @@
     var ox = SIZE / 2 - (bb.x0 + bb.x1) / 2 * k, oy = SIZE / 2 - (bb.y0 + bb.y1) / 2 * k;
     var ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, SIZE, SIZE);
     var order = boxes.slice().sort(function (p, q) { return ((p[0] + p[3]) / 2 + (p[2] + p[5]) / 2 + (p[1] + p[4]) * 0.01) - ((q[0] + q[3]) / 2 + (q[2] + q[5]) / 2 + (q[1] + q[4]) * 0.01); });
+    var all = tex;
     order.forEach(function (bx) {
+      var tex = bx[6] || all;
       var x0 = bx[0], y0 = bx[1], z0 = bx[2], x1 = bx[3], y1 = bx[4], z1 = bx[5];
       function face(img, m, su, sv, sw, sh, shade) {
         if (!img || sw <= 0 || sh <= 0) return;
@@ -99,6 +140,7 @@
 
   function build(label) {
     return Promise.all([loadMeta(), (global.MGIcon && MGIcon.ready) ? MGIcon.ready : Promise.resolve()]).then(function () {
+      var sp = special(label); if (sp) return sp;
       var e = entry(label), m = modelOf(label), T = flatPath(label); if (!T) return null;
       if (e && !FLAT.test(label)) {   // models.json: auch schlichte Wuerfel (Bretter, Wolle, Glas, Keramik) als 3D-Block
         var sd = tp(e.side) || T, tpP = tp(e.top) || sd;
@@ -114,12 +156,12 @@
       if (m !== 'cube') {
         return Promise.all([loadImg(T), loadImg(topP)]).then(function (r) { if (!r[0]) return null; return { boxes: M[m], tex: { top: r[1] || r[0], left: r[0], right: r[0] } }; });
       }
-      // Wuerfel nur, wenn es eine eigene Oberseite oder Vorderseite gibt (sonst bleibt das flache Icon)
+      // Voller Block: Wuerfel, auch wenn alle Seiten gleich sind (wie im Inventar); Nicht-Wuerfel bleiben flach
       var cand = [loadImg(T), loadImg(base + '_top'), loadImg(base + '_front'), loadImg(base + '_side'), loadImg(base)];
       return Promise.all(cand).then(function (r) {
         var self = r[0]; if (!self) return null;
         var top = (/_top$/.test(T) ? self : r[1]), front = /_front$/.test(T) ? self : r[2], side = /_side$/.test(T) ? self : (r[3] || r[4]);
-        if (!top && !front) return null;
+        if (!top && !front) { if (NOCUBE.test(T.slice(6))) return null; if (/glass$/.test(T)) self = solid(self); }
         top = top || side || self; side = side || front || self; front = front || side;
         return { boxes: [[0, 0, 0, 16, 16, 16]], tex: { top: top, left: front, right: side } };
       });
@@ -130,10 +172,10 @@
     if (cache.hasOwnProperty(label)) return Promise.resolve(cache[label] || null);
     if (pending[label]) return pending[label];
     pending[label] = build(label).then(function (def) {
-      if (!def) { cache[label] = ''; return null; }
+      if (!def) { if (incomplete) delete pending[label]; else cache[label] = ''; return null; }
       var cv = document.createElement('canvas'); cv.width = cv.height = SIZE; render(def.boxes, def.tex, cv);
       var u = cv.toDataURL('image/png'); cache[label] = u; persist(); return u;
-    }).catch(function () { return null; });
+    }).catch(function () { delete pending[label]; return null; });
     return pending[label];
   }
   function apply(img) {

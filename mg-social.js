@@ -7,7 +7,7 @@
   var KEY_PT = 'mg_pt', PFX = 'data:image/png;base64,';
   var TITLES = { '': 'Kein Titel', redstone_profi: 'Redstone-Profi', baumeister: 'Baumeister', entdecker: 'Entdecker', sammler: 'Sammler', kampfhase: 'Kampfhase', tueftler: 'Tüftler' };
   var VIS = { private: 'Nur ich', friends: 'Freunde', public: 'Alle' };
-  var AREAS = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Abzeichen', rank: 'Rang', house: 'Haus' };
+  var AREAS = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Abzeichen', rank: 'Rang' };
   var ERR = { rate: 'Bitte kurz warten.', auth: 'Bitte neu anmelden.', token: 'Anmeldung nicht möglich. Spiele einmal Ranked oder lade die Seite neu.', einwilligung: 'Bitte den Haken zur Einwilligung setzen.', existiert: 'Du hast schon ein Profil.',
     name_format: 'Name: 3 bis 16 Zeichen aus a-z, 0-9, _ und -.', name_reserviert: 'Dieser Name ist reserviert.', name_unzulaessig: 'Dieser Name ist nicht erlaubt.', name_vergeben: 'Dieser Name ist schon vergeben.',
     kein_profil: 'Es gibt noch kein Profil.', nicht_gefunden: 'Nicht gefunden. Prüfe den Code.', umbenennen_gesperrt: 'Umbenennen ist nur alle 30 Tage möglich.' };

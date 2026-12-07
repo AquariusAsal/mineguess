@@ -19,7 +19,7 @@ const store      = require('./lib/store.js');
 const { clientIp } = require('./lib/clientip.js');
 const CraftCheck = require('./craft-check.js');
 const { badText } = require('./lib/profiles.js');
-const { redactText, purgeReports } = require('./lib/privacy.js');
+const { redactText, purgeReports, stripHouseData } = require('./lib/privacy.js');
 const PKG        = (() => { try { return require('./package.json'); } catch (e) { return {}; } })();
 
 const app    = express();
@@ -86,19 +86,6 @@ app.get('/api/fact-of-the-day', (req, res) => {
   let q = pool[h % pool.length];
   for (let i = 1; i < pool.length && mod.isBlocked(q.id); i++) q = pool[(h + i) % pool.length];
   res.json({ ok: true, date: day, fact: String(q.funFact), category: q.category, id: q.id });
-});
-// Aenderungen an Profil, Haus, Sichtbarkeit, Freundschaft oder Blockieren: room_state neu an alle Raeume mit angemeldeten Profilen (gebuendelt, Haus-Sichtbarkeit je Empfaenger)
-let houseRefreshTimer = null;
-function refreshProfileRooms() {
-  if (houseRefreshTimer) return;
-  houseRefreshTimer = setTimeout(() => {
-    houseRefreshTimer = null;
-    Object.values(rooms).forEach((r) => { if (!r.dead && Object.values(r.players).some(p => p.connected && ownerPidOf(p))) broadcastLobby(r); });
-  }, 200);
-}
-app.use((req, res, next) => {
-  if (req.method === 'POST' && (req.path.startsWith('/api/profile/') || req.path.startsWith('/api/friends/'))) res.on('finish', () => { if (res.statusCode < 300) refreshProfileRooms(); });
-  next();
 });
 // Admin-Seite (falls vorhanden): nie indexieren, nie im Service-Worker-Cache (tools/gen-sw-assets.js kennt sie nicht)
 app.use((req, res, next) => { if (req.path === '/admin.html') res.set('X-Robots-Tag', 'noindex, nofollow, noarchive'); next(); });
@@ -807,15 +794,6 @@ function passHost(room) {
   if (next) io.to(room.id).emit('host_changed', { hostId: next.id, name: next.name });
 }
 
-// Spielerhaeuser im Raum: nur fuer angemeldete Profile, je Empfaenger einzeln nach Sichtbarkeit (nichts im Raum gespeichert)
-function ownerPidOf(p) { const s = io.sockets.sockets.get(p.id); return s && s.data ? s.data.pid || null : null; }
-function houseRecipients(room) {
-  if (!profilesApi) return null;
-  const owners = Object.values(room.players).filter(p => p.connected).map(p => [p, ownerPidOf(p)]).filter(x => x[1]);
-  if (!owners.length) return null;
-  const P = profilesApi.profiles();
-  return owners.some(x => P[x[1]] && P[x[1]].house) ? owners : null;
-}
 function broadcastLobby(room) {
   const state = {
     players: Object.values(room.players).map(p => publicPlayer(p, room)),
@@ -831,21 +809,7 @@ function broadcastLobby(room) {
     readyCount: room.ready.size,
     totalCount: connectedIds(room).length,
   };
-  const owners = houseRecipients(room);
-  if (!owners) io.to(room.id).emit('room_state', state);
-  else {
-    const members = io.sockets.adapter.rooms.get(room.id) || new Set();
-    members.forEach((sid) => {
-      const ts = io.sockets.sockets.get(sid); if (!ts) return;
-      const viewer = ts.data && ts.data.pid;
-      const players = state.players.map((pp) => {
-        const own = owners.find(x => x[0].id === pp.id); if (!own) return pp;
-        const h = profilesApi.houseFor(viewer, own[1]);
-        return h ? Object.assign({}, pp, { house: h }) : pp;
-      });
-      ts.emit('room_state', Object.assign({}, state, { players }));
-    });
-  }
+  io.to(room.id).emit('room_state', state);
   broadcastPublicRooms();
 }
 
@@ -2109,7 +2073,6 @@ io.on('connection', (socket) => {
     if (!onlinePids.has(p.pid)) onlinePids.set(p.pid, new Set());
     onlinePids.get(p.pid).add(socket.id);
     socket.emit('profile_auth_ok', { pid: p.pid, name: p.name });
-    const hr = getRoom(); if (hr) broadcastLobby(hr);       // Haus/Sichtbarkeit beim naechsten Raum-Update beruecksichtigen
   });
   on('invite_friend', (d) => {
     const deny = (reason) => socket.emit('invite_denied', { reason });
@@ -2183,6 +2146,11 @@ process.on('unhandledRejection', (e) => log('error', 'unhandled_rejection', { er
 const PORT = process.env.PORT || 3000;
 store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social', 'qreview', 'qblocked', 'moderation', 'adminlog'], { ranked: [], reports: [], qstats: {}, runs: {}, profiles: {}, skins: {}, social: {}, qreview: {}, qblocked: {}, moderation: {}, adminlog: [] }).then((kind) => {
   hydrateRanked();
+  // Altdaten der entfernten Funktion Spielerhaus loeschen: nur nach fehlerfreiem Laden und nur wenn etwas da ist (sonst kein Schreibzugriff)
+  if (!store.info().lastError) {
+    const stored = store.get('profiles'), removed = stripHouseData(stored);
+    if (removed) { store.set('profiles', stored); log('info', 'house_data_removed', { profiles: removed }); }
+  }
   // Profile und Freunde (lib/profiles.js): nach dem Laden des Speichers einhaengen; nutzt die signierten Ranked-Tokens zur Anmeldung
   profilesApi = require('./lib/profiles.js').create({ mod, app, express, store, rankedStore, saveRankedSoon, sign: rankedApi.sign, verify: rankedApi.verify, apiAllowed, log, getQuestions: () => allQuestions, categories: { has: (k) => KNOWN_CATEGORIES.has(k) } });
   rankedApi.hooks.onRankUp = (key, d) => profilesApi.social.onRankUp(key, d);

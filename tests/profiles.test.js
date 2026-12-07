@@ -32,7 +32,7 @@ test('Profil: Einwilligung 14+ Pflicht, Token Pflicht, Standard alles privat, ke
   assert.strictEqual((await post(S.url + '/api/profile/create', { token, name: 'Admin', age14: true })).status, 400);
   const a = await post(S.url + '/api/profile/create', { token, name: 'steve_1', age14: true, bio: 'Freitext', email: 'a@b.de' });
   assert.strictEqual(a.status, 200); assert.ok(a.body.pt && a.body.me.friendCode.length === 9);
-  assert.deepStrictEqual(a.body.me.visibility, { header: 'private', stats: 'private', badges: 'private', rank: 'private', feed: 'private', house: 'private' });
+  assert.deepStrictEqual(a.body.me.visibility, { header: 'private', stats: 'private', badges: 'private', rank: 'private', feed: 'private' });
   assert.strictEqual(a.body.me.consent.age14, true); assert.ok(a.body.me.consent.at > 0);
   assert.ok(!('bio' in a.body.me) && !JSON.stringify(a.body.me).includes('a@b.de'));
   assert.strictEqual((await post(S.url + '/api/profile/create', { token, name: 'steve_2', age14: true })).status, 409);       // ein Konto je Schluessel
@@ -257,4 +257,16 @@ test('Rang: MMR-Verlauf (letzte 30 Laeufe) kommt aus der geprueften Rangliste un
   await authPost('/api/profile/update', { visibility: { header: 'public', rank: 'public' } }, pt);
   const v = await get('/api/profile/view?pid=' + pr.body.me.pid, other.body.pt);
   assert.ok(v.body.profile.rank && v.body.profile.rank.history.length === 1 && !('stats' in v.body.profile));
+});
+
+test('Entfernte Funktion Spielerhaus: keine Route, kein Feld; alte Clients mit visibility.house scheitern nicht', async () => {
+  const A = await mk('ohne_haus');
+  const pt = A.body.pt;
+  assert.strictEqual((await authPost('/api/profile/house', { house: null }, pt)).status, 404);
+  assert.strictEqual((await get('/api/profile/house', pt)).status, 404);
+  const u = await authPost('/api/profile/update', { visibility: { header: 'public', house: 'public' } }, pt);
+  assert.strictEqual(u.status, 200);
+  const me = (await get('/api/profile/me', pt)).body.me;
+  assert.strictEqual(me.visibility.header, 'public');
+  assert.ok(!('house' in me) && !('house' in me.visibility));
 });
