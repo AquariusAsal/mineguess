@@ -184,19 +184,21 @@
   }
 
   // ───────────────────────── WebGL ─────────────────────────
-  var VS = 'attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aNor;uniform mat4 uVP;uniform mat4 uM;uniform float uWind;uniform float uTime;' +
-    'varying vec2 vUV;varying float vL;varying vec3 vN;varying vec3 vW;' +
+  var VS = 'attribute vec3 aPos;attribute vec2 aUV;attribute vec3 aNor;uniform mat4 uVP;uniform mat4 uM;uniform float uWind;uniform float uTime;uniform float uVary;' +
+    'varying vec2 vUV;varying float vL;varying vec3 vN;varying vec3 vW;varying float vV;' +
     'void main(){vec4 w=uM*vec4(aPos,1.0);if(uWind>0.0){float k=1.0-aUV.y;w.x+=sin(uTime*1.8+w.z*0.17+w.x*0.11)*uWind*k;w.z+=cos(uTime*1.4+w.x*0.13)*uWind*0.6*k;}gl_Position=uVP*w;vUV=aUV;vW=w.xyz;' +
     'vec3 n=normalize(mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aNor);vN=n;' +
-    'vL=0.58+0.42*clamp(dot(n,normalize(vec3(0.25,0.9,0.5))),0.0,1.0);}';
-  var FS = 'precision mediump float;varying vec2 vUV;varying float vL;varying vec3 vN;varying vec3 vW;' +
+    'vL=0.58+0.42*clamp(dot(n,normalize(vec3(0.25,0.9,0.5))),0.0,1.0);' +
+    'vV=1.0+uVary*(0.09*sin(w.x*0.061+sin(w.z*0.043)*2.0)*sin(w.z*0.052)+0.07*sin((w.x-w.z)*0.017));}';
+  var FS = 'precision mediump float;varying vec2 vUV;varying float vL;varying vec3 vN;varying vec3 vW;varying float vV;uniform float uCut;uniform float uAO;' +
     'uniform sampler2D uTex;uniform vec3 uTint;uniform vec3 uEye;uniform float uGloss;uniform float uFogOn;uniform vec3 uFogC;uniform vec2 uFogR;' +
-    'void main(){vec4 c=texture2D(uTex,vUV);if(c.a<0.5)discard;' +
-    'vec3 col=c.rgb*uTint*vL;' +
+    'void main(){vec4 c=texture2D(uTex,vUV);if(c.a<uCut)discard;' +
+    'vec3 col=c.rgb*uTint*vL*vV;' +
+    'if(uAO>0.0)col*=0.8+0.2*clamp(vW.y/22.0,0.0,1.0);' +
     'if(uGloss>0.0){vec3 V=normalize(uEye-vW);vec3 Lh=normalize(vec3(0.25,0.9,0.5));vec3 H=normalize(Lh+V);' +
     'float sp=pow(max(dot(normalize(vN),H),0.0),28.0)*uGloss;col+=vec3(sp);}' +
     'if(uFogOn>0.0){float fd=length(uEye-vW);col=mix(col,uFogC,uFogOn*clamp((fd-uFogR.x)/(uFogR.y-uFogR.x),0.0,1.0));}' +
-    'gl_FragColor=vec4(col,1.0);}';
+    'gl_FragColor=vec4(col,uCut<0.1?c.a:1.0);}';
 
   function compile(gl, type, src) {
     var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -219,12 +221,15 @@
       pos: gl.getAttribLocation(p, 'aPos'), uv: gl.getAttribLocation(p, 'aUV'), nor: gl.getAttribLocation(p, 'aNor'),
       vp: gl.getUniformLocation(p, 'uVP'), m: gl.getUniformLocation(p, 'uM'),
       tex: gl.getUniformLocation(p, 'uTex'), tint: gl.getUniformLocation(p, 'uTint'),
-      eye: gl.getUniformLocation(p, 'uEye'), gloss: gl.getUniformLocation(p, 'uGloss'), fogOn: gl.getUniformLocation(p, 'uFogOn'), wind: gl.getUniformLocation(p, 'uWind'), time: gl.getUniformLocation(p, 'uTime'), fogC: gl.getUniformLocation(p, 'uFogC'), fogR: gl.getUniformLocation(p, 'uFogR')
+      eye: gl.getUniformLocation(p, 'uEye'), gloss: gl.getUniformLocation(p, 'uGloss'), fogOn: gl.getUniformLocation(p, 'uFogOn'), wind: gl.getUniformLocation(p, 'uWind'), time: gl.getUniformLocation(p, 'uTime'), fogC: gl.getUniformLocation(p, 'uFogC'), fogR: gl.getUniformLocation(p, 'uFogR'),
+      cut: gl.getUniformLocation(p, 'uCut'), ao: gl.getUniformLocation(p, 'uAO'), vary: gl.getUniformLocation(p, 'uVary')
     };
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.enableVertexAttribArray(this.loc.pos); gl.enableVertexAttribArray(this.loc.uv); gl.enableVertexAttribArray(this.loc.nor);
+    gl.uniform1f(this.loc.cut, 0.5);
+    this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     this.white = this.texFromCanvas(whiteCanvas());
   }
   function whiteCanvas() { var c = document.createElement('canvas'); c.width = 1; c.height = 1; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1, 1); return c; }
@@ -244,17 +249,29 @@
     return t;
   };
   // Kachel-Textur (REPEAT, nearest) fuer Boden/Huegel/Baeume der Ich-Ansicht (16x16 Minecraft-Texturen)
-  Renderer.prototype.texRepeat = function (src) {
+  Renderer.prototype.texRepeat = function (src, aniso) {
     var gl = this.gl, t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     try { while (gl.getError() !== gl.NO_ERROR) { } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) { gl.deleteTexture(t); return null; }
     if (gl.getError() !== gl.NO_ERROR) { gl.deleteTexture(t); return null; }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    try { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); } catch (e) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); }
+    try { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } catch (e) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); }
+    if (aniso && this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     return t;
   };
+  Renderer.prototype.texSky = function (src) {   // rundum nahtlos (Breite und Hoehe Zweierpotenz)
+    var t = this.texLinear(src); if (t) this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, this.gl.REPEAT);
+    return t;
+  };
+  // Weiches Ueberblenden fuer Himmel-Schichten, Schatten, Schnee (ohne Tiefenschreiben)
+  Renderer.prototype.blend = function (on) {
+    var gl = this.gl;
+    if (on) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(this.loc.cut, 0.004); }
+    else { gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(this.loc.cut, 0.5); }
+  };
+  Renderer.prototype.shade = function (ao, vary) { this.gl.uniform1f(this.loc.ao, ao || 0); this.gl.uniform1f(this.loc.vary, vary || 0); };
   Renderer.prototype.texLinear = function (src) {
     var gl = this.gl, t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -464,51 +481,221 @@
     img(BASE + 'item/filled_map.png', 'tMap'); img(BASE + 'item/writable_book.png', 'tBook'); img(BASE + 'item/compass_00.png', 'tCompass'); img(BASE + 'item/totem_of_undying.png', 'tTotem');
   };
 
-  // ── Ich-Ansicht: Minecraft-Umgebung (Gras-Boden, Grasbueschel, Blumen, Baeume in mehreren Typen, Berge mit Schnee, Block-Wolken, Sonne, Dunst) ──
-  // Alles ist zu wenigen Meshes verschmolzen (ca. 12 Draw-Calls); Qualitaet hoch/mittel/niedrig (Einstellung mg_fpv_gfx, "auto" senkt bei niedriger FPS).
+  // ── Ich-Ansicht: Minecraft-Umgebung. Gelaende mit sanftem Relief, Himmelskuppel mit Sonne/Fernblick, ziehende Wolken, Baeume, Pflanzen,
+  // Wasser/Eis, weiche Bodenschatten, Schneefall. Alles zu wenigen Meshes verschmolzen; Qualitaet hoch/mittel/niedrig (mg_fpv_gfx, "auto" senkt bei niedriger FPS).
+  // Eigene Fotos: assets/env/bg-<biom>.jpg ablegen und tools/gen-sw-assets.js ausfuehren (schreibt assets/env/photos.json). horizon = Hoehe des Horizonts im Bild (0 oben, 1 unten).
   var BIOMES = {
-    plains: { bg: 'bg-shader', ground: 'grass_block_top', gt: [0.52, 0.8, 0.32], trees: ['oak', 'birch'], n: 1, grass: 1, flowers: 1, mount: 0.6, sky: [[0.36, 0.6, 0.93], [0.76, 0.88, 0.98]] },
-    forest: { bg: 'bg-shader', ground: 'grass_block_top', gt: [0.42, 0.7, 0.27], trees: ['oak', 'birch', 'darkoak'], n: 1.6, grass: 0.8, flowers: 0.5, mount: 0.6, sky: [[0.34, 0.56, 0.88], [0.72, 0.85, 0.96]] },
-    desert: { bg: null, ground: 'sand', gt: [1, 0.96, 0.82], trees: ['cactus'], n: 0.8, grass: 0, flowers: 0, mount: 0.5, sky: [[0.46, 0.68, 0.95], [0.96, 0.89, 0.74]] },
-    snow: { bg: null, ground: 'snow', gt: [1, 1, 1], trees: ['spruce'], n: 1, grass: 0, flowers: 0, mount: 1.2, sky: [[0.52, 0.64, 0.8], [0.84, 0.89, 0.94]] }
+    plains: { bg: 'bg-shader', photo: 'bg-plains', horizon: 0.5, ground: 'grass_block_top', gt: [0.55, 0.82, 0.33], trees: ['oak', 'birch'], n: 1, hill: 13, grass: 1, grassTint: [0.54, 0.82, 0.3], flowers: ['dandelion', 'poppy', 'oxeye_daisy', 'cornflower'], flowerN: 1, water: 'water', sky: [[0.3, 0.52, 0.9], [0.74, 0.86, 0.98]], clouds: 1 },
+    forest: { bg: 'bg-shader', photo: 'bg-forest', horizon: 0.5, ground: 'grass_block_top', gt: [0.4, 0.66, 0.26], trees: ['oak', 'birch', 'darkoak', 'oak'], n: 3, hill: 15, grass: 1, grassTint: [0.42, 0.68, 0.25], fern: 1, flowers: ['red_mushroom', 'brown_mushroom', 'lily_of_the_valley', 'poppy'], flowerN: 0.6, water: 'water', sky: [[0.28, 0.48, 0.84], [0.68, 0.82, 0.95]], clouds: 1 },
+    desert: { bg: null, photo: 'bg-desert', horizon: 0.5, ground: 'sand', gt: [1, 0.95, 0.8], trees: ['cactus'], n: 1.6, hill: 22, dune: true, grass: 0, dead: 1, rocks: 'sandstone', water: null, sky: [[0.3, 0.56, 0.93], [0.97, 0.87, 0.68]], clouds: 0.25, far: [{ c: [0.86, 0.66, 0.47], h: 0.085, mesa: true }, { c: [0.9, 0.74, 0.5], h: 0.045 }] },
+    snow: { bg: null, photo: 'bg-snow', horizon: 0.5, ground: 'snow', gt: [0.9, 0.93, 0.99], trees: ['spruce'], n: 2.4, hill: 24, grass: 0.07, grassTint: [0.92, 1, 0.95], dead: 0.25, rocks: 'snow', water: 'ice', snowfall: true, sky: [[0.36, 0.5, 0.74], [0.82, 0.87, 0.94]], clouds: 1.5, far: [{ c: [0.58, 0.68, 0.83], h: 0.2, cap: true }, { c: [0.7, 0.78, 0.89], h: 0.09, cap: true }] }
   };
-  var LEAF = { oak: [0.46, 0.74, 0.28], birch: [0.6, 0.8, 0.38], darkoak: [0.28, 0.54, 0.2], spruce: [0.5, 0.72, 0.55] };
+  var LEAF = { oak: [0.5, 0.78, 0.3], birch: [0.66, 0.84, 0.42], darkoak: [0.32, 0.6, 0.22], spruce: [0.46, 0.68, 0.56] };
+  var POOL = { x: -120, z: -135, r: 48 };   // Teich bzw. Eisflaeche
+  var SUN_N = (function () { var l = Math.sqrt(0.25 * 0.25 + 0.9 * 0.9 + 0.5 * 0.5); return [0.25 / l, 0.9 / l, 0.5 / l]; })();   // Normale = Lichtrichtung -> volle Helligkeit
   function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function smooth(a, b, v) { var k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); }
+  function rgb(c, a) { return 'rgba(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' + Math.round(c[2] * 255) + ',' + (a == null ? 1 : a) + ')'; }
+  function mix3(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function canvasOf(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+  // Gelaendehoehe: um den Tisch flach, ab 120 sanfte Huegel bzw. Duenen
+  function heightFn(cfg) {
+    return function (x, z) {
+      var r = Math.sqrt(x * x + z * z), k = smooth(120, 250, r); if (!k) return 0;
+      var v = Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) * 0.6 + Math.sin((x + z) * 0.011 + 4) * 0.5 + Math.sin(x * 0.047 - z * 0.039) * 0.18;
+      if (cfg.dune) v = 1 - Math.abs(Math.sin(x * 0.019 + Math.sin(z * 0.012) * 1.8)) * 1.5 + Math.sin(z * 0.008) * 0.3;
+      var pool = cfg.water ? smooth(POOL.r + 6, POOL.r + 40, Math.sqrt((x - POOL.x) * (x - POOL.x) + (z - POOL.z) * (z - POOL.z))) : 1;
+      return Math.max(-0.2, (v + 0.45) * cfg.hill) * k * pool;
+    };
+  }
+  function terrain(H, radius) {   // Polargitter mit Normalen aus der Hoehe, 16 Einheiten = 1 Block
+    var radii = [0, 8, 16, 26, 38, 52, 68, 86, 104, 122], r = 122, out = [], SEG = 96, i, j;
+    while (r < radius) { r = Math.min(radius, r + (r < 300 ? 14 : 30)); radii.push(r); }
+    function v(rr, s) {
+      var a = s / SEG * Math.PI * 2, x = Math.sin(a) * rr, z = -Math.cos(a) * rr, y = H(x, z), e = 4;
+      var nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), ny = 2 * e, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      return [x, y, z, x / 16, z / 16, nx / l, ny / l, nz / l];
+    }
+    for (i = 0; i < radii.length - 1; i++) for (j = 0; j < SEG; j++) {
+      var a = v(radii[i], j), b = v(radii[i + 1], j), c = v(radii[i + 1], j + 1), d = v(radii[i], j + 1);
+      [a, b, c, a, c, d].forEach(function (p) { Array.prototype.push.apply(out, p); });
+    }
+    return new Float32Array(out);
+  }
   function mergeBoxes(list) {   // Quader {x,y,z (Mitte), w,h,d, rx,ry (UV-Wiederholung)} -> ein Vertex-Puffer
     var out = [];
     list.forEach(function (b) { var v = plainBox(b.w, b.h, b.d, { top: [0, 0, b.rx, b.rx], side: [0, 0, b.rx, b.ry] }); for (var i = 0; i < v.length; i += 8) out.push(v[i] + b.x, v[i + 1] + b.y, v[i + 2] + b.z, v[i + 3], v[i + 4], v[i + 5], v[i + 6], v[i + 7]); });
     return new Float32Array(out);
   }
+  function box(x, y, z, w, h, d) { return { x: x, y: y, z: z, w: w, h: h, d: d, rx: Math.max(w, d) / 16, ry: h / 16 }; }
   function crossQuads(list) {   // zwei gekreuzte Quads je Buschel (Alpha-Cutout), Normale nach oben (weiches Licht)
     var out = [];
     list.forEach(function (t) {
       [Math.PI / 4, -Math.PI / 4].forEach(function (an) {
-        var dx = Math.cos(an) * t.s / 2, dz = Math.sin(an) * t.s / 2, c = [[t.x - dx, 0, t.z - dz, 0, 1], [t.x + dx, 0, t.z + dz, 1, 1], [t.x + dx, t.h, t.z + dz, 1, 0], [t.x - dx, t.h, t.z - dz, 0, 0]];
+        var dx = Math.cos(an) * t.s / 2, dz = Math.sin(an) * t.s / 2, y = t.y || 0, c = [[t.x - dx, y, t.z - dz, 0, 1], [t.x + dx, y, t.z + dz, 1, 1], [t.x + dx, y + t.h, t.z + dz, 1, 0], [t.x - dx, y + t.h, t.z - dz, 0, 0]];
         [0, 1, 2, 0, 2, 3].forEach(function (i) { out.push(c[i][0], c[i][1], c[i][2], c[i][3], c[i][4], 0, 1, 0); });
       });
     });
     return new Float32Array(out);
   }
+  function flatQuads(list) {   // waagrechte Quads (Schatten)
+    var out = [];
+    list.forEach(function (t) {
+      var s = t.s / 2, y = t.y, c = [[t.x - s, y, t.z - s, 0, 0], [t.x - s, y, t.z + s, 0, 1], [t.x + s, y, t.z + s, 1, 1], [t.x + s, y, t.z - s, 1, 0]];
+      [0, 1, 2, 0, 2, 3].forEach(function (i) { out.push(c[i][0], c[i][1], c[i][2], c[i][3], c[i][4], 0, 1, 0); });
+    });
+    return new Float32Array(out);
+  }
+  function disc(x, z, r, y, seg) {
+    var out = [], i;
+    for (i = 0; i < seg; i++) {
+      var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
+      [[x, z], [x + Math.sin(a1) * r, z + Math.cos(a1) * r], [x + Math.sin(a0) * r, z + Math.cos(a0) * r]].forEach(function (p) { out.push(p[0], y, p[1], p[0] / 16, p[1] / 16, SUN_N[0], SUN_N[1], SUN_N[2]); });
+    }
+    return new Float32Array(out);
+  }
+  // Himmelskuppel: u = Rundumwinkel (0 = Winkel a0), v = Hoehe von Zenit (0) bis -6 Grad (1)
+  var ELOW = -6;
+  function dome(R, rad, a0) {
+    var out = [], N = 48, M2 = 12, i, j;
+    function v(s, t) {
+      var a = a0 + s / N * Math.PI * 2, el = (90 - t / M2 * (90 - ELOW)) * Math.PI / 180;
+      return [Math.sin(a) * Math.cos(el) * rad, Math.sin(el) * rad + 36, -Math.cos(a) * Math.cos(el) * rad, s / N, t / M2, SUN_N[0], SUN_N[1], SUN_N[2]];
+    }
+    for (i = 0; i < N; i++) for (j = 0; j < M2; j++) { var a = v(i, j), b = v(i, j + 1), c = v(i + 1, j + 1), d = v(i + 1, j); [a, b, c, a, c, d].forEach(function (p) { Array.prototype.push.apply(out, p); }); }
+    return R.buffer(new Float32Array(out), true);
+  }
+  function vOf(elDeg) { return (90 - elDeg) / (90 - ELOW); }
+  function skyCanvas(cfg, w, top, hor, rnd) {
+    return canvasOf(w, w / 4, function (x, W, H) {
+      var g = x.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, rgb(top)); g.addColorStop(vOf(32), rgb(mix3(top, hor, 0.38))); g.addColorStop(vOf(9), rgb(mix3(top, hor, 0.86))); g.addColorStop(vOf(0), rgb(hor)); g.addColorStop(1, rgb(hor));
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      // Sonne (eckig wie im Spiel) mit weichem Hof, leicht rechts der Blickrichtung. Die Kuppel ist rund (360 Grad = W, 96 Grad = H),
+      // deshalb wird die Hoehe in Grad gerechnet, damit die Sonne quadratisch bleibt.
+      var sx = W * 0.56, sy = H * vOf(19), sw = W * 4.2 / 360, sh = H * 4.2 / (90 - ELOW);
+      x.save(); x.translate(sx, sy); x.scale(sw, sh);
+      var halo = x.createRadialGradient(0, 0, 0, 0, 0, 6); halo.addColorStop(0, 'rgba(255,246,205,0.85)'); halo.addColorStop(0.3, 'rgba(255,236,180,0.28)'); halo.addColorStop(1, 'rgba(255,230,170,0)');
+      x.fillStyle = halo; x.fillRect(-6, -6, 12, 12);
+      x.fillStyle = '#fff3b8'; x.fillRect(-1, -1, 2, 2); x.fillStyle = '#fffdf0'; x.fillRect(-0.65, -0.65, 1.3, 1.3);
+      x.restore();
+      // Fernblick: Bergketten bzw. Tafelberge in Dunstfarbe, nahtlos ueber 360 Grad
+      var deg = H / (90 - ELOW), base = H * vOf(0) + 2;
+      (cfg.far || []).forEach(function (L, li) {
+        var n = 180, step = W / n, k, p1 = rnd() * 6, p2 = rnd() * 6, p3 = rnd() * 6, hmax = L.h * 90 * deg;
+        var gr = x.createLinearGradient(0, base - hmax, 0, base);
+        gr.addColorStop(0, rgb(L.c)); gr.addColorStop(1, rgb(mix3(L.c, hor, 0.85)));
+        for (k = 0; k < n; k++) {
+          var a = k / n * Math.PI * 2, v = 0.5 + 0.28 * Math.sin(a * 3 + p1) + 0.2 * Math.sin(a * 7 + p2) + 0.12 * Math.sin(a * 17 + p3);
+          if (L.mesa) v = v > 0.62 ? 0.85 + li * 0.05 : v > 0.52 ? 0.45 : 0.2 + v * 0.15;
+          var top2 = base - Math.max(0.08, v) * hmax, left = Math.floor(k * step), wid = Math.ceil(step) + 1;
+          x.fillStyle = gr; x.fillRect(left, Math.round(top2), wid, base - top2);   // Stufen: blockig wie im Spiel
+          var line = base - hmax * 0.55;
+          if (L.cap && top2 < line) { x.fillStyle = 'rgba(248,251,255,0.92)'; x.fillRect(left, Math.round(top2), wid, (line - top2) * 0.75 + 2); }
+        }
+      });
+      x.fillStyle = rgb(hor); x.fillRect(0, base - 1, W, H);
+    });
+  }
+  // Wolkenschicht: weiche, blockige Haufen mit Schattenkante unten
+  function cloudCanvas(amount, w, rnd) {
+    return canvasOf(w, w / 4, function (x, W, H) {
+      var n = Math.round(24 * amount), du = W / 360, dv = H / (90 - ELOW), i;
+      for (i = 0; i < n; i++) {
+        var el = 11 + rnd() * 36, cx = rnd() * W, cy = H * vOf(el), cw = (9 + rnd() * 20) * du, th = (1.4 + rnd() * 1.2) * dv, al = 0.45 + rnd() * 0.3;
+        var parts = [[0, 0, cw, th], [cw * 0.14, -th * 0.8, cw * 0.55, th * 0.8], [cw * 0.46, -th * 1.4, cw * 0.28, th * 0.6]];
+        [0, -W, W].forEach(function (off) {   // nahtlos: ueberstehende Teile auf der anderen Seite fortsetzen
+          x.fillStyle = 'rgba(255,255,255,' + al + ')';
+          parts.forEach(function (p) { x.fillRect(Math.round(cx + p[0] + off), Math.round(cy + p[1]), Math.round(p[2]), Math.round(p[3])); });
+          x.fillStyle = 'rgba(150,170,200,' + al * 0.55 + ')'; x.fillRect(Math.round(cx + off), Math.round(cy + th), Math.round(cw), Math.max(1, Math.round(th * 0.35)));
+        });
+      }
+    });
+  }
+  function shadowCanvas() { return canvasOf(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); }
+  function flakeCanvas() { return canvasOf(8, 8, function (x) { x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillRect(2, 2, 4, 4); x.fillStyle = 'rgba(255,255,255,0.45)'; x.fillRect(1, 3, 6, 2); x.fillRect(3, 1, 2, 6); }); }
+  function deadBushCanvas() {   // eigener 16x16-Busch (duerre Zweige)
+    return canvasOf(16, 16, function (x) {
+      x.fillStyle = '#8a6a3c';
+      [[7, 11, 2, 5], [6, 9, 1, 3], [9, 8, 1, 4], [4, 7, 2, 2], [3, 5, 1, 3], [10, 6, 2, 2], [12, 4, 1, 3], [7, 6, 1, 4], [8, 3, 1, 4], [2, 8, 2, 1], [12, 8, 2, 1], [5, 3, 1, 2], [10, 2, 1, 2]].forEach(function (r) { x.fillRect(r[0], r[1], r[2], r[3]); });
+    });
+  }
   // Hintergrund-Ring: 4 gespiegelte Kopien des Bildes (je 90 Grad), nahtlos; Mitte der ersten Kopie zeigt in Blickrichtung
-  function bgRing(R, rad, hgt, fwd) {
-    var out = [], N = 64, per = N / 4, i, j, a0 = fwd - Math.PI / 4;
+  function bgRing(R, rad, y0, y1, fwd) {
+    var out = [], N = 64, per = N / 4, i, a0 = fwd - Math.PI / 4;
     for (i = 0; i < N; i++) {
       var k = Math.floor(i / per), lj = i % per, u0 = lj / per, u1 = (lj + 1) / per;
       if (k % 2 === 1) { u0 = 1 - u0; u1 = 1 - u1; }
       var A0 = a0 + i / N * Math.PI * 2, A1 = a0 + (i + 1) / N * Math.PI * 2;
       var x0 = Math.sin(A0) * rad, z0 = -Math.cos(A0) * rad, x1 = Math.sin(A1) * rad, z1 = -Math.cos(A1) * rad;
-      var q = [[x0, -6, z0, u0, 1], [x1, -6, z1, u1, 1], [x1, hgt, z1, u1, 0], [x0, hgt, z0, u0, 0]];
-      [0, 1, 2, 0, 2, 3].forEach(function (t) { out.push(q[t][0], q[t][1], q[t][2], q[t][3], q[t][4], 0, 0, 1); });
+      var q = [[x0, y0, z0, u0, 1], [x1, y0, z1, u1, 1], [x1, y1, z1, u1, 0], [x0, y1, z0, u0, 0]];
+      [0, 1, 2, 0, 2, 3].forEach(function (t) { out.push(q[t][0], q[t][1], q[t][2], q[t][3], q[t][4], SUN_N[0], SUN_N[1], SUN_N[2]); });
     }
     return R.buffer(new Float32Array(out), true);
   }
-  // Blatt-Textur: Loecher werden deckend (dunkler), damit die Kronen dicht und ruhig wirken
-  function denseLeaves(im) {
-    try { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (var i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) { p[i] = p[i + 1] = p[i + 2] = 160; } p[i + 3] = 255; } x.putImageData(d, 0, 0); return c; } catch (e) { return im; }
+  // Bild mit weich auslaufender Oberkante (keine harte Linie zum Himmel); liefert auch die Farben oben und am Horizont
+  function prepareBg(im, maxW, horizon) {
+    var w = Math.min(maxW, im.width), h = Math.round(im.height * w / im.width), top = null, hor = null;
+    var c = canvasOf(w, h, function (x) {
+      x.drawImage(im, 0, 0, w, h);
+      function avg(row) { try { var d = x.getImageData(0, Math.max(0, Math.min(h - 3, row)), w, 3).data, r = 0, g = 0, b = 0, n = d.length / 4; for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } return [r / n / 255, g / n / 255, b / n / 255]; } catch (e) { return null; } }
+      top = avg(Math.round(h * 0.06)); hor = avg(Math.round(h * horizon));
+      var gr = x.createLinearGradient(0, 0, 0, h * 0.2); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = gr; x.fillRect(0, 0, w, h * 0.2);
+    });
+    return { canvas: c, top: top, hor: hor, w: w, h: h };
   }
-  // Umgebung verwerfen; das alte Hintergrundbild blendet 0,9 s weich aus (statt sofort zu verschwinden)
-  Scene.prototype.dropEnv = function () { if (this.env && this.env.bg) this.bgOut = { bg: this.env.bg, sky: this.env.cfg.sky[1], t0: performance.now() / 1000 }; this.env = null; };
-  Scene.prototype.setBiome = function (name) { if (!name) { this.biomeName = null; this.dropEnv(); return; } if (!BIOMES[name]) name = 'plains'; if (this.biomeName !== name) { this.biomeName = name; this.dropEnv(); } };
+  // Blatt-Textur: Loecher werden deckend in dunklem Blattton, damit die Kronen dicht und ruhig (nicht koernig) wirken
+  function denseLeaves(im) {
+    try {
+      return canvasOf(im.width, im.height, function (x, w, h) {
+        x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, w, h), p = d.data, i, r = 0, g = 0, b = 0, n = 0;
+        for (i = 0; i < p.length; i += 4) if (p[i + 3] >= 128) { r += p[i]; g += p[i + 1]; b += p[i + 2]; n++; }
+        for (i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) { p[i] = r / n * 0.68; p[i + 1] = g / n * 0.68; p[i + 2] = b / n * 0.68; } p[i + 3] = 255; }
+        x.putImageData(d, 0, 0);
+      });
+    } catch (e) { return im; }
+  }
+  // Baeume in Blockmassen (1 Block = 16); Rueckgabe = Kronenbreite fuer den Schatten
+  function addTree(T, type, x, y, z, rnd) {
+    var h, i;
+    if (type === 'cactus') {
+      h = 24 + Math.floor(rnd() * 3) * 10; T.trunk.push(box(x, y + h / 2, z, 12, h, 12));
+      if (rnd() < 0.55) { var d = rnd() < 0.5 ? -1 : 1; T.trunk.push(box(x + d * 10, y + h * 0.45, z, 9, 7, 8), box(x + d * 13, y + h * 0.64, z, 8, h * 0.42, 8)); }
+      return 22;
+    }
+    if (type === 'spruce') {
+      h = 40 + Math.floor(rnd() * 3) * 10; T.trunk.push(box(x, y + h / 2, z, 11, h, 11));
+      var widths = [64, 42, 52, 30, 40, 18, 26], yy = y + 18;
+      for (i = 0; i < widths.length; i++) { T.crown.push(box(x, yy + 5, z, widths[i], 10, widths[i])); yy += 10; }
+      T.crown.push(box(x, yy + 6, z, 10, 12, 10));
+      return 66;
+    }
+    h = (type === 'birch' ? 50 : type === 'darkoak' ? 32 : 38) + Math.floor(rnd() * 2) * 10;
+    var tw = type === 'darkoak' ? 20 : 12, cw = type === 'darkoak' ? 76 : type === 'birch' ? 48 : 62;
+    T.trunk.push(box(x, y + h / 2 + 4, z, tw, h + 8, tw));
+    T.crown.push(box(x, y + h + 8, z, cw, 24, cw), box(x, y + h + 25, z, cw * 0.66, 11, cw * 0.66), box(x, y + h + 35, z, cw * 0.34, 9, cw * 0.34));
+    if (rnd() < 0.7) T.crown.push(box(x + (rnd() < 0.5 ? -1 : 1) * cw * 0.45, y + h + 4, z + (rnd() - 0.5) * 20, cw * 0.36, 15, cw * 0.4));
+    return cw;
+  }
+  // Umgebung verwerfen: Standbild der alten Szene blendet weich aus, dann Puffer und Texturen freigeben
+  Scene.prototype.dropEnv = function () {
+    var E = this.env; if (!E) return;
+    if (!REDUCED && !this.preview && (this.fpvK || 0) > 0.9 && this.canvas.width > 2) {
+      try {
+        this.draw();
+        var old = this.box.querySelector('.mg-env-fade'); if (old) old.remove();
+        var img = new Image(); img.className = 'mg-env-fade'; img.alt = ''; img.src = this.canvas.toDataURL('image/jpeg', 0.85);
+        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;transition:opacity .7s ease';
+        this.box.insertBefore(img, this.canvas.nextSibling);
+        setTimeout(function () { img.style.opacity = '0'; setTimeout(function () { img.remove(); }, 800); }, 350);
+      } catch (e) {}
+    }
+    var gl = this.R && this.R.gl;
+    if (gl) { E.bufs.forEach(function (b) { gl.deleteBuffer(b.buf); }); E.texs.forEach(function (t) { gl.deleteTexture(t); }); }
+    this.env = null; this._skyKey = null;
+  };
+  Scene.prototype.setBiome = function (name) { if (!name) { this.dropEnv(); this.biomeName = null; return; } if (!BIOMES[name]) name = 'plains'; if (this.biomeName !== name) { this.dropEnv(); this.biomeName = name; } };
   Scene.prototype.setGfx = function (q) { var m = { high: 0, mid: 1, low: 2 }; if (m[q] != null) { this._gfxFix = m[q]; } else { this._gfxFix = null; this._gfxAuto = null; } this.dropEnv(); };
   Scene.prototype.gfxLevel = function () {
     if (this._gfxFix != null) return this._gfxFix;
@@ -517,87 +704,173 @@
     if (m[saved] != null) return m[saved];
     return this._gfxAuto != null ? this._gfxAuto : (global.innerWidth < 700 ? 1 : 0);
   };
+  var photoList = null;
+  function photos() {
+    if (!photoList) photoList = fetch(BASE.replace(/mc[/]$/, '') + 'env/photos.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+    return photoList;
+  }
   Scene.prototype.ensureEnv = function () {
     if (this.env || !this.R || this.preview) return;
-    var R = this.R, self = this, q = this.gfxLevel(), qf = [1, 0.5, 0.2][q];
+    var R = this.R, self = this, q = this.gfxLevel(), qf = [1, 0.55, 0.22][q];
     var pref = ''; try { pref = localStorage.getItem('mg_fpv_biome') || ''; } catch (x) {}
     var pool = ['plains', 'forest', 'plains', 'forest', 'snow', 'desert'], name = this.biomeName || (BIOMES[pref] ? pref : '') || pool[Math.floor(Math.random() * pool.length)], cfg = BIOMES[name] || BIOMES.plains;
     this.biomeName = name; this._envQ = q;
-    var E = { cfg: cfg, tex: {}, g: {}, clouds: [], trees: {}, q: q }, rnd = rng(name.length * 7919 + (this.biomeSeed || 12345));
-    var i, a, r;
-    E.g.ground = R.buffer(mergeBoxes([{ x: 0, y: -0.5, z: 0, w: 900, h: 1, d: 900, rx: 56, ry: 1 }]));
-    function scatter(n, rmin, rmax, fn) { var l = []; for (var k = 0; k < n; k++) { var an = rnd() * Math.PI * 2, rr = rmin + Math.sqrt(rnd()) * (rmax - rmin); l.push(fn(Math.sin(an) * rr, -Math.cos(an) * rr)); } return l; }
-    if (cfg.grass) E.g.grass = R.buffer(crossQuads(scatter(Math.round(380 * qf * cfg.grass), 22, 95, function (x, z) { return { x: x, z: z, s: 10 + rnd() * 6, h: 8 + rnd() * 8 }; })), true);
-    if (cfg.flowers && q < 2) E.g.flowers = R.buffer(crossQuads(scatter(Math.round(70 * qf * cfg.flowers), 24, 80, function (x, z) { return { x: x, z: z, s: 8, h: 9 }; })), true);
-    var nTrees = Math.round(10 * qf * cfg.n), byType = {};
+    var E = { name: name, cfg: cfg, tex: {}, g: {}, trees: {}, flowers: [], q: q, bufs: [], texs: [], fog: cfg.sky[1].slice() }, rnd = rng(name.length * 7919 + (this.biomeSeed || 12345));
+    var H = heightFn(cfg), bgOn = true; try { bgOn = localStorage.getItem('mg_fpv_bg') !== '0'; } catch (x) {}
+    var useRing = bgOn && !!cfg.bg, fwd = Math.PI - (this._camYaw || 0), i;
+    function buf(data, noCull) { var b = R.buffer(data, noCull); E.bufs.push(b); return b; }
+    function keep(t) { if (t) E.texs.push(t); return t; }
+    function inPool(x, z, pad) { return cfg.water && (x - POOL.x) * (x - POOL.x) + (z - POOL.z) * (z - POOL.z) < (POOL.r + pad) * (POOL.r + pad); }
+    E.g.ground = buf(terrain(H, useRing ? 372 : 560), true);
+    function scatter(n, rmin, rmax, fn) {
+      var l = [];
+      for (var k = 0; k < n; k++) {
+        var an = rnd() * Math.PI * 2, rr = rmin + Math.sqrt(rnd()) * (rmax - rmin), x = Math.sin(an) * rr, z = -Math.cos(an) * rr;
+        if (!inPool(x, z, 6)) l.push(fn(x, z, H(x, z)));
+      }
+      return l;
+    }
+    if (cfg.grass) E.g.grass = buf(crossQuads(scatter(Math.round(620 * qf * cfg.grass), 20, 170, function (x, z, y) { var s = 7 + rnd() * 8; return { x: x, y: y - 0.5, z: z, s: s, h: s * (0.7 + rnd() * 0.5) }; })), true);
+    if (cfg.fern) E.g.fern = buf(crossQuads(scatter(Math.round(90 * qf), 30, 200, function (x, z, y) { return { x: x, y: y - 0.5, z: z, s: 14, h: 12 + rnd() * 6 }; })), true);
+    if (cfg.flowers && q < 2) cfg.flowers.forEach(function (f) {   // Blumen in kleinen Flecken je Sorte
+      var list = [];
+      scatter(Math.round(7 * qf * cfg.flowerN) + 1, 26, 120, function (x, z) { for (var k = 0; k < 6; k++) { var px = x + (rnd() - 0.5) * 26, pz = z + (rnd() - 0.5) * 26; list.push({ x: px, y: H(px, pz) - 0.5, z: pz, s: 7, h: 7.5 + rnd() * 2 }); } return 0; });
+      if (list.length) E.flowers.push({ key: f, geo: buf(crossQuads(list), true) });
+    });
+    if (cfg.dead && q < 2) E.g.dead = buf(crossQuads(scatter(Math.round(80 * qf * cfg.dead), 30, 190, function (x, z, y) { return { x: x, y: y - 0.5, z: z, s: 11, h: 9 + rnd() * 5 }; })), true);
+    if (cfg.rocks) E.g.rocks = buf(mergeBoxes(scatter(Math.round(26 * (0.4 + qf * 0.6)), 60, 260, function (x, z, y) { var s = 6 + rnd() * 11; return box(x, y + s * 0.18, z, s * (1 + rnd()), s * 0.7, s); })));
+    // Baeume: rundum verteilt mit Mindestabstand, mit Schatten
+    var nTrees = Math.round(20 * (0.35 + qf * 0.65) * cfg.n), byType = {}, shadows = [], placed = [];
     cfg.trees.forEach(function (t) { byType[t] = { trunk: [], crown: [] }; });
-    for (i = 0; i < nTrees; i++) {
-      var tp = cfg.trees[Math.floor(rnd() * cfg.trees.length)], T = byType[tp];
-      a = rnd() * Math.PI * 2; r = 190 + rnd() * 70;
-      var x = Math.sin(a) * r, z = -Math.cos(a) * r, th = 32 + Math.floor(rnd() * 2) * 16, far = false;
-      if (tp === 'cactus') { T.trunk.push({ x: x, y: th / 3, z: z, w: 16, h: th * 2 / 3, d: 16, rx: 1, ry: th / 48 }); continue; }
-      T.trunk.push({ x: x, y: th / 2, z: z, w: 16, h: th, d: 16, rx: 1, ry: th / 16 });
-      var cs = (tp === 'spruce' ? 32 : 32) + (rnd() < 0.4 ? 8 : 0);
-      if (tp === 'spruce') { T.crown.push({ x: x, y: th - 8, z: z, w: cs + 16, h: 24, d: cs + 16, rx: (cs + 16) / 16, ry: 1.5 }, { x: x, y: th + 16, z: z, w: cs, h: 24, d: cs, rx: cs / 16, ry: 1.5 }, { x: x, y: th + 40, z: z, w: cs - 24, h: 24, d: cs - 24, rx: (cs - 24) / 16, ry: 1.5 }); }
-      else { T.crown.push({ x: x, y: th + 16, z: z, w: cs, h: 48, d: cs, rx: cs / 16, ry: 3 }, { x: x, y: th + 48, z: z, w: cs - 16, h: 16, d: cs - 16, rx: (cs - 16) / 16, ry: 1 }); }
+    var minD = cfg.n > 2 ? 54 : 70;
+    for (i = 0; i < nTrees * 4 && placed.length < nTrees; i++) {
+      var a = rnd() * Math.PI * 2, r = (cfg.dune ? 110 : 165) + Math.pow(rnd(), 0.8) * 180, x = Math.sin(a) * r, z = -Math.cos(a) * r;
+      // mit Hintergrundbild: Sichtschneise nach vorn und zu den Seiten, damit die Berge des Bildes zu sehen bleiben
+      if (useRing && Math.abs(((a - fwd) % (Math.PI / 2) + Math.PI * 2.25) % (Math.PI / 2) - Math.PI / 4) < 0.2) continue;
+      if (inPool(x, z, 36) || placed.some(function (p) { return (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < minD * minD; })) continue;
+      var tp = cfg.trees[Math.floor(rnd() * cfg.trees.length)], y = H(x, z) - 1;
+      var cw = addTree(byType[tp], tp, x, y, z, rnd);
+      placed.push([x, z]); shadows.push({ x: x - 6, z: z - 10, y: y + 2.2, s: cw * 1.5 });
     }
-    Object.keys(byType).forEach(function (t) { var T = byType[t]; E.trees[t] = { trunk: T.trunk.length ? R.buffer(mergeBoxes(T.trunk)) : null, crown: T.crown.length ? R.buffer(mergeBoxes(T.crown)) : null }; });
-    var nc = Math.round(18 * (q === 2 ? 0.35 : q === 1 ? 0.65 : 1));
-    for (i = 0; i < nc; i++) { var hi = i % 2; E.clouds.push({ a: i / nc * Math.PI * 2 + rnd() * 0.3, r: (hi ? 300 : 250) + rnd() * 40, y: (hi ? 80 : 60) + rnd() * 14, w: 80 + Math.floor(rnd() * 4) * 24, d: 36 + Math.floor(rnd() * 3) * 16, h: 10 + Math.floor(rnd() * 2) * 4 }); }
-    E.g.cloud = R.buffer(plainBox(1, 1, 1, { all: [0, 0, 1, 1] }));
-    E.g.sun = R.buffer(plainBox(40, 40, 2, { all: [0, 0, 1, 1] }));
-    var files = { dirt: 'dirt', ground: cfg.ground, oak_log: 'oak_log', birch_log: 'birch_log', darkoak_log: 'dark_oak_log', spruce_log: 'spruce_log', oak_leaves: 'oak_leaves', birch_leaves: 'birch_leaves', darkoak_leaves: 'dark_oak_leaves', spruce_leaves: 'spruce_leaves', cactus: 'cactus_side', snow: 'snow', grass: 'short_grass', flower: 'dandelion' };
-    Object.keys(files).forEach(function (k) { loadImage(BASE + 'block/' + files[k] + '.png').then(function (im) { E.tex[k] = R.texRepeat(/_leaves$/.test(k) ? denseLeaves(im) : im); self.needsRender = true; }, function () {}); });
-    var bgOn = !!cfg.bg; try { bgOn = bgOn && localStorage.getItem('mg_fpv_bg') !== '0'; } catch (x) {}   // Bild nur in Biomen mit cfg.bg (Ebene, Wald); je Biom spaeter eigener Dateiname moeglich
-    if (bgOn) {
-      loadImage(BASE.replace(/mc[/]$/, '') + 'env/' + cfg.bg + (q === 0 ? '' : '-1024') + '.jpg').then(function (im) {
-        if (self.env !== E) return;
-        var tx = R.texLinear(im); if (!tx) return;
-        E.bg = { tex: tx, geo: bgRing(R, 380, 260, Math.PI - (self._camYaw || 0)), t0: performance.now() / 1000 }; self.needsRender = true;
-      }, function () {});
+    Object.keys(byType).forEach(function (t) { var T = byType[t]; E.trees[t] = { trunk: T.trunk.length ? buf(mergeBoxes(T.trunk)) : null, crown: T.crown.length ? buf(mergeBoxes(T.crown)) : null }; });
+    if (q < 2) {
+      if (shadows.length) E.g.shadows = buf(flatQuads(shadows), true);
+      E.g.blob = buf(flatQuads([{ x: 0, z: 0, y: 0, s: 1 }]), true); E.tex.blob = keep(R.texLinear(shadowCanvas()));
     }
+    if (cfg.water) { E.g.shore = buf(disc(POOL.x, POOL.z, POOL.r + 7, 0.25, 28), true); E.g.water = buf(disc(POOL.x, POOL.z, POOL.r, 0.5, 28), true); }
+    if (cfg.snowfall && q < 2 && !REDUCED) {
+      var flakes = [];
+      for (i = 0; i < (q === 0 ? 650 : 300); i++) flakes.push({ x: (rnd() - 0.5) * 300, y: rnd() * 130, z: (rnd() - 0.5) * 300, s: 0.7 + rnd() * 0.7, h: 0.9 });
+      E.g.snow = buf(crossQuads(flakes), true); E.tex.flake = keep(R.texLinear(flakeCanvas()));
+    }
+    if (cfg.dead) E.tex.dead = keep(R.texRepeat(deadBushCanvas()));
+    // Himmel: Kuppel mit Sonne und Fernblick, Wolken als eigene, langsam ziehende Schicht
+    E.sky = { w: q === 0 ? 2048 : 1024, seed: name.length * 131 + 7 };
+    E.g.dome = dome(R, 590, fwd - Math.PI); E.bufs.push(E.g.dome);
     this.env = E;
+    this.paintSky(E, cfg.sky[0], cfg.sky[1]);
+    if (!useRing && q < 2 && cfg.clouds) { E.g.cloudDome = dome(R, 560, 0); E.bufs.push(E.g.cloudDome); E.tex.clouds = keep(R.texSky(cloudCanvas(cfg.clouds, 1024, rng(E.sky.seed)))); }
+    var files = { ground: cfg.ground };
+    if (cfg.grass) files.grass = 'short_grass';
+    cfg.trees.forEach(function (t) { if (t === 'cactus') files.cactus = 'cactus_side'; else { files[t + '_log'] = (t === 'darkoak' ? 'dark_oak' : t) + '_log'; files[t + '_leaves'] = (t === 'darkoak' ? 'dark_oak' : t) + '_leaves'; } });
+    if (cfg.fern) files.fern = 'fern_dyed';
+    if (cfg.rocks) files.rocks = cfg.rocks;
+    if (cfg.water) { files.water = cfg.water === 'ice' ? 'ice' : 'water_still'; files.shore = cfg.water === 'ice' ? 'packed_ice' : 'sand'; }
+    (cfg.flowers || []).forEach(function (f) { files['f_' + f] = f; });
+    Object.keys(files).forEach(function (k) {
+      loadImage(BASE + 'block/' + files[k] + '.png').then(function (im) {
+        if (self.env !== E) return;
+        if (k === 'water' && im.height > im.width) { var f0 = im; im = canvasOf(f0.width, f0.width, function (c) { c.drawImage(f0, 0, 0); }); }   // erstes Bild der Wasser-Animation
+        E.tex[k] = keep(R.texRepeat(/_leaves$/.test(k) ? denseLeaves(im) : im, q < 2)); self.needsRender = true;
+      }, function () {});
+    });
+    if (!bgOn) return;
+    // Hintergrundbild: eigenes Foto des Bioms, sonst das Standardbild (falls das Biom eines hat), sonst nur der gezeichnete Himmel
+    photos().then(function (list) {
+      var own = list && list[name], file = own || (cfg.bg ? cfg.bg + (q === 0 ? '' : '-1024') + '.jpg' : null);
+      if (!file || self.env !== E) return;
+      loadImage(BASE.replace(/mc[/]$/, '') + 'env/' + file).then(function (im) {
+        if (self.env !== E) return;
+        var horizon = own ? cfg.horizon : 0.82, p = prepareBg(im, q === 0 ? 2048 : 1024, horizon), tx = keep(R.texLinear(p.canvas)); if (!tx) return;
+        // Eigenes Foto: 90 Grad je Kopie, Hoehe folgt dem Seitenverhaeltnis, der Horizont des Bildes liegt auf Augenhoehe
+        var y0 = -6, y1 = 260;
+        if (own) { var hgt = 2 * Math.PI * 380 / 4 * p.h / p.w; y1 = 36 + hgt * horizon; y0 = y1 - hgt; }
+        var ring = bgRing(R, 380, y0, y1, fwd); E.bufs.push(ring);
+        E.bg = { tex: tx, geo: ring, own: !!own, t0: performance.now() / 1000 };
+        if (p.hor) E.fog = mix3(p.hor, cfg.sky[1], 0.25);
+        self.paintSky(E, cfg.sky[0], E.fog, own ? p.top : null);
+        if (own) E.g.cloudDome = null;   // eigenes Foto bringt seinen Himmel mit
+        self.needsRender = true;
+      }, function () {});
+    });
+  };
+  Scene.prototype.paintSky = function (E, top, hor, upper) {
+    var R = this.R;
+    var t = R.texSky(skyCanvas(E.cfg, E.sky.w, upper ? mix3(top, upper, 0.6) : top, hor, rng(E.sky.seed + 3))); if (!t) return;
+    if (E.tex.sky) { R.gl.deleteTexture(E.tex.sky); E.texs.splice(E.texs.indexOf(E.tex.sky), 1); }
+    E.tex.sky = t; E.texs.push(t);
   };
   Scene.prototype.drawEnv = function (fk, now) {
-    var R = this.R, E = this.env, cfg, white = R.white; if (!E) return; cfg = E.cfg;
-    var T = E.tex, I = M.t(0, 0, 0);
-    if (this.bgOut) {   // altes Bild ausblenden
-      var ok = Math.min(1, (now - this.bgOut.t0) / 0.9);
-      if (ok >= 1) this.bgOut = null; else { R.fog(ok, this.bgOut.sky, [0, 1]); R.draw(this.bgOut.bg.geo, M.t((this.eye ? this.eye[0] : 0), 0, (this.eye ? this.eye[2] : 0)), this.bgOut.bg.tex, [1.0, 1.02, 1.04]); R.fog(0); this.needsRender = true; }
-    }
-    if (E.bg) {   // hinterste Ebene: Bild, tiefenmaessig ganz hinten; Einblenden ueber den Nebel-Mix zur Himmelsfarbe
-      var bk = Math.min(1, (now - E.bg.t0) / 0.9);
-      R.fog(1 - bk, cfg.sky[1], [0, 1]);
-      R.draw(E.bg.geo, M.t((this.eye ? this.eye[0] : 0), 0, (this.eye ? this.eye[2] : 0)), E.bg.tex, [1.0, 1.02, 1.04]);
-      R.fog(0);
-      this.needsRender = bk < 1 || this.needsRender;
-    }
-    R.fog(fk, cfg.sky[1], [250, 560]);
+    var R = this.R, E = this.env, cfg, white = R.white, self = this; if (!E) return; cfg = E.cfg;
+    var T = E.tex, I = M.t(0, 0, 0), ex = this.eye ? this.eye[0] : 0, ez = this.eye ? this.eye[2] : 0;
+    var wind = !REDUCED; try { wind = wind && localStorage.getItem('mg_fpv_wind') !== '0'; } catch (e) {}
+    var fogC = E.fog, fogR = cfg.snowfall ? [170, 520] : E.bg ? [230, 440] : [250, 600];
+    R.fog(fk, fogC, fogR);
+    R.shade(0, E.q < 2 ? 1 : 0);   // Boden: leichte Farbflecken
     R.draw(E.g.ground, I, T.ground || white, T.ground ? cfg.gt : [0.45, 0.62, 0.3]);
-    var wamp = REDUCED || (function () { try { return localStorage.getItem('mg_fpv_wind') === '0'; } catch (e) { return false; } })() ? 0 : 1.1;
-    R.wind(wamp, now);
-    if (E.g.grass) R.draw(E.g.grass, I, T.grass || white, T.grass ? [0.5, 0.78, 0.28] : [0.4, 0.7, 0.2]);
-    if (E.g.flowers) R.draw(E.g.flowers, I, T.flower || white, T.flower ? [1, 1, 1] : [0.95, 0.85, 0.2]);
+    R.shade(0, 0);
+    if (E.g.water) {
+      var ice = cfg.water === 'ice', sh = REDUCED || ice ? 1 : 1 + Math.sin(now * 1.3) * 0.04;
+      R.draw(E.g.shore, I, T.shore || white, ice ? [0.88, 0.94, 1] : [0.92, 0.88, 0.7]);
+      R.draw(E.g.water, I, T.water || white, ice ? [1.12, 1.17, 1.2] : [0.24 * sh, 0.47 * sh, 0.9 * sh], ice ? 0.35 : 0.5);
+    }
+    R.shade(E.q < 2 ? 1 : 0, 0);   // nach unten dunkler (einfache Umgebungsverdeckung)
+    R.wind(wind ? 1.1 : 0, now);
+    if (E.g.grass && T.grass) R.draw(E.g.grass, I, T.grass, cfg.grassTint);
+    if (E.g.fern && T.fern) R.draw(E.g.fern, I, T.fern, [0.92, 1, 0.9]);
+    E.flowers.forEach(function (f) { if (T['f_' + f.key]) R.draw(f.geo, I, T['f_' + f.key], [1.05, 1.05, 1.05]); });
     R.wind(0);
+    if (E.g.dead && T.dead) R.draw(E.g.dead, I, T.dead, cfg.snowfall ? [0.8, 0.78, 0.8] : [1, 1, 1]);
+    if (E.g.rocks) R.draw(E.g.rocks, I, T.rocks || white, T.rocks ? [1, 0.98, 0.95] : [0.7, 0.65, 0.55]);
     Object.keys(E.trees).forEach(function (t) {
       var G = E.trees[t], lg = T[t === 'cactus' ? 'cactus' : t + '_log'];
-      if (G.trunk) R.draw(G.trunk, I, lg || white, lg ? (t === 'cactus' ? [0.8, 1, 0.8] : [1, 1, 1]) : [0.4, 0.28, 0.16]);
+      if (G.trunk) R.draw(G.trunk, I, lg || white, lg ? (t === 'cactus' ? [0.86, 1, 0.82] : [1, 1, 1]) : [0.4, 0.28, 0.16]);
       if (G.crown) R.draw(G.crown, I, T[t + '_leaves'] || white, LEAF[t] || [0.4, 0.7, 0.2]);
     });
-    R.fog(0);
-    var ay = this._camYaw || 0, sa = ay + 0.5, sl = 330, se = 0.2;
-    if (!E.bg && E.q < 2) R.draw(E.g.sun, M.mul(M.t(Math.sin(sa) * Math.cos(se) * sl, Math.sin(se) * sl + 36, Math.cos(sa) * Math.cos(se) * sl), M.ry(sa + Math.PI)), white, [2.2, 1.9, 1]);
-    var drift = REDUCED ? 0 : now * 0.01, cl = true; try { cl = localStorage.getItem('mg_fpv_clouds') !== '0'; } catch (x) {}
-    if (cl && !E.bg) E.clouds.forEach(function (c) { var an = c.a + drift; R.draw(E.g.cloud, M.mul(M.t(Math.sin(an) * c.r, c.y, Math.cos(an) * c.r), M.mul(M.ry(an), M.s(c.w, c.h, c.d))), white, [1.45, 1.42, 1.4]); });
+    R.shade(0, 0); R.fog(0);
+    // Himmel hinter allem, darueber (weich ueberblendet) Wolken, Bild, Schatten, Schnee
+    if (T.sky) R.draw(E.g.dome, M.t(ex, 0, ez), T.sky, [1, 1, 1]);
+    var cl = true; try { cl = localStorage.getItem('mg_fpv_clouds') !== '0'; } catch (x) {}
+    R.blend(true);
+    if (cl && E.g.cloudDome && T.clouds) R.draw(E.g.cloudDome, M.mul(M.t(ex, 0, ez), M.ry(REDUCED ? 0 : now * 0.006)), T.clouds, cfg.snowfall ? [0.95, 0.96, 1] : [1, 1, 1]);
+    if (E.bg) {
+      var bk = REDUCED ? 1 : Math.min(1, (now - E.bg.t0) / 0.9);
+      if (bk < 1) { R.fog(1 - bk, fogC, [0, 1]); this.needsRender = true; }
+      R.draw(E.bg.geo, M.t(ex, 0, ez), E.bg.tex, E.bg.own ? [1, 1, 1] : [0.9, 0.92, 0.95]);
+      R.fog(0);
+    }
+    if (E.g.blob && T.blob) {
+      if (E.g.shadows) R.draw(E.g.shadows, I, T.blob, [1, 1, 1]);
+      var ts = (this.tableScale || 1) * 32;   // Tisch und Figuren stehen auf weichen Schatten
+      R.draw(E.g.blob, M.mul(M.t(0, 0.4, 0), M.s(ts, 1, ts)), T.blob, [1, 1, 1]);
+      Object.keys(this.figs).forEach(function (id) { var f = self.figs[id]; if (!f.lift) R.draw(E.g.blob, M.mul(M.t(f.x, 0.5, f.z), M.s(17, 1, 17)), T.blob, [1, 1, 1]); });
+    }
+    if (E.g.snow && T.flake) {
+      var fall = (now * 11) % 130;
+      R.wind(1.6, now * 0.7);
+      R.draw(E.g.snow, M.t(0, -fall, 0), T.flake, [1, 1, 1]);
+      R.draw(E.g.snow, M.t(0, 130 - fall, 0), T.flake, [1, 1, 1]);
+      R.wind(0);
+    }
+    R.blend(false);
   };
   Scene.prototype.updateSky = function (fk, pitchTot, fovRad) {
     var E = this.env, b = this.box; if (!b) return;
     if (!E || fk < 0.5) { if (this._skyOn) { b.style.background = ''; this._skyOn = false; } return; }
     var hy = this.h / 2 - Math.tan(-pitchTot) / Math.tan(fovRad / 2) * this.h / 2, key = Math.round(hy) + E.cfg.sky[0].join();
     if (this._skyKey === key && this._skyOn) return; this._skyKey = key; this._skyOn = true;
-    function c(v) { return 'rgb(' + Math.round(v[0] * 255) + ',' + Math.round(v[1] * 255) + ',' + Math.round(v[2] * 255) + ')'; }
-    var top = c(E.cfg.sky[0]), hor = c(E.cfg.sky[1]), y = Math.max(0, Math.round(hy));
-    b.style.background = 'linear-gradient(to bottom,' + top + ' 0,' + hor + ' ' + y + 'px,' + hor + ' 100%)';
+    var y = Math.max(0, Math.round(hy));
+    b.style.background = 'linear-gradient(to bottom,' + rgb(E.cfg.sky[0]) + ' 0,' + rgb(E.cfg.sky[1]) + ' ' + y + 'px,' + rgb(E.cfg.sky[1]) + ' 100%)';
   };
   Scene.prototype.resize = function () {
     var r = this.box.getBoundingClientRect();

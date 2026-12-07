@@ -13,7 +13,7 @@
     refresh();
   }
   function textOf(el) { var s = (el.textContent || '').trim(); return /…$/.test(s) ? '' : s; }   // Platzhalter mit Auslassungspunkten nicht
-  function refresh() { items.forEach(function (i) { var h = !voice || !textOf(i.el); if (i.btn.hidden !== h) i.btn.hidden = h; }); }
+  function refresh() { items.forEach(function (i) { var h = !voice || !textOf(i.el) || !i.el.getClientRects().length; if (i.btn.hidden !== h) i.btn.hidden = h; }); }
   function stop() {
     if (!talking) return;
     talking.btn.setAttribute('aria-pressed', 'false'); talking = null; clearInterval(timer); synth.cancel();
@@ -39,6 +39,7 @@
       var now = textOf(el); if (now !== item.last) { item.last = now; if (talking === item) stop(); }
       refresh();
     }).observe(el, { childList: true, characterData: true, subtree: true });
+    if (global.ResizeObserver) new ResizeObserver(refresh).observe(el);   // ausgeblendete Frage: kein Knopf
     refresh();
   }
   function init() { attach(document.getElementById('question-text')); pick(); }

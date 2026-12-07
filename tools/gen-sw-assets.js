@@ -54,6 +54,12 @@ const later = all.filter(f => !core.includes(f));
 let sw = fs.readFileSync(swPath, 'utf8');
 
 // Cache-Version erhöhen
+// Eigene Fotos je Biom (Ich-Ansicht): vorhandene assets/env/bg-<biom>.jpg in photos.json eintragen
+{
+  const path = require('path'), fsx = require('fs'), envDir = path.join(__dirname, '..', 'assets', 'env'), found = {};
+  ['plains', 'forest', 'desert', 'snow'].forEach((b) => { if (fsx.existsSync(path.join(envDir, 'bg-' + b + '.jpg'))) found[b] = 'bg-' + b + '.jpg'; });
+  fsx.writeFileSync(path.join(envDir, 'photos.json'), JSON.stringify(found) + '\n');
+}
 sw = sw.replace(/const CACHE = 'mineguess-v(\d+)';/, (m, n) => `const CACHE = 'mineguess-v${Number(n) + 1}';`);
 
 // Feste Liste (zwischen Markern)
