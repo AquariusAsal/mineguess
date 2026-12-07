@@ -6,27 +6,30 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Datenschutzerklärung – MineGuess</title>
+<meta name="mg-titles" data-de="Datenschutzerklärung – MineGuess" data-en="Privacy Policy – MineGuess" data-tr="Gizlilik Politikası – MineGuess">
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="mg.css">
 <script>try{var L=localStorage,H=document.documentElement;if(L.getItem('mg_theme')==='light')H.setAttribute('data-theme','light');if(L.getItem('mg_contrast')==='1')H.setAttribute('data-contrast','high');if(L.getItem('mg_font')==='1')H.setAttribute('data-font','read');var T=L.getItem('mg_text');if(T==='l'||T==='xl')H.setAttribute('data-text',T);}catch(e){}</script>
-<script src="mg-i18n.js"></script>
+<script>try{var l=localStorage.getItem('mg_lang');if(l!=='de'&&l!=='en'&&l!=='tr'){var n=navigator.language||'';l=/^en/i.test(n)?'en':/^tr/i.test(n)?'tr':'de';}document.documentElement.setAttribute('data-lang',l);document.documentElement.setAttribute('lang',l);}catch(e){}</script>
+<script src="mg-legal.js"></script>
 <script src="mg-lang.js"></script>
 </head>
 <body class="legal-page">
-<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<a class="skip-link" href="#main" data-t="" data-en="Skip to content" data-tr="İçeriğe geç">Zum Inhalt springen</a>
 <header class="mg-nav">
-  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite">
+  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite" data-t-aria="" data-aria-en="MineGuess home" data-aria-tr="MineGuess ana sayfa">
     <picture><source media="(max-width:640px)" srcset="assets/brand/banner-dark-44.png 1x, assets/brand/banner-dark-88.png 2x"><img class="mg-banner mgb-dark" src="assets/brand/banner-dark-60.png" srcset="assets/brand/banner-dark-120.png 2x" width="159" height="60" alt="MineGuess" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="assets/brand/banner-light-44.png 1x, assets/brand/banner-light-88.png 2x"><img class="mg-banner mgb-light" src="assets/brand/banner-light-60.png" srcset="assets/brand/banner-light-120.png 2x" width="159" height="60" alt="" aria-hidden="true" decoding="async"></picture>
   </a>
-  <nav class="mg-nav-links" aria-label="Hauptnavigation">
-    <a class="btn" href="game.html">Zum Spiel</a>
+  <nav class="mg-nav-links" aria-label="Hauptnavigation" data-t-aria="" data-aria-en="Main navigation" data-aria-tr="Ana gezinme">
+    <a class="btn" href="game.html" data-t="" data-en="To the game" data-tr="Oyuna git">Zum Spiel</a>
   </nav>
 </header>
 
 <main id="main" class="legal">
+<div data-lg="de" lang="de" translate="no">
   <h1>Datenschutzerklärung</h1>
   <p class="meta">Stand: 07.12.2026</p>
 
@@ -73,7 +76,7 @@
   <h3>Rankliste und Ranked</h3>
   <p>Rankliste: Dein Name und dein MMR-Wert werden (auch als Gast) an den Spieleserver gesendet und dort im Arbeitsspeicher sowie in einer Datei auf dem Server gespeichert, damit die öffentliche Rankliste angezeigt werden kann. Wähle dafür keinen Klarnamen.</p>
 
-  <h3 id="fehlerberichte">Anonyme Fehlerberichte und Nutzungszähler (nur mit Einwilligung)</h3>
+  <h3 id="fehlerberichte" data-anchor="fehlerberichte">Anonyme Fehlerberichte und Nutzungszähler (nur mit Einwilligung)</h3>
   <p>Beides wird nur gesendet, wenn du im Speicher-Hinweis „Alle akzeptieren“ gewählt hast, und zwar in der Fassung, die diese beiden Zwecke nennt. Eine frühere Zustimmung ohne diesen Hinweis zählt nicht, deshalb fragen wir dann noch einmal. Ohne Einwilligung wird nichts davon gesendet. Es geht nur an unseren eigenen Server, ohne Cookies, ohne Kennung und ohne Konto.</p>
   <ul>
     <li><strong>Fehlerberichte:</strong> Wenn auf der Seite ein Programmfehler auftritt, sendet dein Browser den Fehlertyp, eine bereinigte Fehlermeldung, den Namen unserer Skriptdatei, die Zeile, den Seitennamen und die App-Version. Adressen, E-Mails, Zahlen und zitierter Text werden aus der Meldung entfernt. Namen, Eingaben, Raumcodes und Tokens werden nicht gesendet. Gleiche Fehler werden nur gezählt; Löschung spätestens 30 Tage nach dem letzten Auftreten.</li>
@@ -123,7 +126,7 @@
 
   <p>Lernstand und Vorlesen: „Wissenslücken“ und der Wochenrückblick werden nur in deinem Browser berechnet (Tageswerte der letzten 7 Tage, ältere werden gelöscht) und nicht an uns gesendet; du kannst sie dort zurücksetzen. Der Knopf „Vorlesen“ nutzt nur Stimmen, die auf deinem Gerät selbst installiert sind, und erscheint sonst nicht.</p>
 
-  <h2 id="speicher">6a. Was wird gespeichert?</h2>
+  <h2 id="speicher" data-anchor="speicher">6a. Was wird gespeichert?</h2>
   <h3>In deinem Browser (bleibt auf dem Gerät)</h3>
   <table>
     <thead><tr><th scope="col">Was</th><th scope="col">Schlüssel</th><th scope="col">Wann weg</th></tr></thead>
@@ -173,26 +176,335 @@
   </ul>
   <p>Schreibe dazu an admin.mineguess@gmail.com. Außerdem hast du das Recht, dich bei der Datenschutzbehörde zu beschweren (Art. 77 DSGVO): Österreichische Datenschutzbehörde, <a href="https://www.dsb.gv.at" rel="noopener">dsb.gv.at</a>.</p>
 
-  <h2 id="lizenz">9. Kein offizielles Minecraft-Produkt, Quellen</h2>
+  <h2 id="lizenz" data-anchor="lizenz">9. Kein offizielles Minecraft-Produkt, Quellen</h2>
   <p>MineGuess ist ein inoffizielles Fan-Projekt, nicht von Mojang oder Microsoft. Faktenangaben beruhen auf dem Minecraft Wiki (CC BY-NC-SA 3.0). Details stehen im <a href="impressum.html">Impressum</a>.</p>
 
   <h2>10. Änderungen</h2>
   <p>Wir passen diese Erklärung an, wenn sich Funktionen oder die Rechtslage ändern. Es gilt die jeweils hier veröffentlichte Fassung.</p>
+</div>
+<div data-lg="en" lang="en" translate="no">
+  <h1>Privacy Policy</h1>
+  <p class="meta">As of: 07.12.2026</p>
+  <p class="mg-legal-note">This is a translation. In case of any differences, the German version applies.</p>
+
+  <h2>1. Controller</h2>
+  <address>
+    Cuma Asal<br>
+    7100 Neusiedl am See, Österreich<br>
+    E-mail: admin.mineguess@gmail.com
+  </address>
+  <p>The General Data Protection Regulation (GDPR) and the Austrian Data Protection Act (DSG) apply.</p>
+
+  <h2>2. Summary</h2>
+  <ul>
+    <li>You can play MineGuess without an account (guest mode). Your progress is then stored only in your browser.</li>
+    <li>With Google sign-in, your name, profile picture and game statistics are stored in a cloud database so that the leaderboard and statistics work.</li>
+    <li>In multiplayer, your player name, answers and optionally your skin and your character choice (Steve or Alex) are kept in the server's memory only for the duration of the round.</li>
+    <li>There is no advertising, no tracking and no third-party analytics service. Only with your consent does our own server receive anonymous error reports and anonymous usage counters (section 5).</li>
+  </ul>
+
+  <h2>3. Hosting and server log files</h2>
+  <p>The site and the game server are hosted by <strong>Render Services, Inc.</strong> (USA). When you open the site, the hosting provider processes technically necessary data (IP address, date and time, requested file, browser type) in order to deliver the site and keep it secure. The legal basis is Art. 6(1)(f) GDPR (operation and security of the service). A data processing agreement has been accepted with the provider.</p>
+
+  <h2>4. Sign-in and cloud data (Firebase / Google)</h2>
+  <p>For the optional sign-in and for storing data we use <strong>Firebase Authentication</strong> and <strong>Cloud Firestore</strong> of Google Ireland Limited and Google LLC. When the Firebase libraries are loaded from Google servers, your IP address is transmitted to Google. These libraries are loaded on page load only if you chose “Accept all” in the storage notice or are already signed in with Google (marker mg_fb in the browser, deleted when you sign out). Otherwise they are loaded only when you tap “Sign in with Google” yourself.</p>
+  <p>When you sign in with Google we store:</p>
+  <ul>
+    <li>user identifier (UID), display name and profile picture URL of your Google account,</li>
+    <li>statistics (streak, best value, rounds played),</li>
+    <li>leaderboard entries (points, correct answers, date),</li>
+    <li>question reports (question, reason, user identifier or “guest”, timestamp).</li>
+  </ul>
+  <p>The purpose is to provide the leaderboard and statistics. The legal basis is Art. 6(1)(b) GDPR (use of the service) or (a) for the voluntary sign-in. Leaderboard name and picture are visible to other players. The data is stored until you request deletion or your account is deleted. A data processing agreement for Firebase has been accepted with Google. Data may be transferred to the USA.</p>
+
+  <h2>5. Multiplayer (real-time connection)</h2>
+  <p>Multiplayer uses a WebSocket connection (Socket.io) to the game server. The following is transmitted and processed: your chosen player name, room name and room code, a room password if any, ready status, buzzer, answers and points and, if you upload it, your <strong>skin</strong> (64x64 image) and your character choice.</p>
+  <p>When you watch as a spectator, no name is transmitted, only the room code and the password if there is one. The ping display only measures the response time of your connection and is not stored.</p>
+  <ul>
+    <li>Your skin (64x64 PNG) is processed in your browser and stored locally. The file is not uploaded to our server. Only when you enter a multiplayer room is the small, normalised skin graphic (a few KB), together with your character choice (Steve or Alex), sent to the game server and the other players in the room. There it exists only in memory and is deleted with the room.</li>
+    <li>This data is held in the server's memory and deleted as soon as you leave the room or the room is closed. After a lost connection your seat is held for up to 30 seconds so that you can return. Nothing is stored permanently in a database; player name and room code may, however, appear in the technical logs of the hosting provider.</li>
+    <li>Player name, room and head are visible to other players in the same room; public rooms appear in the room list. Please do not use your real name or personal pictures.</li>
+  </ul>
+  <p>The legal basis is Art. 6(1)(b) GDPR.</p>
+
+  <h3>Leaderboard and Ranked</h3>
+  <p>Leaderboard: your name and your MMR value are sent to the game server (also as a guest) and stored there in memory and in a file on the server so that the public leaderboard can be shown. Do not choose your real name for this.</p>
+
+  <h3 data-anchor="fehlerberichte">Anonymous error reports and usage counters (only with consent)</h3>
+  <p>Both are sent only if you chose “Accept all” in the storage notice, in the version that names these two purposes. An earlier consent without this notice does not count, which is why we ask again in that case. Without consent none of this is sent. It goes only to our own server, without cookies, without an identifier and without an account.</p>
+  <ul>
+    <li><strong>Error reports:</strong> if a program error occurs on the site, your browser sends the error type, a cleaned error message, the name of our script file, the line, the page name and the app version. Addresses, e-mails, numbers and quoted text are removed from the message. Names, input, room codes and tokens are not sent. Identical errors are only counted; deletion at the latest 30 days after the last occurrence.</li>
+    <li><strong>Usage counters:</strong> your browser reports that a step from a fixed list was reached (game opened, multiplayer opened, mode started, first question answered, round finished, room created or joined). Only daily totals per step are stored; deletion after 90 days.</li>
+  </ul>
+  <p>The purpose is to find errors and to see at which point many people stop. The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time with effect for the future: Settings, Privacy, Change choice, “Necessary only”. Your IP address is transmitted as with every request; our application uses it only temporarily in memory against abuse and does not store it with this data.</p>
+
+  <h3>Reports and anonymous counters</h3>
+  <p>Reporting questions and hit rates: when you report a question, your browser sends the question number, the chosen reason and optionally a free text (up to 300 characters) to the game server, which stores it in a file (data/reports.json) in order to correct questions. Contact details such as e-mail addresses, links, phone numbers and IBANs are automatically removed from the free text; please still do not enter personal data. The data is kept on the server (depending on operation in a file, in Redis or in Firestore). No IP address and no identifier is stored; reports are deleted after review, at the latest after 12 months. The server also counts anonymously how often a question was answered correctly or incorrectly (only question number and counters, without any link to a person) in order to judge the difficulty of questions. The legal basis is Art. 6(1)(f) GDPR (improving the game).</p>
+
+  <p>Ranked run: for the leaderboard the server stores your name, rank, MMR, the data of the run and a signed token to verify authenticity. No IP address is stored. Runs with unnaturally fast answers are not counted.</p>
+
+  <p>Reports from the game: when you report something in the game, we store the category, game mode, the text of your report (up to 300 characters, contact details in it are automatically made unrecognisable), the question concerned, the app version and a rough device description (e.g. browser and operating system without version number) as well as up to five technical error messages. For reports about players in a room, additionally the room code and the (shortened) player name. We store no IP address and no user ID with the report. We store an e-mail address only if you voluntarily give it for follow-up questions and expressly agree. The report is forwarded to the operator by e-mail for review, for which we use an e-mail service provider (Resend or Brevo; servers may be located outside the EU). The legal basis is our legitimate interest in quality assurance and protection against abuse (Art. 6(1)(f) GDPR), and for the follow-up address your consent (a). Reports are deleted after review, at the latest after 12 months.</p>
+
+  <h3>Profile, friends and social features</h3>
+  <p>Profile and friends (voluntary): if you create a profile, we store on the server your profile name (no real name needed), your character (Steve or Alex), the visibility settings you chose, an optional title from a fixed list, self-reported statistic figures and badges, your friends list, requests and blocks as well as your consent (checkbox “14+ or my parents allow it” with time). By default every profile is private; strangers cannot see it. There is no chat, no photos and no free text. You find friends only through your friend code (valid for 30 days). A profile token is stored in the browser for this (localStorage). You can download your data or delete your profile in the game at any time; profile, friendships and requests are then removed. The legal basis is your consent (Art. 6(1)(a) GDPR) or the performance of a contract for the chosen feature (b).</p>
+
+  <p>Social features (voluntary, only with a profile): friend duels, friends list and friends leaderboard, room invitations, activity feed, groups with a co-op weekly goal, weekly goals and season display, titles, banners, frames and showcase. These features process your pseudonym, your friendships, the result of joint duels (correct answers, points, time), your rank and released statistics, group membership and weekly points as well as timestamps. No texts, photos or messages are exchanged, there is no chat and no comments; the feed only contains automatic entries and reactions from a fixed list. You decide per area what others see (private, friends, public); the switch “Make everything private” sets everything to private. You can block and report people. If you delete your account, profile, skin, duels, feed entries, reactions, invitations and group membership are deleted. Room invitations only pass your profile name to the invited friend.</p>
+
+  <p>Bug hunter badge (voluntary): if you send a report with a profile, it can be linked anonymously to your profile so that you receive the “Bug hunter” badge (levels at 1, 5 and 10 confirmed reports). You can deselect this in the report dialog. The link is deleted after review (also on rejection and when you delete your profile). Your name is not published.</p>
+
+  <h3>Classroom and game content</h3>
+  <p>Classroom (for schools, without an account): a teacher can create a classroom, pupils join with a 6-digit code and receive a name from a fixed list of animal and block names. There is no free text, no chat, no profiles and no skins. Scores, answers and results exist only in the server's memory and are not stored. The classroom is deleted after 4 hours without activity or when the teacher closes it. The teacher can download the results per animal name as a CSV file or print view; they contain no names, timestamps or identifiers of the pupils. This processing is based on our legitimate interest in operating the game (Art. 6(1)(f) GDPR).</p>
+
+  <p>True or Myth: the statements and explanations are our own wording based on content of the Minecraft Wiki (licence CC BY-NC-SA 3.0, attribution in the page footer). No personal data is processed.</p>
+
+  <p>Verification seal: a “verified” seal on questions only means that we have checked the question and contains no data about players.</p>
+
+  <h3>Administration, display and invitations</h3>
+  <p>Administration and moderation by the operator: in order to stop faulty questions and abuse, the server additionally stores (1) the numbers of blocked questions, (2) a log of administration actions (time, type of action and the affected identifier, e.g. question number, report number or an internal player identifier; no names and no IP addresses; at most 500 entries), (3) in case of a ban, a ban note on the profile or a check value (hash) of the account identifier so that the ban is still recognised after the profile is deleted and recreated, and (4) for reset leaderboard names, the previous name so that it is not shown again. The legal basis is our legitimate interest in the protection of minors and against abuse (Art. 6(1)(f) GDPR). You can request information or the lifting of a ban via the contact address above.</p>
+
+  <p>“x % knew this” display and invitation links: the percentage comes only from the anonymous counters per question and appears only from 20 answers on. An invitation link contains only the room code, never a password or your name.</p>
+
+  <h2>6. Local storage in the browser</h2>
+  <p>MineGuess stores settings and progress locally in the browser (localStorage), for example statistics, badges, Blitz and Daily results, theme, sound, reported questions and your skin and your character choice (Steve or Alex). No gender information is stored, only the character name. So that you can return to a multiplayer room, a random session identifier is additionally placed in sessionStorage and deleted when the tab is closed. The site also registers a service worker which caches files for offline use. This storage is technically necessary to provide the requested function. You can delete the data at any time in your browser settings. No tracking cookies are set.</p>
+
+  <p>Challenge link: a link with ?c=&lt;code&gt; contains only a random code from which the browser picks the same 10 questions. No data is sent to the server. The result (numbers, square pattern, rank) is only shared if you press share or copy yourself; it contains no questions, answers or names.</p>
+
+  <p>Emotes: in multiplayer you can send short gestures (waving, cheering and others) from a fixed list. Only the number of the emote is transmitted to the other players in the room, no text and no images. Emotes are not stored; the server only counts them without any link to you. You can hide emotes in the settings or mute individual players; the host can switch them off in the room (off by default in the classroom).</p>
+  <p>3D icons: the isometric icons for blocks, chests, beds, slabs and similar items are computed in your browser from the Minecraft textures and cached locally (localStorage, key mg_iso_v2). No data is sent to the server or third parties.</p>
+
+  <p>Storage notice: on your first visit we ask whether you choose “Accept all” or “Necessary only”. Only this choice and the version of the notice are stored (localStorage, keys mg_consent and mg_consent_v). Without a choice, “Necessary only” applies: Firebase is then not loaded on page load and the Spotify player not at all, and no error reports or usage counters are sent. You can change the choice at any time under Settings, Privacy. When you sign in with Google, the Firebase library stores its own data in the browser (among other things in IndexedDB) to keep you signed in.</p>
+
+  <p>Active players per mode: while the game is open in the foreground, the browser reports the currently selected mode about every 20 seconds with a random identifier that exists only in memory for this tab. The server uses it to count players per mode. It stores nothing permanently, no names and no IP address; to protect against abuse it only temporarily keeps a salted hash of the IP address in memory.</p>
+
+  <p>Phone features: during a game the site asks the browser to keep the screen on and can vibrate briefly on right or wrong (can be switched off, key mg_vibrate). No data is transmitted.</p>
+
+  <p>Learning progress and read aloud: “Knowledge gaps” and the weekly review are calculated only in your browser (daily values of the last 7 days, older ones are deleted) and are not sent to us; you can reset them there. The “Read aloud” button uses only voices installed on your own device and does not appear otherwise.</p>
+
+  <h2 data-anchor="speicher">6a. What is stored?</h2>
+  <h3>In your browser (stays on the device)</h3>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Keys</th><th scope="col">When removed</th></tr></thead>
+    <tbody>
+      <tr><td>Settings (design, language, sound, volumes, vibration, accessibility, first-person view, emotes)</td><td class="k" translate="no">mg_theme, mg_lang, mg_sound, mg_volume, mg_vol_*, mg_vibrate, mg_contrast, mg_font, mg_text, mg_reduce_motion, mg_more_time, mg_num_help, mg_nobob, mg_view, mg_fpv_*, mg_emote*, mg_scene_off, mg_craft_mode, mg_streamer, mg_streamer_names</td><td>Delete browser data</td></tr>
+      <tr><td>Progress and badges</td><td class="k" translate="no">mg_stats, mg_cat_stats, mg_cat_base, mg_week, mg_bstats, mg_badges, mg_badge_dates, mg_blitz_*, mg_daily_*, mg_today_*, mg_hc_best, mg_hl_best, mg_seen, mg_craft_recent, mg_reported</td><td>Delete browser data</td></tr>
+      <tr><td>Player name, character, skin, random identifier</td><td class="k" translate="no">mg_player_name, mg_character, mg_skin_*, mg_gid</td><td>Delete browser data</td></tr>
+      <tr><td>Ranked and profile</td><td class="k" translate="no">mg_ranked, mg_ranked_key, mg_ranked_token, mg_pt</td><td>Delete browser data or the profile</td></tr>
+      <tr><td>Storage choice, dismissed notices</td><td class="k" translate="no">mg_consent, mg_consent_v, mg_fb, mg_tut_done, mg_tutorial_done, mg_last_clip</td><td>Delete browser data</td></tr>
+      <tr><td>Cache</td><td class="k" translate="no">mg_iso_v2, Service worker cache</td><td>Delete browser data</td></tr>
+      <tr><td>Only until the tab is closed</td><td class="k" translate="no">mg_mp_session, mg_class_t, mg_guest_chosen, mg_google_later, mg_fpv_alpha</td><td>Close the tab</td></tr>
+    </tbody>
+  </table>
+  <h3>On the server</h3>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">How long</th></tr></thead>
+    <tbody>
+      <tr><td>Rooms, answers, skins in the room, classroom (memory)</td><td>with the room; classroom after 4 hours without activity</td></tr>
+      <tr><td>Leaderboard and Ranked runs</td><td>no fixed period; deletion on request</td></tr>
+      <tr><td>Reports</td><td>after review, at the latest after 12 months</td></tr>
+      <tr><td>Anonymous counters per question</td><td>no link to a person, no period</td></tr>
+      <tr><td>Profile, skin, friends and social features</td><td>until you delete the profile</td></tr>
+      <tr><td>Moderation (blocked questions, ban notes, log)</td><td>log at most 500 entries; ban notes without a fixed period</td></tr>
+    </tbody>
+  </table>
+  <p>Depending on operation, the server data is kept in a file, in Redis or in Firestore.</p>
+
+  <h2>7. Fonts, images and other resources</h2>
+  <ul>
+    <li><strong>Fonts</strong> (Inter, Silkscreen, Pixelify Sans, Atkinson Hyperlegible) are delivered locally by our server. No fonts are loaded from Google.</li>
+    <li><strong>Icons and textures</strong> (mobs, blocks, items) are delivered by our own server. No images are loaded from third parties.</li>
+  </ul>
+
+  <h2>7a. Music (Spotify, only after a click)</h2>
+  <p>With the note block button in the game you can show a Spotify player. The player (iframe from open.spotify.com) is only loaded if you chose “Accept all” in the storage notice, and even then <strong>only after your click</strong>. Data such as your IP address and browser details are then transmitted to Spotify AB (Sweden), and Spotify may set its own cookies or identifiers. Spotify's privacy policy applies. The legal basis is Art. 6(1)(a) GDPR (consent by click). Without a click there is no connection to Spotify. We do not store audio files from Spotify.</p>
+
+  <h2>8. Your rights</h2>
+  <p>Under the GDPR you have the right to:</p>
+  <ul>
+    <li>access (Art. 15),</li>
+    <li>rectification (Art. 16),</li>
+    <li>erasure (Art. 17),</li>
+    <li>restriction of processing (Art. 18),</li>
+    <li>data portability (Art. 20),</li>
+    <li>object to processing based on legitimate interests (Art. 21),</li>
+    <li>withdraw consent with effect for the future (Art. 7(3)).</li>
+  </ul>
+  <p>To do so, write to admin.mineguess@gmail.com. You also have the right to lodge a complaint with the data protection authority (Art. 77 GDPR): Österreichische Datenschutzbehörde (Austrian Data Protection Authority), <a href="https://www.dsb.gv.at" rel="noopener">dsb.gv.at</a>.</p>
+
+  <h2 data-anchor="lizenz">9. Not an official Minecraft product, sources</h2>
+  <p>MineGuess is an unofficial fan project, not from Mojang or Microsoft. Factual information is based on the Minecraft Wiki (CC BY-NC-SA 3.0). Details are in the <a href="impressum.html">Imprint</a>.</p>
+
+  <h2>10. Changes</h2>
+  <p>We adapt this policy when features or the legal situation change. The version published here applies.</p>
+</div>
+<div data-lg="tr" lang="tr" translate="no">
+  <h1>Gizlilik Politikası</h1>
+  <p class="meta">Güncellik tarihi: 07.12.2026</p>
+  <p class="mg-legal-note">Bu bir çeviridir. Farklılık olması durumunda Almanca metin geçerlidir.</p>
+
+  <h2>1. Veri sorumlusu</h2>
+  <address>
+    Cuma Asal<br>
+    7100 Neusiedl am See, Österreich<br>
+    E-posta: admin.mineguess@gmail.com
+  </address>
+  <p>Genel Veri Koruma Tüzüğü (GDPR/DSGVO) ve Avusturya Veri Koruma Yasası (DSG) geçerlidir.</p>
+
+  <h2>2. Kısa özet</h2>
+  <ul>
+    <li>MineGuess’i hesap açmadan oynayabilirsin (misafir modu). Bu durumda ilerlemen yalnızca tarayıcında saklanır.</li>
+    <li>Google ile giriş yaptığında, sıralama listesi ve istatistiklerin çalışması için adın, profil resmin ve oyun istatistiklerin bir bulut veritabanında saklanır.</li>
+    <li>Çok oyunculu modda oyuncu adın, cevapların ve isteğe bağlı olarak skinin ile karakter seçimin (Steve veya Alex) yalnızca tur süresince sunucunun belleğinde tutulur.</li>
+    <li>Reklam, izleme ve üçüncü taraf analiz hizmeti yoktur. Yalnızca onay verirsen kendi sunucumuz anonim hata raporları ve anonim kullanım sayaçları alır (bölüm 5).</li>
+  </ul>
+
+  <h2>3. Barındırma ve sunucu günlük dosyaları</h2>
+  <p>Site ve oyun sunucusu <strong>Render Services, Inc.</strong> (ABD) tarafından barındırılır. Siteyi açtığında barındırma sağlayıcısı, siteyi sunmak ve güvenliği sağlamak için teknik olarak gerekli verileri (IP adresi, tarih ve saat, istenen dosya, tarayıcı türü) işler. Hukuki dayanak GDPR m. 6/1 (f)’dir (hizmetin işletilmesi ve güvenliği). Sağlayıcı ile bir veri işleme sözleşmesi kabul edilmiştir.</p>
+
+  <h2>4. Giriş ve bulut verileri (Firebase / Google)</h2>
+  <p>İsteğe bağlı giriş ve verilerin saklanması için Google Ireland Limited ve Google LLC’nin <strong>Firebase Authentication</strong> ve <strong>Cloud Firestore</strong> hizmetlerini kullanıyoruz. Firebase kütüphaneleri Google sunucularından yüklenirken IP adresin Google’a iletilir. Bu kütüphaneler sayfa açılışında yalnızca depolama bildiriminde “Tümünü kabul et” seçeneğini seçtiysen veya zaten Google ile giriş yaptıysan yüklenir (tarayıcıdaki mg_fb işareti, çıkış yapınca silinir). Aksi hâlde ancak sen “Google ile giriş yap” düğmesine dokunduğunda yüklenir.</p>
+  <p>Google ile giriş yaptığında şunları saklarız:</p>
+  <ul>
+    <li>Google hesabının kullanıcı kimliği (UID), görünen adı ve profil resmi adresi,</li>
+    <li>istatistikler (seri, en iyi değer, oynanan turlar),</li>
+    <li>sıralama kayıtları (puan, doğru cevaplar, tarih),</li>
+    <li>soru bildirimleri (soru, neden, kullanıcı kimliği veya “guest”, zaman damgası).</li>
+  </ul>
+  <p>Amaç sıralama listesi ve istatistiklerin sunulmasıdır. Hukuki dayanak GDPR m. 6/1 (b) (hizmetin kullanımı) veya gönüllü girişte (a)’dır. Sıralamadaki ad ve resim diğer oyunculara görünür. Veriler, silinmesini isteyene veya hesabın silinene kadar saklanır. Firebase için Google ile bir veri işleme sözleşmesi kabul edilmiştir. ABD’ye veri aktarımı olabilir.</p>
+
+  <h2>5. Çok oyunculu mod (gerçek zamanlı bağlantı)</h2>
+  <p>Çok oyunculu mod için oyun sunucusuna bir WebSocket bağlantısı (Socket.io) kurulur. Şunlar iletilir ve işlenir: seçtiğin oyuncu adı, oda adı ve oda kodu, varsa oda şifresi, hazır durumu, buzzer, cevaplar ve puanlar ile, yüklersen, <strong>skinin</strong> (64x64 resim) ve karakter seçimin.</p>
+  <p>İzleyici olarak katıldığında ad iletilmez, yalnızca oda kodu ve varsa şifre iletilir. Ping göstergesi yalnızca bağlantının yanıt süresini ölçer ve saklanmaz.</p>
+  <ul>
+    <li>Skinin (64x64 PNG) tarayıcında işlenir ve yerel olarak saklanır. Dosya sunucumuza yüklenmez. Yalnızca çok oyunculu bir odaya girdiğinde, küçük ve standartlaştırılmış skin görseli (birkaç KB) karakter seçiminle (Steve veya Alex) birlikte oyun sunucusuna ve odadaki oyunculara gönderilir. Orada yalnızca bellekte durur ve odayla birlikte silinir.</li>
+    <li>Bu veriler sunucunun belleğinde tutulur ve odadan ayrıldığında veya oda kapatıldığında silinir. Bağlantı koparsa geri dönebilmen için yerin 30 saniyeye kadar tutulur. Bir veritabanında kalıcı saklama yapılmaz; ancak oyuncu adı ve oda kodu barındırma sağlayıcısının teknik günlüklerinde görünebilir.</li>
+    <li>Oyuncu adı, oda ve kafa görseli aynı odadaki diğer oyunculara görünür; herkese açık odalar oda listesinde yer alır. Lütfen gerçek adını veya kişisel resimleri kullanma.</li>
+  </ul>
+  <p>Hukuki dayanak GDPR m. 6/1 (b)’dir.</p>
+
+  <h3>Sıralama listesi ve Ranked</h3>
+  <p>Sıralama listesi: herkese açık sıralamanın gösterilebilmesi için adın ve MMR değerin (misafir olarak da) oyun sunucusuna gönderilir ve orada bellekte ve sunucudaki bir dosyada saklanır. Bunun için gerçek adını seçme.</p>
+
+  <h3 data-anchor="fehlerberichte">Anonim hata raporları ve kullanım sayaçları (yalnızca onayla)</h3>
+  <p>İkisi de yalnızca depolama bildiriminde, bu iki amacı belirten sürümde “Tümünü kabul et” seçeneğini seçtiysen gönderilir. Bu bildirim olmadan verilmiş eski bir onay sayılmaz, bu yüzden o durumda tekrar sorarız. Onay olmadan bunların hiçbiri gönderilmez. Yalnızca kendi sunucumuza gider; çerezsiz, kimliksiz ve hesapsız.</p>
+  <ul>
+    <li><strong>Hata raporları:</strong> sayfada bir program hatası olursa tarayıcın hata türünü, temizlenmiş bir hata mesajını, betik dosyamızın adını, satırı, sayfa adını ve uygulama sürümünü gönderir. Adresler, e-postalar, sayılar ve tırnak içindeki metinler mesajdan çıkarılır. Adlar, girdiler, oda kodları ve belirteçler (token) gönderilmez. Aynı hatalar yalnızca sayılır; en geç son görülmesinden 30 gün sonra silinir.</li>
+    <li><strong>Kullanım sayaçları:</strong> tarayıcın sabit bir listeden bir adıma ulaşıldığını bildirir (oyun açıldı, çok oyunculu mod açıldı, mod başlatıldı, ilk soru cevaplandı, tur bitti, oda kuruldu veya odaya katılındı). Yalnızca adım başına günlük toplamlar saklanır; 90 gün sonra silinir.</li>
+  </ul>
+  <p>Amaç hataları bulmak ve birçok kişinin hangi noktada bıraktığını görmektir. Hukuki dayanak onayındır (GDPR m. 6/1 (a)). Onayını geleceğe etkili olarak istediğin zaman geri çekebilirsin: Ayarlar, Gizlilik, Seçimi değiştir, “Yalnızca gerekli olanlar”. IP adresin her istekte olduğu gibi iletilir; uygulamamız onu yalnızca kötüye kullanıma karşı geçici olarak bellekte kullanır ve bu verilerle birlikte saklamaz.</p>
+
+  <h3>Bildirimler ve anonim sayaçlar</h3>
+  <p>Soru bildirme ve doğruluk oranları: bir soruyu bildirdiğinde tarayıcın soru numarasını, seçilen nedeni ve isteğe bağlı serbest metni (en fazla 300 karakter) oyun sunucusuna gönderir; sunucu soruları düzeltmek için bunu bir dosyada (data/reports.json) saklar. E-posta adresi, bağlantı, telefon numarası ve IBAN gibi iletişim bilgileri serbest metinden otomatik olarak temizlenir; yine de kişisel veri yazma. Veriler sunucuda tutulur (işletime göre bir dosyada, Redis’te veya Firestore’da). IP adresi ve kimlik saklanmaz; bildirimler incelendikten sonra, en geç 12 ay sonra silinir. Ayrıca sunucu, soruların zorluğunu değerlendirmek için bir sorunun kaç kez doğru veya yanlış cevaplandığını anonim olarak sayar (yalnızca soru numarası ve sayaçlar, kişiyle bağlantısız). Hukuki dayanak GDPR m. 6/1 (f)’dir (oyunun iyileştirilmesi).</p>
+
+  <p>Ranked turu: sıralama listesi için sunucu adını, rütbeni, MMR’ını, turun verilerini ve özgünlüğü doğrulamak için imzalı bir belirteci saklar. IP adresi saklanmaz. Doğal olmayacak kadar hızlı cevaplı turlar sayılmaz.</p>
+
+  <p>Oyundan gelen bildirimler: oyunda bir şey bildirdiğinde kategoriyi, oyun modunu, bildiriminin metnini (en fazla 300 karakter, içindeki iletişim bilgileri otomatik olarak okunmaz hâle getirilir), ilgili soruyu, uygulama sürümünü ve kaba bir cihaz bilgisini (ör. sürüm numarası olmadan tarayıcı ve işletim sistemi) ile en fazla beş teknik hata mesajını saklarız. Bir odadaki oyuncularla ilgili bildirimlerde ayrıca oda kodunu ve (kısaltılmış) oyuncu adını saklarız. Bildirimle birlikte IP adresi ve kullanıcı kimliği saklamayız. E-posta adresini yalnızca geri dönüş için gönüllü olarak verir ve açıkça onaylarsan saklarız. Bildirim inceleme için e-postayla işletmeciye iletilir; bunun için bir e-posta hizmet sağlayıcısı kullanırız (Resend veya Brevo; sunucular AB dışında olabilir). Hukuki dayanak kalite güvencesi ve kötüye kullanımdan korunmaya yönelik meşru menfaatimizdir (GDPR m. 6/1 (f)), geri dönüş adresi için ise onayındır (a). Bildirimler incelendikten sonra, en geç 12 ay sonra silinir.</p>
+
+  <h3>Profil, arkadaşlar ve sosyal özellikler</h3>
+  <p>Profil ve arkadaşlar (isteğe bağlı): bir profil oluşturursan sunucuda profil adını (gerçek ad gerekmez), karakterini (Steve veya Alex), seçtiğin görünürlük ayarlarını, sabit bir listeden isteğe bağlı bir unvanı, kendin bildirdiğin istatistik sayılarını ve rozetleri, arkadaş listeni, istekleri ve engellemeleri ile onayını (“14 yaşından büyüğüm veya ailem izin veriyor” kutusu ve zamanı) saklarız. Varsayılan olarak her profil gizlidir; yabancılar göremez. Sohbet, fotoğraf ve serbest metin yoktur. Arkadaşları yalnızca arkadaş koduyla bulursun (30 gün geçerli). Bunun için tarayıcıda bir profil belirteci saklanır (localStorage). Verilerini istediğin zaman indirebilir veya profilini oyun içinde silebilirsin; o zaman profil, arkadaşlıklar ve istekler kaldırılır. Hukuki dayanak onayın (GDPR m. 6/1 (a)) veya seçilen özellik için sözleşmenin ifasıdır (b).</p>
+
+  <p>Sosyal özellikler (isteğe bağlı, yalnızca profille): arkadaş düelloları, arkadaş listesi ve arkadaş sıralaması, oda davetleri, etkinlik akışı, haftalık ortak hedefli gruplar, haftalık hedefler ve sezon göstergesi, unvanlar, afişler, çerçeveler ve vitrin. Bu özellikler takma adını, arkadaşlıklarını, ortak düelloların sonucunu (doğru cevaplar, puan, süre), rütbeni ve paylaşıma açtığın istatistikleri, grup üyeliğini ve haftalık puanları ile zaman damgalarını işler. Metin, fotoğraf veya mesaj alışverişi yoktur, sohbet ve yorum yoktur; akışta yalnızca otomatik girdiler ve sabit listeden tepkiler bulunur. Başkalarının neyi göreceğine her alan için sen karar verirsin (gizli, arkadaşlar, herkese açık); “Her şeyi gizli yap” anahtarı her şeyi gizliye alır. Kişileri engelleyebilir ve bildirebilirsin. Hesabını silersen profil, skin, düellolar, akış girdileri, tepkiler, davetler ve grup üyeliği silinir. Oda davetleri davet edilen arkadaşa yalnızca profil adını iletir.</p>
+
+  <p>Hata avcısı rozeti (isteğe bağlı): bir profille bildirim gönderirsen, “Hata avcısı” rozetini (1, 5 ve 10 onaylanmış bildirimde seviyeler) alabilmen için bildirim profiline anonim olarak bağlanabilir. Bunu bildirim penceresinde kapatabilirsin. Bağlantı incelemeden sonra silinir (reddedilirse ve profilini silersen de). Adın yayımlanmaz.</p>
+
+  <h3>Sınıf odası ve oyun içerikleri</h3>
+  <p>Sınıf odası (okullar için, hesapsız): bir öğretmen sınıf odası kurabilir, öğrenciler 6 haneli bir kodla katılır ve sabit bir hayvan ve blok adları listesinden bir ad alır. Serbest metin, sohbet, profil ve skin yoktur. Puanlar, cevaplar ve sonuçlar yalnızca sunucunun belleğinde durur ve saklanmaz. Sınıf odası 4 saat işlem olmazsa veya öğretmen kapatınca silinir. Öğretmen sonuçları hayvan adına göre CSV dosyası veya yazdırma görünümü olarak indirebilir; bunlar öğrencilerin adlarını, zaman damgalarını veya kimliklerini içermez. Bu işleme, oyunun işletilmesine yönelik meşru menfaatimize dayanır (GDPR m. 6/1 (f)).</p>
+
+  <p>Doğru mu Efsane mi: ifadeler ve açıklamalar, Minecraft Wiki içeriklerine dayanan kendi cümlelerimizdir (lisans CC BY-NC-SA 3.0, kaynak gösterimi sayfanın altında). Bu sırada kişisel veri işlenmez.</p>
+
+  <p>Kontrol işareti: sorulardaki “kontrol edildi” işareti yalnızca soruyu denetlediğimiz anlamına gelir ve oyuncularla ilgili veri içermez.</p>
+
+  <h3>Yönetim, gösterim ve davetler</h3>
+  <p>İşletmeci tarafından yönetim ve denetim: hatalı soruları ve kötüye kullanımı önlemek için sunucu ayrıca şunları saklar: (1) engellenen soruların numaraları, (2) yönetim işlemlerinin bir günlüğü (zaman, işlem türü ve ilgili kimlik, ör. soru numarası, bildirim numarası veya dahili bir oyuncu kimliği; ad ve IP adresi yok; en fazla 500 kayıt), (3) bir engelleme durumunda profilde engel notu veya profil silinip yeniden oluşturulsa bile engelin tanınması için hesap kimliğinin bir sağlama değeri (hash) ve (4) sıfırlanan sıralama adlarında, tekrar gösterilmemesi için önceki ad. Hukuki dayanak çocukların korunması ve kötüye kullanıma karşı korumaya yönelik meşru menfaatimizdir (GDPR m. 6/1 (f)). Bilgi talebini veya engelin kaldırılmasını yukarıdaki iletişim adresinden isteyebilirsin.</p>
+
+  <p>“%x bunu biliyordu” gösterimi ve davet bağlantıları: yüzde yalnızca soru başına anonim sayaçlardan gelir ve ancak 20 cevaptan itibaren görünür. Davet bağlantısı yalnızca oda kodunu içerir, asla şifreyi veya adını içermez.</p>
+
+  <h2>6. Tarayıcıda yerel saklama</h2>
+  <p>MineGuess ayarları ve ilerlemeyi tarayıcıda yerel olarak saklar (localStorage), örneğin istatistikler, rozetler, Blitz ve Daily sonuçları, tema, ses, bildirilen sorular, skinin ve karakter seçimin (Steve veya Alex). Cinsiyet bilgisi saklanmaz, yalnızca karakter adı. Çok oyunculu bir odaya geri dönebilmen için ayrıca sessionStorage’a rastgele bir oturum kimliği konur; sekme kapatılınca silinir. Site ayrıca çevrimdışı kullanım için dosyaları önbelleğe alan bir service worker kaydeder. Bu saklama, istenen işlevi sunmak için teknik olarak gereklidir. Verileri tarayıcı ayarlarından istediğin zaman silebilirsin. İzleme çerezi kullanılmaz.</p>
+
+  <p>Meydan okuma bağlantısı: ?c=&lt;kod&gt; içeren bir bağlantı yalnızca rastgele bir kod taşır; tarayıcı bu koddan aynı 10 soruyu seçer. Sunucuya veri gönderilmez. Sonuç (sayılar, kare deseni, rütbe) yalnızca sen paylaş veya kopyala düğmesine basarsan paylaşılır; soru, cevap veya ad içermez.</p>
+
+  <p>Emote’lar: çok oyunculu modda sabit bir listeden kısa hareketler (el sallama, tezahürat vb.) gönderebilirsin. Odadaki oyunculara yalnızca emote’un numarası iletilir; metin ve görsel yoktur. Emote’lar saklanmaz; sunucu onları yalnızca seninle bağlantı kurmadan sayar. Emote’ları ayarlardan gizleyebilir veya tek tek oyuncuları susturabilirsin; oda sahibi odada kapatabilir (sınıf odasında varsayılan olarak kapalıdır).</p>
+  <p>3B simgeler: bloklar, sandıklar, yataklar, basamaklar ve benzeri eşyaların izometrik simgeleri tarayıcında Minecraft dokularından hesaplanır ve yerel olarak önbelleğe alınır (localStorage, anahtar mg_iso_v2). Sunucuya veya üçüncü taraflara veri gönderilmez.</p>
+
+  <p>Depolama bildirimi: ilk ziyarette “Tümünü kabul et” mi yoksa “Yalnızca gerekli olanlar” mı istediğini sorarız. Yalnızca bu seçim ve bildirimin sürümü saklanır (localStorage, anahtarlar mg_consent ve mg_consent_v). Seçim yapılmazsa “Yalnızca gerekli olanlar” geçerlidir: Firebase sayfa açılışında, Spotify oynatıcısı ise hiç yüklenmez; hata raporu veya kullanım sayacı gönderilmez. Seçimini istediğin zaman Ayarlar, Gizlilik altından değiştirebilirsin. Google ile girişte Firebase kütüphanesi, oturumu korumak için tarayıcıda kendi verilerini saklar (diğerlerinin yanında IndexedDB’de).</p>
+
+  <p>Mod başına etkin oyuncular: oyun ön planda açıkken tarayıcı yaklaşık her 20 saniyede bir seçili modu, yalnızca bu sekme için bellekte bulunan rastgele bir kimlikle bildirir. Sunucu bununla mod başına oyuncuları sayar. Bu konuda kalıcı olarak hiçbir şey, ad veya IP adresi saklamaz; kötüye kullanıma karşı yalnızca IP adresinin tuzlanmış bir sağlama değerini geçici olarak bellekte tutar.</p>
+
+  <p>Telefon özellikleri: oyun sırasında site tarayıcıdan ekranı açık tutmasını ister ve doğru ya da yanlışta kısaca titreşebilir (kapatılabilir, anahtar mg_vibrate). Bu sırada veri iletilmez.</p>
+
+  <p>Öğrenme durumu ve sesli okuma: “Eksik konular” ve haftalık özet yalnızca tarayıcında hesaplanır (son 7 günün günlük değerleri, daha eskileri silinir) ve bize gönderilmez; orada sıfırlayabilirsin. “Sesli oku” düğmesi yalnızca cihazında yüklü sesleri kullanır, yoksa görünmez.</p>
+
+  <h2 data-anchor="speicher">6a. Neler saklanır?</h2>
+  <h3>Tarayıcında (cihazda kalır)</h3>
+  <table>
+    <thead><tr><th scope="col">Ne</th><th scope="col">Anahtarlar</th><th scope="col">Ne zaman silinir</th></tr></thead>
+    <tbody>
+      <tr><td>Ayarlar (tasarım, dil, ses, ses düzeyleri, titreşim, erişilebilirlik, birinci şahıs görünümü, emote’lar)</td><td class="k" translate="no">mg_theme, mg_lang, mg_sound, mg_volume, mg_vol_*, mg_vibrate, mg_contrast, mg_font, mg_text, mg_reduce_motion, mg_more_time, mg_num_help, mg_nobob, mg_view, mg_fpv_*, mg_emote*, mg_scene_off, mg_craft_mode, mg_streamer, mg_streamer_names</td><td>Tarayıcı verilerini sil</td></tr>
+      <tr><td>İlerleme ve rozetler</td><td class="k" translate="no">mg_stats, mg_cat_stats, mg_cat_base, mg_week, mg_bstats, mg_badges, mg_badge_dates, mg_blitz_*, mg_daily_*, mg_today_*, mg_hc_best, mg_hl_best, mg_seen, mg_craft_recent, mg_reported</td><td>Tarayıcı verilerini sil</td></tr>
+      <tr><td>Oyuncu adı, karakter, skin, rastgele kimlik</td><td class="k" translate="no">mg_player_name, mg_character, mg_skin_*, mg_gid</td><td>Tarayıcı verilerini sil</td></tr>
+      <tr><td>Ranked ve profil</td><td class="k" translate="no">mg_ranked, mg_ranked_key, mg_ranked_token, mg_pt</td><td>Tarayıcı verilerini veya profili sil</td></tr>
+      <tr><td>Depolama seçimi, kapatılan bilgilendirmeler</td><td class="k" translate="no">mg_consent, mg_consent_v, mg_fb, mg_tut_done, mg_tutorial_done, mg_last_clip</td><td>Tarayıcı verilerini sil</td></tr>
+      <tr><td>Önbellek</td><td class="k" translate="no">mg_iso_v2, Service worker önbelleği</td><td>Tarayıcı verilerini sil</td></tr>
+      <tr><td>Yalnızca sekme kapatılana kadar</td><td class="k" translate="no">mg_mp_session, mg_class_t, mg_guest_chosen, mg_google_later, mg_fpv_alpha</td><td>Sekmeyi kapat</td></tr>
+    </tbody>
+  </table>
+  <h3>Sunucuda</h3>
+  <table>
+    <thead><tr><th scope="col">Ne</th><th scope="col">Ne kadar süre</th></tr></thead>
+    <tbody>
+      <tr><td>Odalar, cevaplar, odadaki skinler, sınıf odası (bellek)</td><td>odayla birlikte; sınıf odası 4 saat işlem olmazsa</td></tr>
+      <tr><td>Sıralama listesi ve Ranked turları</td><td>sabit süre yok; istek üzerine silinir</td></tr>
+      <tr><td>Bildirimler</td><td>incelemeden sonra, en geç 12 ay sonra</td></tr>
+      <tr><td>Soru başına anonim sayaçlar</td><td>kişiyle bağlantısız, süresiz</td></tr>
+      <tr><td>Profil, skin, arkadaşlar ve sosyal özellikler</td><td>profilini silene kadar</td></tr>
+      <tr><td>Denetim (engellenen sorular, engel notları, günlük)</td><td>günlük en fazla 500 kayıt; engel notları için sabit süre yok</td></tr>
+    </tbody>
+  </table>
+  <p>İşletime göre sunucu verileri bir dosyada, Redis’te veya Firestore’da tutulur.</p>
+
+  <h2>7. Yazı tipleri, görseller ve diğer kaynaklar</h2>
+  <ul>
+    <li><strong>Yazı tipleri</strong> (Inter, Silkscreen, Pixelify Sans, Atkinson Hyperlegible) kendi sunucumuzdan yerel olarak sunulur. Google’dan yazı tipi yüklenmez.</li>
+    <li><strong>Simgeler ve dokular</strong> (yaratıklar, bloklar, eşyalar) kendi sunucumuzdan sunulur. Üçüncü taraflardan görsel yüklenmez.</li>
+  </ul>
+
+  <h2>7a. Müzik (Spotify, yalnızca tıklamadan sonra)</h2>
+  <p>Oyundaki nota bloğu düğmesiyle bir Spotify oynatıcısı açabilirsin. Oynatıcı (open.spotify.com’dan iframe) yalnızca depolama bildiriminde “Tümünü kabul et” seçtiysen ve o zaman da <strong>ancak sen tıkladıktan sonra</strong> yüklenir. Bu sırada IP adresin ve tarayıcı bilgilerin gibi veriler Spotify AB’ye (İsveç) iletilir ve Spotify kendi çerezlerini veya kimliklerini kullanabilir. Spotify’ın gizlilik politikası geçerlidir. Hukuki dayanak GDPR m. 6/1 (a)’dır (tıklayarak onay). Tıklamadan Spotify’a bağlantı kurulmaz. Spotify ses dosyalarını saklamayız.</p>
+
+  <h2>8. Hakların</h2>
+  <p>GDPR’ye göre şu haklara sahipsin:</p>
+  <ul>
+    <li>bilgi alma (m. 15),</li>
+    <li>düzeltme (m. 16),</li>
+    <li>silme (m. 17),</li>
+    <li>işlemenin kısıtlanması (m. 18),</li>
+    <li>veri taşınabilirliği (m. 20),</li>
+    <li>meşru menfaate dayanan işlemelere itiraz (m. 21),</li>
+    <li>verilen onayları geleceğe etkili olarak geri çekme (m. 7/3).</li>
+  </ul>
+  <p>Bunun için admin.mineguess@gmail.com adresine yaz. Ayrıca veri koruma kurumuna şikâyette bulunma hakkın vardır (GDPR m. 77): Österreichische Datenschutzbehörde (Avusturya Veri Koruma Kurumu), <a href="https://www.dsb.gv.at" rel="noopener">dsb.gv.at</a>.</p>
+
+  <h2 data-anchor="lizenz">9. Resmi Minecraft ürünü değildir, kaynaklar</h2>
+  <p>MineGuess resmi olmayan bir hayran projesidir; Mojang veya Microsoft’a ait değildir. Bilgiler Minecraft Wiki’ye dayanır (CC BY-NC-SA 3.0). Ayrıntılar <a href="impressum.html">Künye</a> sayfasındadır.</p>
+
+  <h2>10. Değişiklikler</h2>
+  <p>Özellikler veya hukuki durum değiştiğinde bu metni güncelleriz. Burada yayımlanan güncel sürüm geçerlidir.</p>
+</div>
 </main>
 
 <footer class="mg-footer">
   <div class="mg-foot-text">
-  <p>Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
+  <p data-t="" data-en="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft textures and names © Mojang Studios / Microsoft." data-tr="Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir. Minecraft dokuları ve adları © Mojang Studios / Microsoft.">Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
   <p class="mg-foot-en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
-  <p class="mg-foot-src">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
-  <p class="mg-foot-src mg-foot-copy">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
+  <p class="mg-foot-src" data-t-html="" data-en="Questions and facts are based on content of the Minecraft Wiki (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), licence &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.en&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, paraphrased." data-tr="Sorular ve bilgiler Minecraft Wiki içeriklerine dayanır (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), lisans &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.tr&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, kendi cümlelerimizle.">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
+  <p class="mg-foot-src mg-foot-copy" data-t="" data-en="© 2026 Cuma Asal (Aquarius Asal). All rights reserved." data-tr="© 2026 Cuma Asal (Aquarius Asal). Tüm hakları saklıdır.">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
   </div>
-  <nav aria-label="Rechtliches und Seiten">
-    <a href="game.html">Spielen</a>
-    <a href="multiplayer.html">Multiplayer</a>
-    <a href="impressum.html">Impressum</a>
-    <a href="datenschutz.html" aria-current="page">Datenschutz</a>
-    <a href="barrierefreiheit.html">Barrierefreiheit</a>
+  <nav aria-label="Rechtliches und Seiten" data-t-aria="" data-aria-en="Legal and pages" data-aria-tr="Hukuki bilgiler ve sayfalar">
+    <a href="game.html" data-t="" data-en="Play" data-tr="Oyna">Spielen</a>
+    <a href="multiplayer.html" data-t="" data-en="Multiplayer" data-tr="Çok oyunculu">Multiplayer</a>
+    <a href="impressum.html" data-t="" data-en="Imprint" data-tr="Künye">Impressum</a>
+    <a href="datenschutz.html" aria-current="page" data-t="" data-en="Privacy" data-tr="Gizlilik">Datenschutz</a>
+    <a href="barrierefreiheit.html" data-t="" data-en="Accessibility" data-tr="Erişilebilirlik">Barrierefreiheit</a>
   </nav>
 </footer>
 </body>

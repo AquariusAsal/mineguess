@@ -13,16 +13,6 @@
   global.MGI18n = api;
   var debug = ls('mg_i18n_debug') === '1', miss = global.__i18nMiss = {};
 
-  // Hinweis auf rein deutschen Seiten (Datenschutz, Impressum)
-  function germanOnlyNote() {
-    if (lang === 'de' || !/(datenschutz|impressum)/i.test(location.pathname)) return;
-    document.addEventListener('DOMContentLoaded', function () {
-      var n = document.createElement('p'); n.className = 'mg-i18n-note'; n.setAttribute('role', 'note'); n.setAttribute('lang', lang);
-      n.textContent = lang === 'tr' ? 'Bu sayfa yalnızca Almanca olarak mevcuttur.' : 'This page is only available in German.';
-      document.body.insertBefore(n, document.body.firstChild);
-    });
-  }
-  germanOnlyNote();
   if (lang === 'de') return;
 
   // Kein deutsches Aufblitzen: Seite unsichtbar halten, bis Woerterbuch geladen UND DOM uebersetzt ist (Notausgang nach 2,5 s).

@@ -6,28 +6,31 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Barrierefreiheit – MineGuess</title>
+<meta name="mg-titles" data-de="Barrierefreiheit – MineGuess" data-en="Accessibility – MineGuess" data-tr="Erişilebilirlik – MineGuess">
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="mg.css">
 <script>try{var L=localStorage,H=document.documentElement;if(L.getItem('mg_theme')==='light')H.setAttribute('data-theme','light');if(L.getItem('mg_contrast')==='1')H.setAttribute('data-contrast','high');if(L.getItem('mg_font')==='1')H.setAttribute('data-font','read');var T=L.getItem('mg_text');if(T==='l'||T==='xl')H.setAttribute('data-text',T);}catch(e){}</script>
-<script src="mg-i18n.js"></script>
+<script>try{var l=localStorage.getItem('mg_lang');if(l!=='de'&&l!=='en'&&l!=='tr'){var n=navigator.language||'';l=/^en/i.test(n)?'en':/^tr/i.test(n)?'tr':'de';}document.documentElement.setAttribute('data-lang',l);document.documentElement.setAttribute('lang',l);}catch(e){}</script>
+<script src="mg-legal.js"></script>
 <script src="mg-lang.js"></script>
 </head>
 <body class="legal-page">
-<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<a class="skip-link" href="#main" data-t="" data-en="Skip to content" data-tr="İçeriğe geç">Zum Inhalt springen</a>
 <header class="mg-nav">
-  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite">
+  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite" data-t-aria="" data-aria-en="MineGuess home" data-aria-tr="MineGuess ana sayfa">
     <picture><source media="(max-width:640px)" srcset="assets/brand/banner-dark-44.png 1x, assets/brand/banner-dark-88.png 2x"><img class="mg-banner mgb-dark" src="assets/brand/banner-dark-60.png" srcset="assets/brand/banner-dark-120.png 2x" width="159" height="60" alt="MineGuess" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="assets/brand/banner-light-44.png 1x, assets/brand/banner-light-88.png 2x"><img class="mg-banner mgb-light" src="assets/brand/banner-light-60.png" srcset="assets/brand/banner-light-120.png 2x" width="159" height="60" alt="" aria-hidden="true" decoding="async"></picture>
   </a>
-  <nav class="mg-nav-links" aria-label="Hauptnavigation">
-    <a class="btn" href="game.html">Zum Spiel</a>
+  <nav class="mg-nav-links" aria-label="Hauptnavigation" data-t-aria="" data-aria-en="Main navigation" data-aria-tr="Ana gezinme">
+    <a class="btn" href="game.html" data-t="" data-en="To the game" data-tr="Oyuna git">Zum Spiel</a>
   </nav>
 </header>
 
 <main id="main" class="legal">
-  <h1 translate="no">Barrierefreiheit</h1>
+<div data-lg="de" lang="de" translate="no">
+  <h1>Barrierefreiheit</h1>
   <p class="meta">Stand: 07.12.2026</p>
   <p>MineGuess ist ein privates Fan-Projekt. Möglichst viele sollen mitspielen können. Das Spiel wurde <strong>nicht</strong> formal nach den Richtlinien für barrierefreie Webinhalte (WCAG) geprüft.</p>
 
@@ -50,35 +53,86 @@
     <li>Kein eigener Modus für Farbenblindheit.</li>
     <li>Crafting selber bauen: Bedienung nur mit der Tastatur nicht vollständig geprüft.</li>
     <li>Hintergrundvideos und die Spotify-Einbettung: Barrierefreiheit nicht geprüft.</li>
-    <li>Rechtliche Seiten sind nur auf Deutsch.</li>
   </ul>
 
   <h2>Etwas klappt nicht?</h2>
   <p>Tippe im Spiel auf „Melden“ oder schreibe an admin.mineguess@gmail.com.</p>
+</div>
+<div data-lg="en" lang="en" translate="no">
+  <h1>Accessibility</h1>
+  <p class="meta">As of: 07.12.2026</p>
+  <p class="mg-legal-note">This is a translation. In case of any differences, the German version applies.</p>
+  <p>MineGuess is a private fan project. As many people as possible should be able to play. The game has <strong>not</strong> been formally audited against the Web Content Accessibility Guidelines (WCAG).</p>
 
-  <section lang="en" translate="no">
-    <h2>Accessibility (English)</h2>
-    <p>MineGuess is a private fan project and has not been formally audited against WCAG. Available: high contrast, text sizes, a readable font, light and dark design, reduced motion, extra time in solo play, keyboard input, separate volume sliders, vibration can be switched off. Not tested with screen readers; the 3D scene is visual only; room timers apply to everyone; no colour-blind mode. Please tell us via “Report” in the game or at admin.mineguess@gmail.com.</p>
-  </section>
-  <section lang="tr" translate="no">
-    <h2>Erişilebilirlik (Türkçe)</h2>
-    <p>MineGuess özel bir hayran projesidir ve WCAG’e göre resmi olarak denetlenmemiştir. Mevcut: yüksek karşıtlık, yazı boyutları, okunaklı yazı tipi, açık ve koyu tasarım, azaltılmış hareket, tek kişilik oyunda ek süre, klavye ile cevap, ayrı ses ayarları, kapatılabilen titreşim. Ekran okuyucularla test edilmedi; 3B sahne yalnızca görseldir; odadaki süreler herkes için geçerlidir; renk körlüğü modu yok. Sorunları oyundaki “Bildir” ile ya da admin.mineguess@gmail.com adresine yazabilirsin.</p>
-  </section>
+  <h2>What is available</h2>
+  <ul>
+    <li>High contrast, three text sizes, a highly readable font</li>
+    <li>Light and dark design</li>
+    <li>Reduce animations (also via your device setting), first-person view without bobbing</li>
+    <li>More time in solo play, value range help for number questions</li>
+    <li>Keyboard input for answers, skip link to the content</li>
+    <li>Separate volume levels, sounds and vibration can be switched off</li>
+    <li>German, English and Turkish</li>
+  </ul>
+
+  <h2>Known gaps and untested areas</h2>
+  <ul>
+    <li>Not tested with screen readers.</li>
+    <li>The 3D scene and first-person view are purely visual; not everything in them is announced.</li>
+    <li>In multiplayer the room's timers apply to everyone.</li>
+    <li>No dedicated colour-blind mode.</li>
+    <li>Build-your-own crafting: keyboard-only operation not fully checked.</li>
+    <li>Background videos and the Spotify embed: accessibility not checked.</li>
+  </ul>
+
+  <h2>Something not working?</h2>
+  <p>Tap “Report” in the game or write to admin.mineguess@gmail.com.</p>
+</div>
+<div data-lg="tr" lang="tr" translate="no">
+  <h1>Erişilebilirlik</h1>
+  <p class="meta">Güncellik tarihi: 07.12.2026</p>
+  <p class="mg-legal-note">Bu bir çeviridir. Farklılık olması durumunda Almanca metin geçerlidir.</p>
+  <p>MineGuess özel bir hayran projesidir. Olabildiğince çok kişi oynayabilmelidir. Oyun, Web İçeriği Erişilebilirlik Yönergelerine (WCAG) göre resmi olarak <strong>denetlenmemiştir</strong>.</p>
+
+  <h2>Mevcut olanlar</h2>
+  <ul>
+    <li>Yüksek karşıtlık, üç yazı boyutu, okunaklı bir yazı tipi</li>
+    <li>Açık ve koyu tasarım</li>
+    <li>Animasyonları azaltma (cihaz ayarınla da), sallanmasız birinci şahıs görünümü</li>
+    <li>Tek kişilik oyunda daha fazla süre, sayı sorularında değer aralığı yardımı</li>
+    <li>Cevaplar için klavye kullanımı, içeriğe atlama bağlantısı</li>
+    <li>Ayrı ses düzeyleri, sesler ve titreşim kapatılabilir</li>
+    <li>Almanca, İngilizce ve Türkçe</li>
+  </ul>
+
+  <h2>Bilinen eksikler ve denetlenmeyenler</h2>
+  <ul>
+    <li>Ekran okuyucularla test edilmedi.</li>
+    <li>3B sahne ve birinci şahıs görünümü yalnızca görseldir; içindeki her şey seslendirilmez.</li>
+    <li>Çok oyunculu modda odanın süreleri herkes için geçerlidir.</li>
+    <li>Renk körlüğü için özel bir mod yok.</li>
+    <li>Kendin üretme (crafting): yalnızca klavyeyle kullanım tam olarak denetlenmedi.</li>
+    <li>Arka plan videoları ve Spotify yerleştirmesi: erişilebilirlik denetlenmedi.</li>
+  </ul>
+
+  <h2>Bir şey çalışmıyor mu?</h2>
+  <p>Oyunda “Bildir” düğmesine dokun veya admin.mineguess@gmail.com adresine yaz.</p>
+</div>
 </main>
 
 <footer class="mg-footer">
   <div class="mg-foot-text">
-  <p>Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
+  <p data-t="" data-en="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft textures and names © Mojang Studios / Microsoft." data-tr="Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir. Minecraft dokuları ve adları © Mojang Studios / Microsoft.">Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
   <p class="mg-foot-en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
-  <p class="mg-foot-src">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
-  <p class="mg-foot-src mg-foot-copy">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
+  <p class="mg-foot-src" data-t-html="" data-en="Questions and facts are based on content of the Minecraft Wiki (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), licence &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.en&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, paraphrased." data-tr="Sorular ve bilgiler Minecraft Wiki içeriklerine dayanır (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), lisans &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.tr&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, kendi cümlelerimizle.">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
+  <p class="mg-foot-src mg-foot-copy" data-t="" data-en="© 2026 Cuma Asal (Aquarius Asal). All rights reserved." data-tr="© 2026 Cuma Asal (Aquarius Asal). Tüm hakları saklıdır.">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
   </div>
-  <nav aria-label="Rechtliches und Seiten">
-    <a href="game.html">Spielen</a>
-    <a href="multiplayer.html">Multiplayer</a>
-    <a href="impressum.html">Impressum</a>
-    <a href="datenschutz.html">Datenschutz</a>
-    <a href="barrierefreiheit.html" aria-current="page">Barrierefreiheit</a>
+  <nav aria-label="Rechtliches und Seiten" data-t-aria="" data-aria-en="Legal and pages" data-aria-tr="Hukuki bilgiler ve sayfalar">
+    <a href="game.html" data-t="" data-en="Play" data-tr="Oyna">Spielen</a>
+    <a href="multiplayer.html" data-t="" data-en="Multiplayer" data-tr="Çok oyunculu">Multiplayer</a>
+    <a href="impressum.html" data-t="" data-en="Imprint" data-tr="Künye">Impressum</a>
+    <a href="datenschutz.html" data-t="" data-en="Privacy" data-tr="Gizlilik">Datenschutz</a>
+    <a href="barrierefreiheit.html" aria-current="page" data-t="" data-en="Accessibility" data-tr="Erişilebilirlik">Barrierefreiheit</a>
   </nav>
 </footer>
 </body>

@@ -1,12 +1,12 @@
 /* MineGuess Sprachwahl: Knopf in der Kopfzeile (links neben dem Zahnrad) mit kleinem Menue DE / EN / TR. Flaggen als eigene Inline-SVG (keine Emojis).
    Speichert mg_lang (wie mg-i18n.js). Waehrend einer laufenden Runde / im Multiplayer-Raum wird NICHT neu geladen: die Wahl wird gespeichert,
-   ein Hinweis erscheint und die Seite uebernimmt sie, sobald sie im Menue/Leerlauf ist. Auf Impressum/Datenschutz wird der Knopf automatisch in die Navigation gesetzt. */
+   ein Hinweis erscheint und die Seite uebernimmt sie, sobald sie im Menue/Leerlauf ist. Auf Impressum/Datenschutz/Barrierefreiheit wird der Knopf automatisch in die Navigation gesetzt. */
 (function (global) {
   'use strict';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   var LANGS = ['de', 'en', 'tr'], NAMES = { de: 'Deutsch', en: 'English', tr: 'Türkçe' }, CODE = { de: 'DE', en: 'EN', tr: 'TR' };
   var saved = ls('mg_lang');
-  function cur() { return (global.MGI18n && MGI18n.lang) || (LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(navigator.language || '') ? 'en' : /^tr/i.test(navigator.language || '') ? 'tr' : 'de')); }
+  function cur() { if (global.MGLegal) return MGLegal.lang; return (global.MGI18n && MGI18n.lang) || (LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(navigator.language || '') ? 'en' : /^tr/i.test(navigator.language || '') ? 'tr' : 'de')); }
   var FLAG = {
     de: '<svg class="mg-flag" viewBox="0 0 30 20" width="24" height="16" aria-hidden="true" focusable="false"><rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/></svg>',
     en: '<svg class="mg-flag" viewBox="0 0 60 40" width="24" height="16" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="8"/></svg>',
@@ -21,6 +21,7 @@
   }
   function choose(l) {
     if (LANGS.indexOf(l) < 0) return;
+    if (global.MGLegal) { MGLegal.set(l); refresh(l); return; }   // Rechtsseiten: alle Sprachen stehen schon in der Seite
     if (l === cur() && !(ls('mg_lang') && ls('mg_lang') !== cur())) return;
     if (!busy()) { if (global.MGI18n) MGI18n.set(l); else { ls('mg_lang', l); location.reload(); } return; }
     ls('mg_lang', l);
@@ -77,7 +78,7 @@
     return b;
   }
   document.addEventListener('DOMContentLoaded', function () {
-    if (/(impressum|datenschutz)/i.test(location.pathname)) { var nav = document.querySelector('.mg-nav-links'); if (nav) mount(nav); }
+    if (/(impressum|datenschutz|barrierefreiheit)/i.test(location.pathname)) { var nav = document.querySelector('.mg-nav-links'); if (nav) mount(nav); }
   });
   global.MGLang = { mount: mount, choose: choose, get: cur, langs: LANGS };
 })(window);

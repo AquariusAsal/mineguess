@@ -6,27 +6,30 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Impressum – MineGuess</title>
+<meta name="mg-titles" data-de="Impressum – MineGuess" data-en="Imprint – MineGuess" data-tr="Künye – MineGuess">
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="mg.css">
 <script>try{var L=localStorage,H=document.documentElement;if(L.getItem('mg_theme')==='light')H.setAttribute('data-theme','light');if(L.getItem('mg_contrast')==='1')H.setAttribute('data-contrast','high');if(L.getItem('mg_font')==='1')H.setAttribute('data-font','read');var T=L.getItem('mg_text');if(T==='l'||T==='xl')H.setAttribute('data-text',T);}catch(e){}</script>
-<script src="mg-i18n.js"></script>
+<script>try{var l=localStorage.getItem('mg_lang');if(l!=='de'&&l!=='en'&&l!=='tr'){var n=navigator.language||'';l=/^en/i.test(n)?'en':/^tr/i.test(n)?'tr':'de';}document.documentElement.setAttribute('data-lang',l);document.documentElement.setAttribute('lang',l);}catch(e){}</script>
+<script src="mg-legal.js"></script>
 <script src="mg-lang.js"></script>
 </head>
 <body class="legal-page">
-<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<a class="skip-link" href="#main" data-t="" data-en="Skip to content" data-tr="İçeriğe geç">Zum Inhalt springen</a>
 <header class="mg-nav">
-  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite">
+  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite" data-t-aria="" data-aria-en="MineGuess home" data-aria-tr="MineGuess ana sayfa">
     <picture><source media="(max-width:640px)" srcset="assets/brand/banner-dark-44.png 1x, assets/brand/banner-dark-88.png 2x"><img class="mg-banner mgb-dark" src="assets/brand/banner-dark-60.png" srcset="assets/brand/banner-dark-120.png 2x" width="159" height="60" alt="MineGuess" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="assets/brand/banner-light-44.png 1x, assets/brand/banner-light-88.png 2x"><img class="mg-banner mgb-light" src="assets/brand/banner-light-60.png" srcset="assets/brand/banner-light-120.png 2x" width="159" height="60" alt="" aria-hidden="true" decoding="async"></picture>
   </a>
-  <nav class="mg-nav-links" aria-label="Hauptnavigation">
-    <a class="btn" href="game.html">Zum Spiel</a>
+  <nav class="mg-nav-links" aria-label="Hauptnavigation" data-t-aria="" data-aria-en="Main navigation" data-aria-tr="Ana gezinme">
+    <a class="btn" href="game.html" data-t="" data-en="To the game" data-tr="Oyuna git">Zum Spiel</a>
   </nav>
 </header>
 
 <main id="main" class="legal">
+<div data-lg="de" lang="de" translate="no">
   <h1>Impressum</h1>
   <p class="meta">Offenlegung nach § 25 Mediengesetz (MedienG) und Informationen nach § 5 E-Commerce-Gesetz (ECG), Österreich</p>
 
@@ -47,7 +50,7 @@
   <p>Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
   <p>MineGuess ist ein inoffizielles Fan-Projekt und steht in keiner Verbindung zu Mojang Studios oder Microsoft. „Minecraft“ ist eine Marke von Mojang Synergies AB. Alle genannten Namen und Texturen dienen nur der Beschreibung bzw. Darstellung des Spielinhalts.</p>
 
-  <h2 id="lizenzen">Quellen und Lizenzen</h2>
+  <h2 id="lizenzen" data-anchor="lizenzen">Quellen und Lizenzen</h2>
   <table>
     <thead><tr><th scope="col">Was</th><th scope="col">Quelle und Bedingungen</th></tr></thead>
     <tbody>
@@ -68,21 +71,110 @@
   <p>Cuma Asal ist nicht bereit oder verpflichtet, an Verfahren vor einer Schlichtungsstelle für Verbraucher teilzunehmen.</p>
   <h2>Haftung für Inhalte und Links</h2>
   <p>Als Diensteanbieter sind wir für eigene Inhalte nach den allgemeinen Gesetzen verantwortlich. Für Inhalte externer Seiten, auf die verwiesen wird, sind ausschließlich deren Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entfernen wir entsprechende Inhalte bzw. Links umgehend.</p>
+</div>
+<div data-lg="en" lang="en" translate="no">
+  <h1>Imprint</h1>
+  <p class="meta">Disclosure under § 25 of the Austrian Media Act (MedienG) and information under § 5 of the E-Commerce Act (ECG), Austria</p>
+  <p class="mg-legal-note">This is a translation. In case of any differences, the German version applies.</p>
+
+  <h2>Provider and media owner</h2>
+  <address>
+    Cuma Asal<br>
+    7100 Neusiedl am See, Österreich
+  </address>
+
+  <h2>Contact</h2>
+  <p>E-mail: admin.mineguess@gmail.com<br>
+  Phone: +43 660 509 4194</p>
+
+  <h2>Subject of the website</h2>
+  <p>MineGuess is a free, non-commercial quiz about Minecraft (fan project). Responsible for the content: Cuma Asal.</p>
+
+  <h2>Note: not an official Minecraft product</h2>
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft textures and names © Mojang Studios / Microsoft.</p>
+  <p>MineGuess is an unofficial fan project and has no connection with Mojang Studios or Microsoft. “Minecraft” is a trademark of Mojang Synergies AB. All names and textures mentioned serve only to describe or display the game content.</p>
+
+  <h2 data-anchor="lizenzen">Sources and licences</h2>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Source and terms</th></tr></thead>
+    <tbody>
+      <tr><td>Quiz questions and facts</td><td>Own wording based on the Minecraft Wiki (<a href="https://de.minecraft.wiki" rel="noopener">de.minecraft.wiki</a>, <a href="https://minecraft.wiki" rel="noopener">minecraft.wiki</a>), licence <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.en" rel="noopener">CC BY-NC-SA 3.0</a></td></tr>
+      <tr><td>Textures, skins, names</td><td>© Mojang Studios / Microsoft</td></tr>
+      <tr><td>Sounds</td><td>Official sounds from the game Minecraft, © Mojang Studios / Microsoft</td></tr>
+      <tr><td>Background videos (12 clips, without sound)</td><td>From “Minecraft Shader Cinematic | Footage for Edits 4k 60FPS” by <a href="https://www.youtube.com/@SEIMiee" rel="noopener">S.E.I.M</a> (<a href="https://youtu.be/RNJyfdx8qXs" rel="noopener">youtu.be/RNJyfdx8qXs</a>). Video description, as of 07.12.2026: <span lang="en" translate="no">„The footage is free to use for edits and other purposes. Enjoy!“</span> and <span lang="en" translate="no">„All video footage was captured by me“</span>. The music of the video is not used.</td></tr>
+      <tr><td>Font Inter</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Font Silkscreen</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Font Pixelify Sans (individual Turkish characters)</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Font Atkinson Hyperlegible</td><td>SIL Open Font License 1.1, © 2020 Braille Institute of America, Inc.</td></tr>
+      <tr><td>Server libraries</td><td>express and Socket.io (MIT), firebase-admin (Apache 2.0)</td></tr>
+    </tbody>
+  </table>
+  <p>All fonts are delivered by our own server.</p>
+
+  <h2>Dispute resolution</h2>
+  <p>Cuma Asal is neither willing nor obliged to take part in proceedings before a consumer arbitration board.</p>
+  <h2>Liability for content and links</h2>
+  <p>As a service provider we are responsible for our own content under general law. The operators of external sites that are referred to are solely responsible for their content. If we become aware of legal violations, we will remove the content or links concerned without delay.</p>
+</div>
+<div data-lg="tr" lang="tr" translate="no">
+  <h1>Künye</h1>
+  <p class="meta">Avusturya Medya Yasası (MedienG) § 25 uyarınca açıklama ve E-Ticaret Yasası (ECG) § 5 uyarınca bilgiler, Avusturya</p>
+  <p class="mg-legal-note">Bu bir çeviridir. Farklılık olması durumunda Almanca metin geçerlidir.</p>
+
+  <h2>Sağlayıcı ve yayın sahibi</h2>
+  <address>
+    Cuma Asal<br>
+    7100 Neusiedl am See, Österreich
+  </address>
+
+  <h2>İletişim</h2>
+  <p>E-posta: admin.mineguess@gmail.com<br>
+  Telefon: +43 660 509 4194</p>
+
+  <h2>Web sitesinin konusu</h2>
+  <p>MineGuess, Minecraft ile ilgili ücretsiz ve ticari olmayan bir bilgi yarışmasıdır (hayran projesi). İçerikten sorumlu: Cuma Asal.</p>
+
+  <h2>Not: resmi bir Minecraft ürünü değildir</h2>
+  <p>Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir. Minecraft dokuları ve adları © Mojang Studios / Microsoft.</p>
+  <p>MineGuess resmi olmayan bir hayran projesidir; Mojang Studios veya Microsoft ile hiçbir bağlantısı yoktur. “Minecraft”, Mojang Synergies AB’nin ticari markasıdır. Anılan tüm adlar ve dokular yalnızca oyun içeriğini tanımlamaya veya göstermeye yarar.</p>
+
+  <h2 data-anchor="lizenzen">Kaynaklar ve lisanslar</h2>
+  <table>
+    <thead><tr><th scope="col">Ne</th><th scope="col">Kaynak ve koşullar</th></tr></thead>
+    <tbody>
+      <tr><td>Yarışma soruları ve bilgiler</td><td>Minecraft Wiki’ye dayanan kendi cümlelerimiz (<a href="https://de.minecraft.wiki" rel="noopener">de.minecraft.wiki</a>, <a href="https://minecraft.wiki" rel="noopener">minecraft.wiki</a>), lisans <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.tr" rel="noopener">CC BY-NC-SA 3.0</a></td></tr>
+      <tr><td>Dokular, skinler, adlar</td><td>© Mojang Studios / Microsoft</td></tr>
+      <tr><td>Sesler</td><td>Minecraft oyunundaki resmi sesler, © Mojang Studios / Microsoft</td></tr>
+      <tr><td>Arka plan videoları (12 klip, sessiz)</td><td><a href="https://www.youtube.com/@SEIMiee" rel="noopener">S.E.I.M</a> adlı kanalın “Minecraft Shader Cinematic | Footage for Edits 4k 60FPS” videosundan (<a href="https://youtu.be/RNJyfdx8qXs" rel="noopener">youtu.be/RNJyfdx8qXs</a>). Video açıklaması, 07.12.2026 itibarıyla: <span lang="en" translate="no">„The footage is free to use for edits and other purposes. Enjoy!“</span> ve <span lang="en" translate="no">„All video footage was captured by me“</span>. Videonun müziği kullanılmaz.</td></tr>
+      <tr><td>Inter yazı tipi</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Silkscreen yazı tipi</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Pixelify Sans yazı tipi (bazı Türkçe karakterler)</td><td>SIL Open Font License 1.1</td></tr>
+      <tr><td>Atkinson Hyperlegible yazı tipi</td><td>SIL Open Font License 1.1, © 2020 Braille Institute of America, Inc.</td></tr>
+      <tr><td>Sunucu kütüphaneleri</td><td>express ve Socket.io (MIT), firebase-admin (Apache 2.0)</td></tr>
+    </tbody>
+  </table>
+  <p>Tüm yazı tipleri kendi sunucumuzdan sunulur.</p>
+
+  <h2>Uyuşmazlık çözümü</h2>
+  <p>Cuma Asal, bir tüketici hakem kurulu önündeki işlemlere katılmaya istekli veya yükümlü değildir.</p>
+  <h2>İçerik ve bağlantılar için sorumluluk</h2>
+  <p>Hizmet sağlayıcı olarak kendi içeriklerimizden genel yasalara göre sorumluyuz. Atıfta bulunulan dış sitelerin içeriklerinden yalnızca o sitelerin işletmecileri sorumludur. Hukuka aykırılıklardan haberdar olursak ilgili içerik veya bağlantıları derhal kaldırırız.</p>
+</div>
 </main>
 
 <footer class="mg-footer">
   <div class="mg-foot-text">
-  <p>Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
+  <p data-t="" data-en="Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft textures and names © Mojang Studios / Microsoft." data-tr="Resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla bağlantılı değildir. Minecraft dokuları ve adları © Mojang Studios / Microsoft.">Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
   <p class="mg-foot-en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
-  <p class="mg-foot-src">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
-  <p class="mg-foot-src mg-foot-copy">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
+  <p class="mg-foot-src" data-t-html="" data-en="Questions and facts are based on content of the Minecraft Wiki (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), licence &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.en&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, paraphrased." data-tr="Sorular ve bilgiler Minecraft Wiki içeriklerine dayanır (&lt;a href=&quot;https://de.minecraft.wiki&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;de.minecraft.wiki&lt;/a&gt;), lisans &lt;a href=&quot;https://creativecommons.org/licenses/by-nc-sa/3.0/deed.tr&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CC BY-NC-SA 3.0&lt;/a&gt;, kendi cümlelerimizle.">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
+  <p class="mg-foot-src mg-foot-copy" data-t="" data-en="© 2026 Cuma Asal (Aquarius Asal). All rights reserved." data-tr="© 2026 Cuma Asal (Aquarius Asal). Tüm hakları saklıdır.">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
   </div>
-  <nav aria-label="Rechtliches und Seiten">
-    <a href="game.html">Spielen</a>
-    <a href="multiplayer.html">Multiplayer</a>
-    <a href="impressum.html" aria-current="page">Impressum</a>
-    <a href="datenschutz.html">Datenschutz</a>
-    <a href="barrierefreiheit.html">Barrierefreiheit</a>
+  <nav aria-label="Rechtliches und Seiten" data-t-aria="" data-aria-en="Legal and pages" data-aria-tr="Hukuki bilgiler ve sayfalar">
+    <a href="game.html" data-t="" data-en="Play" data-tr="Oyna">Spielen</a>
+    <a href="multiplayer.html" data-t="" data-en="Multiplayer" data-tr="Çok oyunculu">Multiplayer</a>
+    <a href="impressum.html" aria-current="page" data-t="" data-en="Imprint" data-tr="Künye">Impressum</a>
+    <a href="datenschutz.html" data-t="" data-en="Privacy" data-tr="Gizlilik">Datenschutz</a>
+    <a href="barrierefreiheit.html" data-t="" data-en="Accessibility" data-tr="Erişilebilirlik">Barrierefreiheit</a>
   </nav>
 </footer>
 </body>
