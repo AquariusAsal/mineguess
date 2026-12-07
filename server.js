@@ -339,6 +339,19 @@ app.get('/api/room-info', (req, res) => {
   res.json({ ok: true, state: n >= room.maxPlayers ? 'full' : 'ok', hasPassword: !!room.password, players: n, max: room.maxPlayers,
     running: isRunning(room), lateJoin: room.lateJoin === 'on', spectators: room.spectators === 'on', spectatorCount: room.spectatorIds.size });
 });
+// Anonyme Fehlerberichte und Abbruch-Zaehler: nur mit Einwilligung des Clients; IP nur fluechtig fuers Rate-Limit
+const telemetry = require('./lib/telemetry.js').create({ store, root: __dirname });
+function telemetryRoute(url, kind, burst, refill, fn) {
+  app.post(url, express.json({ limit: '2kb' }), (req, res) => {
+    const b = req.body || {};
+    if (b.consent !== true) return res.status(400).json({ ok: false });
+    if (!apiAllowed(kind, req.ip, burst, refill)) return res.status(204).end();     // ueberzaehlig: still verwerfen
+    if (!fn(b)) return res.status(400).json({ ok: false });
+    res.status(204).end();
+  });
+}
+telemetryRoute('/api/client-error', 'cerr', 20, 6000, (b) => telemetry.addError(b));
+telemetryRoute('/api/funnel', 'funnel', 120, 1000, (b) => telemetry.addStep(b.step));
 app.get('/api/blocked-questions', (req, res) => { res.set('Cache-Control', 'public, max-age=60'); res.json({ ok: true, ids: mod.blockedIds() }); });
 function closeRoom(room) {
   endSpectating(room, 'admin', 'room_closed');
@@ -348,7 +361,7 @@ function closeRoom(room) {
   destroyRoom(room);
   if (permanent) { makePermanentRoom(n); broadcastPublicRooms(); }
 }
-require('./lib/admin.js').mount({ app, express, guard: adminGuard, mod, store, getQuestions: () => allQuestions, rankedStore, keyHash, getProfiles: () => profilesApi, getRooms: () => rooms, closeRoom, log, purgeReports: purgeOldReports, announce: (code) => { io.emit('server_notice', { code }); return io.engine.clientsCount; } });
+require('./lib/admin.js').mount({ app, express, guard: adminGuard, mod, store, getQuestions: () => allQuestions, rankedStore, keyHash, getProfiles: () => profilesApi, getRooms: () => rooms, closeRoom, log, telemetry, purgeReports: purgeOldReports, announce: (code) => { io.emit('server_notice', { code }); return io.engine.clientsCount; } });
 
 app.get('/api/verified-questions', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
@@ -2212,7 +2225,7 @@ process.on('uncaughtException', (e) => log('error', 'uncaught_exception', { erro
 process.on('unhandledRejection', (e) => log('error', 'unhandled_rejection', { error: String(e && e.message).slice(0, 160) }));
 
 const PORT = process.env.PORT || 3000;
-store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social', 'qreview', 'qblocked', 'moderation', 'adminlog'], { ranked: [], reports: [], qstats: {}, runs: {}, profiles: {}, skins: {}, social: {}, qreview: {}, qblocked: {}, moderation: {}, adminlog: [] }).then((kind) => {
+store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social', 'qreview', 'qblocked', 'moderation', 'adminlog', 'errlog', 'funnel'], { ranked: [], reports: [], qstats: {}, runs: {}, profiles: {}, skins: {}, social: {}, qreview: {}, qblocked: {}, moderation: {}, adminlog: [], errlog: {}, funnel: {} }).then((kind) => {
   hydrateRanked();
   // Altdaten der entfernten Funktion Spielerhaus loeschen: nur nach fehlerfreiem Laden und nur wenn etwas da ist (sonst kein Schreibzugriff)
   if (!store.info().lastError) {
@@ -2226,6 +2239,10 @@ store.init(['ranked', 'reports', 'qstats', 'runs', 'profiles', 'skins', 'social'
   // Datenschutz: Meldungen hoechstens 12 Monate speichern (beim Start und taeglich); Altbestand ohne Zeitstempel bekommt das Startdatum
   purgeOldReports();
   setInterval(purgeOldReports, 3600 * 1000).unref();
+  // Fehlerberichte (30 Tage) und Zaehler (90 Tage): beim Start und stuendlich loeschen, hoechstens je Minute schreiben
+  telemetry.purge(); telemetry.flush();
+  setInterval(() => { telemetry.purge(); }, 3600 * 1000).unref();
+  setInterval(() => telemetry.flush(), Number(process.env.TELEMETRY_FLUSH_MS) || 60000).unref();
   server.listen(PORT, () => console.log(JSON.stringify({ level: 'info', event: 'listening', port: Number(PORT), persist: kind })));
 });
 // Sauberes Beenden (Render sendet SIGTERM bei Deploy/Neustart): keine neuen Verbindungen, Daten speichern, nach spaetestens 8 s beenden
@@ -2239,6 +2256,7 @@ function shutdown(sig) {
   // kurz warten, damit der Hinweis die Clients noch erreicht
   setTimeout(() => {
     try { server.close(); } catch (e) {}
+    try { telemetry.flush(); } catch (e) {}
     store.flush().catch(() => {}).finally(() => process.exit(0));
   }, 700);
 }

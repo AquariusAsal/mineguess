@@ -1326,6 +1326,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 </style>
 <link rel="stylesheet" href="mg-menu-neu.css">
   <script src="mg-consent.js"></script>
+  <script src="mg-telemetry.js"></script>
   <script>if (window.MGConsent) MGConsent.writeFirebase();</script>
   <script src="mg-png.js"></script>
   <script src="mg-skin.js"></script>
@@ -1460,7 +1461,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   </details>
   <div class="mode-actions">
     <button class="btn-lb-header" id="btn-profile" onclick="MGSocial.open()">Profil</button>
-    <button class="btn-lb-header" onclick="showCatStats()">Kategorien</button>
+    <button class="btn-lb-header" onclick="showCatStats()">Lernstand</button>
     <button class="btn-lb-header" id="btn-mode-signout" onclick="doSignOut()" style="display:none">Abmelden</button>
   </div>
 </div>
@@ -1605,7 +1606,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <div id="stats-modal" role="dialog" aria-modal="true" aria-label="Statistiken">
   <div class="stats-card">
     <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="document.getElementById('stats-modal').classList.remove('show')"></button>
-    <h2>Statistiken nach Kategorie</h2>
+    <h2>Dein Lernstand</h2>
     <div id="cat-stat-list"></div>
     <button class="report-cancel" onclick="document.getElementById('stats-modal').classList.remove('show')">Schließen</button>
   </div>
@@ -1774,6 +1775,8 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script src="modes.js"></script>
 <script src="challenge.js"></script>
 <script src="mg-badges.js"></script>
+<script src="mg-learn.js"></script>
+<script src="mg-speak.js"></script>
 <script>
 // ── Entity list for autocomplete ─────────────────────────────────────────────
 const ENTITIES = [
@@ -3958,6 +3961,7 @@ function recordCatStat(cat, correct) {
   s[cat].t++;
   if (correct) s[cat].c++;
   saveCatStats(s);
+  MGLearn.record(cat, correct);
   MGBadges.record('answer', { correct: !!correct, rating: (typeof question !== 'undefined' && question) ? question.rating : 0 });
   // Anonyme Trefferquote (nur Zaehler, keine Nutzer-ID), fire-and-forget
   try {
@@ -3969,24 +3973,17 @@ function recordCatStat(cat, correct) {
 }
 
 function showCatStats() {
-  const s = getCatStats();
   const list = document.getElementById('cat-stat-list');
   if (!list) return;
-  const cats = Object.keys(s).sort((a,b) => s[b].t - s[a].t);
-  if (cats.length === 0) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:.85rem;text-align:center;padding:16px">Noch keine Daten – spiel ein paar Runden!</div>';
-  } else {
-    list.innerHTML = cats.map(cat => {
-      const pct = Math.round(s[cat].c / s[cat].t * 100);
-      return `<div class="cat-stat-row">
-        <span class="cat-stat-name">${cat}</span>
-        <div class="cat-stat-bar-wrap"><div class="cat-stat-bar-fill" style="width:${pct}%"></div></div>
-        <span class="cat-stat-pct">${pct}%</span>
-        <span style="font-size:.7rem;color:var(--muted);margin-left:6px">${s[cat].c}/${s[cat].t}</span>
-      </div>`;
-    }).join('');
-  }
+  MGLearn.render(list, practiceCategory);
   document.getElementById('stats-modal').classList.add('show');
+}
+function practiceCategory(cat) {   // Endlos nur mit dieser Kategorie
+  if (!allQuestions.length) { (window.questionsReady || Promise.resolve()).then(() => { if (allQuestions.length) practiceCategory(cat); }); return; }
+  document.getElementById('stats-modal').classList.remove('show');
+  document.getElementById('mode-screen').classList.add('hidden');
+  soloSelectedCats.clear(); soloSelectedCats.add(cat); pendingMode = 'endless';
+  startSoloWithCategories();
 }
 
 // ── Report system ─────────────────────────────────────────────────────────────

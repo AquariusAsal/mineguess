@@ -1221,7 +1221,6 @@
  "Falsch. Die richtige Antwort ist markiert.": "Yanlış. Doğru cevap işaretlendi.",
  "Stock": "Çubuk",
  "Speicher und Dienste von Dritten": "Depolama ve üçüncü taraf hizmetleri",
- "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Tarayıcın ayarları ve oyun kayıtlarını saklar, bu gereklidir. Google Firebase (sayfa açılırken) ve Spotify oynatıcısı yalnızca “Tümünü kabul et” ile yüklenir. Google ile girişi bunu seçmeden de kendin başlatabilirsin.",
  "Nur notwendige": "Yalnızca gerekli olanlar",
  "Alle akzeptieren": "Tümünü kabul et",
  "Auswahl ändern": "Seçimi değiştir",
@@ -1587,5 +1586,18 @@
  "Der angekündigte Neustart ist abgesagt.": "Duyurulan yeniden başlatma iptal edildi.",
  "Verstanden": "Anladım",
  "Der Raum ist leer und wurde geschlossen.": "Oda boş olduğu için kapatıldı.",
- "Zuschauen:": "İzle:"
+ "Zuschauen:": "İzle:",
+ "Lernstand": "Öğrenme durumu",
+ "Dein Lernstand": "Öğrenme durumun",
+ "Deine letzten 7 Tage": "Son 7 günün",
+ "Noch keine Antworten in den letzten 7 Tagen.": "Son 7 günde henüz cevap yok.",
+ "Beste Kategorie": "En iyi kategori",
+ "Wissenslücken (schwächste zuerst)": "Eksik konular (en zayıf önce)",
+ "noch zu wenig Antworten": "henüz yeterli cevap yok",
+ "Diese Kategorie üben": "Bu kategoriyi çalış",
+ "Bewertet wird ab 10 Antworten. Alles bleibt in deinem Browser.": "10 cevaptan itibaren değerlendirilir. Her şey tarayıcında kalır.",
+ "Lernstand zurücksetzen": "Öğrenme durumunu sıfırla",
+ "Wissenslücken und Wochenrückblick zurücksetzen? Abzeichen bleiben.": "Eksik konular ve haftalık özet sıfırlansın mı? Rozetler kalır.",
+ "Vorlesen": "Sesli oku",
+ "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Ayarları ve ilerlemeyi tarayıcın saklar, bu gereklidir. Yalnızca “Tümünü kabul et” ile sayfa açılışında Google Firebase ve Spotify oynatıcısı yüklenir, anonim hata raporları ve anonim kullanım sayaçları sunucumuza gönderilebilir. Google ile girişi bu olmadan da kendin başlatabilirsin."
 }

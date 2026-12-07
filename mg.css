@@ -1229,3 +1229,18 @@ body.mg-waiting #buzzer-area, body.mg-waiting #totem-row, body.mg-waiting #answe
 body.mg-spectator #craft-host, body.mg-waiting #craft-host { pointer-events:none; }
 /* schmale Handys: Spielername im Warteraum nicht auf null zusammendruecken */
 @media (max-width:440px) { #lobby-players .player-row { flex-wrap:wrap; } #lobby-players .player-row .player-name { min-width:8ch; } }
+
+/* Vorlesen und Lernstand (Runde 60) */
+.mg-speak { align-self: center; margin: 4px auto 0; display: block; min-height: 40px; padding: 6px 14px; font-size: .85rem; }
+.mg-speak[hidden] { display: none; }
+.mg-speak[aria-pressed="true"] { outline: 2px solid var(--green, #5b5); }
+#cat-stat-list section { margin-bottom: 14px; }
+.learn-h { font-size: .95rem; margin: 0 0 6px; }
+.learn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.learn-grid div { border: 1px solid var(--border2, #555); border-radius: 4px; padding: 8px; }
+.learn-grid dt { font-size: .75rem; color: var(--muted); }
+.learn-grid dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.learn-gaps .cat-stat-row { flex-wrap: wrap; }
+.learn-gaps .cat-stat-name { min-width: 9ch; }
+.learn-few, .learn-count, .learn-note { font-size: .75rem; color: var(--muted); }
+.learn-go { min-height: 36px; padding: 4px 10px; font-size: .8rem; }

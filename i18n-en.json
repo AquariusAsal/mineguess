@@ -1220,7 +1220,6 @@
  "Falsch. Die richtige Antwort ist markiert.": "Wrong. The right answer is marked.",
  "Stock": "Stick",
  "Speicher und Dienste von Dritten": "Storage and third-party services",
- "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Your browser stores settings and game progress, which is necessary. Only with “Accept all” are Google Firebase (when a page opens) and the Spotify player loaded. You can still start the Google sign-in yourself without it.",
  "Nur notwendige": "Necessary only",
  "Alle akzeptieren": "Accept all",
  "Auswahl ändern": "Change choice",
@@ -1586,5 +1585,18 @@
  "Der angekündigte Neustart ist abgesagt.": "The announced restart is cancelled.",
  "Verstanden": "Got it",
  "Der Raum ist leer und wurde geschlossen.": "The room is empty and was closed.",
- "Zuschauen:": "Watch:"
+ "Zuschauen:": "Watch:",
+ "Lernstand": "Progress",
+ "Dein Lernstand": "Your progress",
+ "Deine letzten 7 Tage": "Your last 7 days",
+ "Noch keine Antworten in den letzten 7 Tagen.": "No answers in the last 7 days yet.",
+ "Beste Kategorie": "Best category",
+ "Wissenslücken (schwächste zuerst)": "Knowledge gaps (weakest first)",
+ "noch zu wenig Antworten": "not enough answers yet",
+ "Diese Kategorie üben": "Practise this category",
+ "Bewertet wird ab 10 Antworten. Alles bleibt in deinem Browser.": "Rated from 10 answers on. Everything stays in your browser.",
+ "Lernstand zurücksetzen": "Reset progress",
+ "Wissenslücken und Wochenrückblick zurücksetzen? Abzeichen bleiben.": "Reset knowledge gaps and weekly review? Badges are kept.",
+ "Vorlesen": "Read aloud",
+ "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Your browser stores settings and progress, which is necessary. Only with “Accept all” are Google Firebase (on page load) and the Spotify player loaded, and anonymous error reports and anonymous usage counters may be sent to our server. You can still start the Google sign-in yourself without this."
 }

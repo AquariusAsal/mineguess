@@ -49,6 +49,8 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
   <button class="btn" type="button" data-tab="questions">Fragen</button>
   <button class="btn" type="button" data-tab="players">Spieler</button>
   <button class="btn" type="button" data-tab="rooms">Räume</button>
+  <button class="btn" type="button" data-tab="errors">Fehler</button>
+  <button class="btn" type="button" data-tab="funnel">Schritte</button>
   <button class="btn" type="button" data-tab="log">Protokoll</button>
 </nav>
 <div id="filter"></div>
@@ -152,6 +154,25 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
         return card('Räume (' + rows.length + ')', list(rows, 'Keine Räume.'));
       });
     },
+    errors: function () {
+      return api('errors').then(function (j) {
+        var rows = (j.items || []).map(function (e) {
+          return row('<b>' + esc(e.type) + '</b> ' + esc(e.message) + '<br><span class="ad-muted">' + esc(e.file || '?') + ':' + esc(e.line) + ' · ' + esc(e.page) + ' · ' + esc(e.version || '–') + ' · ' + esc(e.count) + '× · ' + esc(e.first) + ' bis ' + esc(e.last) + '</span>', '');
+        });
+        return card('Fehlerberichte (' + rows.length + ', Löschung nach ' + (j.retentionDays || 30) + ' Tagen' + (j.dropped ? ', ' + j.dropped + ' verworfen' : '') + ')',
+          list(rows, 'Keine Fehlerberichte.') + (rows.length ? btn('errors_clear', '', 'Alle löschen') : ''));
+      });
+    },
+    funnel: function () {
+      return api('funnel').then(function (j) {
+        var names = { open: 'Spiel geöffnet', multiplayer_open: 'Multiplayer geöffnet', mode_selected: 'Modus gestartet', first_answer: 'Erste Antwort', round_finished: 'Runde beendet', room_created: 'Raum erstellt', room_joined: 'Raum beigetreten' };
+        var days = (j.days || []).map(function (d) {
+          var o = {}; (j.steps || []).forEach(function (s) { o[names[s] || s] = (d.counts || {})[s] || 0; });
+          return card(d.day, bars(o));
+        });
+        return '<p class="ad-muted">Nur Tagessummen von Personen mit Einwilligung, Löschung nach ' + esc(j.retentionDays || 90) + ' Tagen.</p>' + (days.length ? '<div class="ad-grid">' + days.join('') + '</div>' : card('Schritte', '<p class="ad-muted">Noch keine Daten.</p>'));
+      });
+    },
     log: function () {
       return api('log').then(function (j) {
         var rows = (j.entries || []).map(function (e) { return row(esc(new Date(e.ts).toLocaleString('de-DE')) + ' · <b>' + esc(e.action) + '</b> · ' + esc(e.target), ''); });
@@ -198,6 +219,7 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
   $('out').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), name = b.getAttribute('data-name') || id;
+    if (a === 'errors_clear') { change('Alle Fehlerberichte löschen?', 'errors-clear', {}, refresh); return; }
     if (a === 'announce') { var sel = $('ann-code'); change('Hinweis „' + sel.options[sel.selectedIndex].text + '“ an alle senden?', 'announce', { code: sel.value }, refresh); return; }
     if (a === 'goto') { state.qq = id; state.qfilter = 'all'; open('questions'); return; }
     if (a === 'confirm' || a === 'reject' || a === 'reopen') change('Meldung ' + { confirm: 'als erledigt markieren', reject: 'ablehnen', reopen: 'wieder öffnen' }[a] + '?', 'report-action', { id: id, action: a }, refresh);

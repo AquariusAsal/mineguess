@@ -1,7 +1,7 @@
 // MineGuess Service Worker — Offline Support
 // Version bei jedem Deploy erhöhen. HTML/JS/CSS/JSON: network-first (frische Deploys),
 // Bilder/Fonts: cache-first. Socket.io und Firebase werden nie abgefangen.
-const CACHE = 'mineguess-v390';
+const CACHE = 'mineguess-v394';
 // ASSETS_START (generiert von tools/gen-sw-assets.js)
 const ASSETS = [
   "/",
@@ -55,6 +55,9 @@ const ASSETS = [
   "/mg-latest.js",
   "/mg-qr.js",
   "/mg-roomtools.js",
+  "/mg-learn.js",
+  "/mg-speak.js",
+  "/mg-telemetry.js",
   "/barrierefreiheit.html",
   "/mg-mp2.js",
   "/mg-ranklist.js",

@@ -42,6 +42,7 @@
     root.querySelector('#hl-up').addEventListener('click', function () { guess('higher'); });
     root.querySelector('#hl-down').addEventListener('click', function () { guess('lower'); });
     root.querySelector('#hl-next').addEventListener('click', next);
+    if (global.MGSpeak) MGSpeak.attach(root.querySelector('#hl-q'));
     var b = root.querySelector('#hl-b'), y0 = null, pid = null;
     b.addEventListener('pointerdown', function (e) { if (pid !== null) return; pid = e.pointerId; y0 = e.clientY; try { b.setPointerCapture(pid); } catch (x) {} });
     b.addEventListener('pointerup', function (e) { if (e.pointerId !== pid) return; var dy = e.clientY - y0; pid = null; if (Math.abs(dy) > 40) guess(dy < 0 ? 'higher' : 'lower'); });
@@ -93,6 +94,7 @@
   function guess(dir) {
     if (!st || st.revealed || root.hidden) return;
     st.revealed = true; setBtns(false);
+    if (global.MGTel) MGTel.step('first_answer');
     var p = st.p, ok = MGPairs.answer(p, dir).correct, bEl = root.querySelector('#hl-b'), vEl = root.querySelector('#hl-b-v');
     vEl.innerHTML = ''; var span = document.createElement('span'); vEl.appendChild(span);
     var before = st.s.lives;
@@ -119,6 +121,7 @@
     root.querySelector('#hl-up').focus({ preventScroll: true });
   }
   function end() {
+    if (global.MGTel) MGTel.step('round_finished');
     var e = root.querySelector('#hl-end'), nb = st.s.best > st.prevBest;
     e.innerHTML = '<div class="hl-end-card"><h2 id="hl-end-t">Alle Herzen verloren</h2><div class="hl-end-n">' + st.s.best + '</div><p>beste Serie in dieser Runde</p>' +
       '<p class="hl-end-best">' + (nb ? 'Neue Bestserie!' : 'Bestserie: ' + st.best) + '</p>' +
@@ -138,6 +141,7 @@
     });
   }
   function open() {
+    if (global.MGTel) MGTel.step('mode_selected');
     if (!root) build();
     var ms = document.getElementById('mode-screen'); if (ms) ms.classList.add('hidden');
     root.hidden = false; document.body.classList.add('hl-open'); start(); global.scrollTo(0, 0);
