@@ -1,0 +1,31 @@
+name: Discord News
+
+on:
+  push:
+    branches: [master]
+    paths: [news.html]
+  workflow_dispatch:   # von Hand: neuesten oder alle Eintraege posten (ohne Vergleich)
+    inputs:
+      alle:
+        description: Alle Eintraege posten (sonst nur den neuesten)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Neuesten News-Eintrag posten
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BEFORE: ${{ github.event.before }}
+        run: node tools/discord-news.js ${{ inputs.alle && '--all' || '' }}
