@@ -50,9 +50,10 @@
 
   // ── Ranked-Token holen (ohne einen Lauf zu starten) ──
   function rankedToken() {
-    var t = ls('mg_ranked_token'); if (t) return Promise.resolve(t);
+    // Die gespeicherte Kennung kann noch vom Gast (oder einem anderen Konto) stammen: mit Google immer frisch holen
+    var t = ls('mg_ranked_token'), gu = googleUser(); if (t && !gu) return Promise.resolve(t);
     if (typeof global.rankedEnsure !== 'function' || typeof global.rankedGid !== 'function') return Promise.resolve('');
-    var p = global.rankedEnsure(), body = { name: ls('mg_player_name') || 'Gast', gid: global.rankedGid(), profile: p, history: p.history, token: '', seen: [] }, gu = googleUser();
+    var p = global.rankedEnsure(), body = { name: ls('mg_player_name') || 'Gast', gid: global.rankedGid(), profile: p, history: p.history, token: t || '', seen: [] };
     var tok = gu && gu.getIdToken ? gu.getIdToken().catch(function () { return ''; }) : Promise.resolve('');
     return tok.then(function (idt) { if (gu && gu.uid) { body.uid = gu.uid; if (idt) body.idToken = idt; } return fetch('api/ranked/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }).then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.token) { ls('mg_ranked_token', j.token); return j.token; } return ''; }).catch(function () { return ''; });
