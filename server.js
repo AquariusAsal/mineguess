@@ -120,7 +120,7 @@ function healthData() {
   const st = store.info();
   return { ok: true, version: PKG.version || null, uptimeSec: Math.round((Date.now() - BOOT) / 1000), rooms: Object.keys(rooms).length,
     players: Object.values(rooms).reduce((n, r) => n + Object.values(r.players).filter(p => p.connected).length, 0),
-    questions: Array.isArray(allQuestions) ? allQuestions.length : 0, persist: st.backend, persistError: !!st.lastError, mail: mailer.kind(), mailErrors: mailer.stats().failed, mailSent: mailer.stats().sent, idCheck: require('./lib/idtoken.js').available() ? 'on' : 'off', counters };
+    questions: Array.isArray(allQuestions) ? allQuestions.length : 0, persist: st.backend, persistError: !!st.lastError, mail: mailer.kind(), discordReports: discordReports.configured() ? 'on' : 'off', mailErrors: mailer.stats().failed, mailSent: mailer.stats().sent, idCheck: require('./lib/idtoken.js').available() ? 'on' : 'off', counters };
 }
 app.get('/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json(healthData()); });
 
@@ -238,8 +238,9 @@ function apiAllowed(kind, ip, burst, refillMs) {
 // Meldungen aus allen Modi (lib/reports.js): Validierung, Honeypot, Duplikate, Speicherung (12 Monate) und Mail an REPORT_MAIL_TO (nur ENV, nie im Client)
 const REPORT_BURST = Number(process.env.REPORT_RATE_BURST) > 0 ? Number(process.env.REPORT_RATE_BURST) : 10;   // Burst je IP (Tests erhoehen ihn)
 const mailer = require('./lib/mailer.js').create({ log });
+const discordReports = require('./lib/discord.js').create({ log });   // privater Kanal, nur mit ENV DISCORD_REPORT_WEBHOOK_URL
 const reportsApi = require('./lib/reports.js').create({
-  store, cleanText, redactText, mailer, log,
+  store, cleanText, redactText, mailer, discord: discordReports, log,
   profileOfToken: (t) => (profilesApi ? profilesApi.pidOfToken(t) : null),
   onConfirm: (pid) => (profilesApi ? profilesApi.addHunter(pid) : false),
   knownQuestion: (id) => { const q = Array.isArray(allQuestions) ? allQuestions.find(x => x.id === id) : null; return q ? String(q.question || 'Frage') : ''; },

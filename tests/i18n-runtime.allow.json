@@ -210,5 +210,8 @@
  "ADMIN_TOKEN muss mindestens 12 Zeichen haben, die Admin-Uebersicht bleibt aus": "robots.txt, Server-Protokoll oder interner Fehlercode",
  "answer keine Zahl": "robots.txt, Server-Protokoll oder interner Fehlercode",
  "Raum #": "Teil eines zusammengesetzten Textes, ganzer Satz per Vorlage (siehe i18n-runtime.test.js)",
- "Tipp {}: Zeile {}, Spalte {} braucht": "Teil eines zusammengesetzten Textes, ganzer Satz per Vorlage (siehe i18n-runtime.test.js)"
+ "Tipp {}: Zeile {}, Spalte {} braucht": "Teil eines zusammengesetzten Textes, ganzer Satz per Vorlage (siehe i18n-runtime.test.js)",
+ "Gemeldeter Spielername": "nur im privaten Discord-Kanal des Betreibers",
+ "MineGuess Meldungen": "nur im privaten Discord-Kanal des Betreibers",
+ "weitere Meldungen wurden wegen Ansturms nicht weitergeleitet. Sie stehen im Admin-Panel.": "nur im privaten Discord-Kanal des Betreibers"
 }
