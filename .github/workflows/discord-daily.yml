@@ -1,0 +1,22 @@
+name: Discord Daily
+
+on:
+  schedule:
+    - cron: '7 15 * * *'   # UTC: 16:07 Uhr in Wien (Winter), 17:07 Uhr (Sommer); GitHub startet oft etwas spaeter
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Daily-Challenge ankuendigen
+        env:
+          DISCORD_DAILY_WEBHOOK_URL: ${{ secrets.DISCORD_DAILY_WEBHOOK_URL }}
+        run: node tools/discord-daily.js
