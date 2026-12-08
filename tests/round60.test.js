@@ -66,3 +66,27 @@ test('R60 HTTP: nur mit Einwilligung, Groessenlimit, Drosselung still, Admin ges
     assert.strictEqual((await fetch(S.url + '/lib/telemetry.js')).status, 404);
   } finally { S.stop(); }
 });
+
+test('Startseite wird erst mit Einwilligung gezaehlt, auch nachtraeglich, mit YouTube-Herkunft', () => {
+  const vm = require('vm');
+  const run = (search) => {
+    const sent = [], on = {};
+    let consent = false;
+    const w = {
+      location: { pathname: '/', search, origin: 'https://x' },
+      MGConsent: { statsAllowed: () => consent },
+      fetch: (u, o) => { sent.push(JSON.parse(o.body).step); return Promise.resolve(); },
+      addEventListener: () => {},
+      document: { addEventListener: (n, f) => { on[n] = f; } },
+    };
+    w.window = w;
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'mg-telemetry.js'), 'utf8'), w);
+    on.DOMContentLoaded();
+    assert.strictEqual(sent.length, 0);
+    consent = true; on['mg-consent'](); on['mg-consent']();
+    return sent;
+  };
+  assert.deepStrictEqual(run('?von=yt'), ['start_open', 'from_youtube']);
+  assert.deepStrictEqual(run('?von=ytx'), ['start_open']);
+  assert.ok(T.STEPS.includes('start_open') && T.STEPS.includes('from_youtube'));
+});

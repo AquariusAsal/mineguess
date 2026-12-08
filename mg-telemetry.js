@@ -46,7 +46,14 @@
     if (typeof f !== 'function') return;
     global[name] = function () { step(s); return f.apply(this, arguments); };
   }
+  // Startseite: Aufruf zaehlen, dazu ob ueber den YouTube-Link (?von=yt) gekommen. Neue Besucher stimmen erst nach dem
+  // Laden zu, deshalb auch beim Zustimmen zaehlen (je Seitenaufruf hoechstens einmal).
+  function visit() {
+    step('start_open');
+    if (/[?&]von=yt(&|$)/.test(location.search || '')) step('from_youtube');
+  }
   document.addEventListener('DOMContentLoaded', function () {
+    if (page === 'index.html') { visit(); document.addEventListener('mg-consent', visit); }
     if (page === 'game.html') {
       step('open');
       hook('actualStartMode', 'mode_selected'); hook('recordCatStat', 'first_answer');

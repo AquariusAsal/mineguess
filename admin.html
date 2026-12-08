@@ -165,7 +165,7 @@ pre { white-space:pre-wrap; font-size:.78rem; margin:0; overflow-wrap:anywhere; 
     },
     funnel: function () {
       return api('funnel').then(function (j) {
-        var names = { open: 'Spiel geöffnet', multiplayer_open: 'Multiplayer geöffnet', mode_selected: 'Modus gestartet', first_answer: 'Erste Antwort', round_finished: 'Runde beendet', room_created: 'Raum erstellt', room_joined: 'Raum beigetreten' };
+        var names = { start_open: 'Startseite geöffnet', from_youtube: 'Über YouTube-Link', open: 'Spiel geöffnet', multiplayer_open: 'Multiplayer geöffnet', mode_selected: 'Modus gestartet', first_answer: 'Erste Antwort', round_finished: 'Runde beendet', room_created: 'Raum erstellt', room_joined: 'Raum beigetreten' };
         var days = (j.days || []).map(function (d) {
           var o = {}; (j.steps || []).forEach(function (s) { o[names[s] || s] = (d.counts || {})[s] || 0; });
           return card(d.day, bars(o));
