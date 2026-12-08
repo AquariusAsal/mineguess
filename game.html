@@ -4043,7 +4043,9 @@ function showBadgeUnlockToast(a) {
   const _t = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;
   el.innerHTML = MGIcon.tex(a.texture, 24) + ' ' + escHtml(_t('Abzeichen:')) + ' ' + escHtml(_t(a.name)) + ' ' + escHtml(_t('freigeschaltet!'));
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+  const stack = () => { let y = 80; document.querySelectorAll('.badge-unlock-toast').forEach((t) => { t.style.bottom = y + 'px'; y += t.offsetHeight + 8; }); };
+  stack();
+  setTimeout(() => { el.remove(); stack(); }, 3000);
 }
 
 MGBadges.onUnlock = showBadgeUnlockToast;

@@ -10,8 +10,15 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function reduced() { return (global.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.getAttribute('data-motion') === 'reduce'; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function fmt(v) { return MGPairs.format(v); }
-  function LN(n) { return (window.MGQ && MGQ.loc) ? MGQ.loc(n) : n; }   // Itemnamen in der Sprache der Seite
+  function T(s) { return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+  // Zahl in der Schreibweise der Sprache (Englisch: Punkt als Komma, Komma als Tausender; Deutsch/Tuerkisch unveraendert)
+  function fmt(v) {
+    var s = MGPairs.format(v);
+    return (window.MGI18n && MGI18n.lang === 'en') ? s.replace(/[\s,]/g, function (c) { return c === ',' ? '.' : ','; }) : s;
+  }
+  // Wert mit uebersetzter Einheit; die Einheit wird einzeln uebersetzt, damit auch grosse Zahlen ("1 561") klappen
+  function val(v, unit) { var u = unit ? T('1 ' + unit).replace(/^1/, '') : ''; if (v === 1 && window.MGI18n && MGI18n.lang === 'en') u = u.replace(/points$/, 'point'); return fmt(v) + u; }
+  function LN(n) { var v = (window.MGQ && MGQ.loc) ? MGQ.loc(n) : n; return v !== n ? v : T(n); }   // Itemnamen in der Sprache der Seite (sonst Woerterbuch)
   function load() {
     if (pool) return Promise.resolve(pool);
     if (!loading) loading = fetch('pairs.json').then(function (r) { return r.json(); }).then(function (j) { pool = MGPairs.fromMeasures(j); return pool; });
@@ -60,7 +67,7 @@
   function card(el, c, tpl, hidden) {
     el.innerHTML = '<div class="hl-ico">' + (c.icon ? '<img src="assets/mc/' + esc(c.icon) + '.png" width="48" height="48" alt="" onerror="this.hidden=true">' : '') + '</div>' +
       '<h3 class="hl-name">' + esc(LN(c.name)) + '</h3><div class="hl-meas">' + esc(tpl.label) + '</div>' +
-      '<div class="hl-val" id="' + el.id + '-v">' + (hidden ? '<span class="hl-q-mark" aria-hidden="true">?</span>' : esc(c.text)) + '</div>'+
+      '<div class="hl-val" id="' + el.id + '-v">' + (hidden ? '<span class="hl-q-mark" aria-hidden="true">?</span>' : esc(val(c.value, tpl.unit))) + '</div>'+
       '';
     el.className = 'hl-card' + (el.id === 'hl-b' ? ' hl-b' : '');
   }
@@ -100,12 +107,12 @@
     var before = st.s.lives;
     MGPairs.advance(st.s, p, ok);
     if (st.s.best > st.best) { st.best = st.s.best; ls(KEY_BEST, String(st.best)); }
-    countUp(span, p.b.value, p.b.text, function () {
+    countUp(span, p.b.value, val(p.b.value, p.tpl.unit), function () {
       bEl.classList.add(ok ? 'ok' : 'bad');
-      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(p.b.text) : p.b.text) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(p.a.text) : p.a.text) + ').';
+      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + val(p.b.value, p.tpl.unit) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + val(p.a.value, p.tpl.unit) + ').';
       if (!root.querySelector('#hl-next').hidden) root.querySelector('#hl-next').focus({ preventScroll: true });
     });
-    bEl.setAttribute('data-res', ok ? '✓ Richtig' : '✕ Falsch');
+    bEl.setAttribute('data-res', T(ok ? '✓ Richtig' : '✕ Falsch'));   // CSS-Inhalt wird nicht automatisch uebersetzt
     if (global.MGAudio) MGAudio.play(ok ? 'correct' : 'wrong');
     if (global.MGDevice) MGDevice.buzz(ok);
     stats();
