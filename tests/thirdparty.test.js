@@ -11,7 +11,7 @@ const SERVICES = ['open.spotify.com', 'embed-cdn.spotifycdn.com', 'i.scdn.co', '
   'googleapis.com', 'firebaseio.com', 'firebaseapp.com', 'googleusercontent.com', 'api.resend.com', 'api.brevo.com'];
 // Nur Links zum Anklicken, Kennungen oder Kommentare: kein automatischer Aufruf
 const LINKS_ONLY = ['de.minecraft.wiki', 'minecraft.wiki', 'creativecommons.org', 'resend.com', 'brevo.com', 'www.brevo.com', 'console.firebase.google.com', 'schema.org',
-  'www.sitemaps.org', 'mineguess-server.railway.app', 'www.dsb.gv.at', 'youtu.be', 'www.youtube.com', 'localhost', '127.0.0.1', 'www.w3.org', 'openfontlicense.org', 'mineguess.onrender.com'];
+  'www.sitemaps.org', 'mineguess-server.railway.app', 'www.dsb.gv.at', 'youtu.be', 'www.youtube.com', 'localhost', '127.0.0.1', 'www.w3.org', 'openfontlicense.org', 'mineguess.onrender.com', 'mineguess.com', 'www.mineguess.com'];
 
 const known = (host) => SERVICES.concat(LINKS_ONLY).some((k) => host === k || (SERVICES.includes(k) && host.endsWith('.' + k)));
 

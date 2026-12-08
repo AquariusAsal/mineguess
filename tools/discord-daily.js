@@ -1,7 +1,7 @@
 // Kuendigt die Daily-Challenge einmal am Tag in Discord an (GitHub Actions, siehe .github/workflows/discord-daily.yml).
 // Aufruf: node tools/discord-daily.js [--dry-run]
 // ENV DISCORD_DAILY_WEBHOOK_URL (geheim, nie ausgeben; fehlt sie, passiert nichts). Keine Fragen, keine Loesungen.
-const SITE = 'https://mineguess.onrender.com';
+const SITE = 'https://mineguess.com';
 
 const LINES = [
   'Five fresh questions are waiting. Can you get all of them?',

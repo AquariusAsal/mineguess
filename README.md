@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://mineguess.onrender.com"><b>Jetzt spielen</b></a>
+  <a href="https://mineguess.com"><b>Jetzt spielen</b></a>
 </p>
 
 > **Hinweis:** MineGuess ist ein Fan-Projekt. Es ist **kein offizielles Minecraft-Produkt** und weder von Mojang noch von Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.

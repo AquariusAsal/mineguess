@@ -7,7 +7,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const SITE = 'https://mineguess.onrender.com';
+const SITE = 'https://mineguess.com';
 const LIMIT = 4000;   // Discord erlaubt 4096 Zeichen je Embed-Beschreibung
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·', ndash: '–', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…' };
