@@ -1061,8 +1061,8 @@ html[data-contrast="high"] .mgs-cat.on { outline:3px solid currentColor; }
 .sc-top h2 { font-family:var(--font-px); font-size:1.05rem; }
 @media (min-width:701px) {
   .sc-bodywrap { padding:0; }
-  #sc-body { display:grid; grid-template-columns:260px minmax(0,1fr); min-height:100%; align-items:stretch; }
-  #sc-body > .sc-tabs { grid-column:1; grid-row:1 / span 4; flex-direction:column; align-items:stretch; gap:4px; padding:14px; background:var(--bg2); border-bottom:0; border-right:2px solid var(--border); overflow:visible; }
+  #sc-body { display:grid; grid-template-columns:260px minmax(0,1fr); align-items:stretch; background:linear-gradient(90deg,var(--bg2) 258px,var(--border) 258px 260px,transparent 260px); }
+  #sc-body > .sc-tabs { grid-column:1; grid-row:1 / span 4; flex-direction:column; align-items:stretch; gap:4px; padding:14px; border-bottom:0; overflow:visible; position:sticky; top:0; align-self:start; }
   #sc-body > .sc-tabs .sc-tab { display:flex; align-items:center; min-height:44px; padding:6px 10px; border:2px solid transparent; border-radius:var(--r); text-align:left; font:600 .9rem var(--font); color:var(--text); }
   #sc-body > .sc-tabs .sc-tab:hover { background:var(--bg3); }
   #sc-body > .sc-tabs .sc-tab.on { background:var(--bg1); border-color:var(--green); border-bottom-color:var(--green); }
