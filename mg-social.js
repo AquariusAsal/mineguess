@@ -1,4 +1,4 @@
-/* MineGuess Profil und Freunde (Instagram-Stil, kindersicher) als grosse Ansicht: Profilkopf mit Skin-Figur, Tabs Profil / Abzeichen / Statistik / Freunde / Privatsphaere.
+/* MineGuess Profil und Freunde (Instagram-Stil, kindersicher) als grosse Ansicht: Profilkopf mit Skin-Figur, Tabs Profil / Advancements / Statistik / Freunde / Privatsphaere.
    Backend: /api/profile/* und /api/friends/* (docs/team/API-NOTES.md "Phase 2 und 3"). Kein Freitext, kein Foto, kein Chat. Standard: alles privat.
    Skin: lokal MGSkin (Steve/Alex oder eigener Skin). Mit dem Profil gespeichert (skin, character) und auf neuen Geraeten wiederhergestellt;
    fremde Skins werden nur nach Pruefung (PNG 64x64/64x32, Rauschen-Check) angezeigt, sonst Steve/Alex. MGSocial.open() */
@@ -7,11 +7,10 @@
   var KEY_PT = 'mg_pt', PFX = 'data:image/png;base64,';
   var TITLES = { '': 'Kein Titel', redstone_profi: 'Redstone-Profi', baumeister: 'Baumeister', entdecker: 'Entdecker', sammler: 'Sammler', kampfhase: 'Kampfhase', tueftler: 'Tüftler' };
   var VIS = { private: 'Nur ich', friends: 'Freunde', public: 'Alle' };
-  var AREAS = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Abzeichen', rank: 'Rang' };
+  var AREAS = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Advancements', rank: 'Rang' };
   var ERR = { rate: 'Bitte kurz warten.', auth: 'Bitte neu anmelden.', token: 'Anmeldung nicht möglich. Spiele einmal Ranked oder lade die Seite neu.', einwilligung: 'Bitte den Haken zur Einwilligung setzen.', existiert: 'Du hast schon ein Profil.',
     name_format: 'Name: 3 bis 16 Zeichen aus a-z, 0-9, _ und -.', name_reserviert: 'Dieser Name ist reserviert.', name_unzulaessig: 'Dieser Name ist nicht erlaubt.', name_vergeben: 'Dieser Name ist schon vergeben.',
     kein_profil: 'Es gibt noch kein Profil.', nicht_gefunden: 'Nicht gefunden. Prüfe den Code.', umbenennen_gesperrt: 'Umbenennen ist nur alle 30 Tage möglich.' };
-  var RAR = { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär' };
   var exts = { tabs: [], profile: [], friendView: [], privacy: [], open: [] }, catalog = null;
   var dlg = null, last = null, pt = null, me = null, tab = 'profil', busy = false, preview = null, badgeFilter = 'all', verdict = {}, syncing = false, skinPng = {}, skinBusy = {};
 
@@ -184,7 +183,7 @@
       var stats = { answered: mx(s.answered, old.answered), correct: mx(s.correct, old.correct), bestStreak: mx(s.bestStreak, old.bestStreak), dailyStreak: mx(s.dailyStreak, old.dailyStreak), blitzBest: mx(s.blitzBest, old.blitzBest),
         hlBest: mx(parseInt(ls('mg_hl_best'), 10), old.hlBest), hardcoreBest: mx(parseInt(ls('mg_hc_best'), 10), old.hardcoreBest), byCategory: cats };
       var badges = (MGBadges.album ? MGBadges.album().filter(function (a) { return a.unlocked; }).map(function (a) { return a.date ? { id: a.id, date: a.date } : { id: a.id }; }) : []);
-      api('profile/update', { stats: stats, badges: badges }).then(function (r) { if (r.ok) { me.stats = Object.assign({}, me.stats, stats); } });
+      api('profile/update', { stats: stats, badges: badges, advV: 2 }).then(function (r) { if (r.ok) { me.stats = Object.assign({}, me.stats, stats); } });
     } catch (e) {}
   }
   // Skin: eigener Skin als PNG-Data-URL (Server prueft streng), sonst Steve/Alex ueber "character"; Marker verhindert doppeltes Senden
@@ -226,7 +225,7 @@
   function render() {
     killPreview();
     var SUB = [['freunde', 'Freunde'], ['duelle', 'Duelle'], ['gruppe', 'Gruppe'], ['feed', 'Feed'], ['ziele', 'Ziele']], inSub = SUB.some(function (x) { return x[0] === tab; }), main = inSub ? 'freunde' : tab;
-    var tabs = [['profil', 'Profil'], ['rangliste', 'Rangliste'], ['abzeichen', 'Abzeichen'], ['statistik', 'Statistik'], ['freunde', 'Freunde'], ['privat', 'Privatsphäre']];
+    var tabs = [['profil', 'Profil'], ['rangliste', 'Rangliste'], ['abzeichen', 'Advancements'], ['statistik', 'Statistik'], ['freunde', 'Freunde'], ['privat', 'Privatsphäre']];
     body().innerHTML = '<div role="tablist" aria-label="Bereiche" class="sc-tabs">' + tabs.map(function (t) { return '<button type="button" role="tab" id="sc-t-' + t[0] + '" aria-selected="' + (main === t[0]) + '" aria-controls="sc-p" data-t="' + t[0] + '" tabindex="' + (main === t[0] ? 0 : -1) + '" class="sc-tab' + (main === t[0] ? ' on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' + (inSub ? '<div class="sc-sub" role="group" aria-label="Freunde-Bereiche">' + SUB.map(function (x) { return '<button type="button" class="chip' + (tab === x[0] ? ' on' : '') + '" data-sub="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '<div id="sc-p" role="tabpanel" aria-labelledby="sc-t-' + main + '"></div>';
     var sb = body().querySelector('.sc-sub'); if (sb) sb.addEventListener('click', function (e) { var b = e.target.closest('button[data-sub]'); if (b) { tab = b.getAttribute('data-sub'); render(); var n = body().querySelector('.sc-sub .chip.on'); if (n) n.focus(); } });
     var tl = body().querySelector('.sc-tabs');
@@ -249,7 +248,7 @@
   function hunterHtml(h) {
     if (!h) return '';
     var lv = h.level || 0, n = h.n || 0, next = lv >= 3 ? 0 : [1, 5, 10][lv] - n;
-    return '<div class="sc-hunter" role="note"><b>Fehlerjäger' + (lv ? ' Stufe ' + lv : '') + '</b> <span class="sc-muted">' + (lv ? n + ' bestätigte Meldungen' : 'Noch kein Abzeichen') + (next > 0 ? ' · noch ' + next + ' bis ' + (lv ? 'Stufe ' + (lv + 1) : 'Stufe 1') : '') + '</span></div>';
+    return '<div class="sc-hunter" role="note"><b>Fehlerjäger' + (lv ? ' Stufe ' + lv : '') + '</b> <span class="sc-muted">' + (lv ? n + ' bestätigte Meldungen' : 'Noch kein Advancement') + (next > 0 ? ' · noch ' + next + ' bis ' + (lv ? 'Stufe ' + (lv + 1) : 'Stufe 1') : '') + '</span></div>';
   }
   // ── Profil ──
   function renderProfile() {
@@ -268,7 +267,7 @@
     mountFigure(p.querySelector('#sc-fig'), sk, ch);
     skinSection(p.querySelector('#sc-skinbox')); bindGoogle(p);
     p.querySelector('#sc-share').addEventListener('click', function () {
-      var t = 'MineGuess: ' + (sum.answered || 0) + ' Antworten, ' + Math.round((sum.rate || 0) * 100) + ' % richtig, beste Serie ' + (sum.bestStreak || 0) + ', ' + (sum.badgesEarned || 0) + '/' + (sum.badgesTotal || 0) + ' Abzeichen.';
+      var t = 'MineGuess: ' + (sum.answered || 0) + ' Antworten, ' + Math.round((sum.rate || 0) * 100) + ' % richtig, beste Serie ' + (sum.bestStreak || 0) + ', ' + (sum.badgesEarned || 0) + '/' + (sum.badgesTotal || 0) + ' Advancements.';
       if (navigator.share) navigator.share({ text: ((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t) }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t)).then(function () { say('Karte kopiert (nur Zahlen, keine Fragen).'); });
     });
     p.querySelector('#sc-title-sel').addEventListener('change', function (e) { api('profile/update', { title: e.target.value }).then(function (r) { if (r.ok) { me.title = e.target.value; render(); say('Titel gespeichert.'); } else say(errText(r.j, r.st), true); }); });
@@ -277,18 +276,13 @@
     exts.profile.forEach(function (f) { try { f(p, ctx()); } catch (e) {} });
   }
 
-  // ── Abzeichen-Galerie ──
+  // ── Advancement-Liste ──
   function renderBadges() {
-    var p = body().querySelector('#sc-p'); if (!global.MGBadges || !MGBadges.album) { p.innerHTML = '<p class="sc-muted">Abzeichen sind nicht verfügbar.</p>'; return; }
-    var al = MGBadges.album().slice().sort(function (a, b) { return (Number(b.unlocked) - Number(a.unlocked)) || (b.rarityRank - a.rarityRank); }), got = al.filter(function (a) { return a.unlocked; }).length;
+    var p = body().querySelector('#sc-p'); if (!global.MGBadges || !MGBadges.album || !global.MGAdv) { p.innerHTML = '<p class="sc-muted">Advancements sind nicht verfügbar.</p>'; return; }
+    var al = MGBadges.album().slice().sort(function (a, b) { return Number(b.unlocked) - Number(a.unlocked); }), got = al.filter(function (a) { return a.unlocked; }).length;
     var list = al.filter(function (a) { return badgeFilter === 'all' || (badgeFilter === 'got' ? a.unlocked : !a.unlocked); });
-    function fd(d) { var x = String(d || '').split('-'); return x.length === 3 ? x[2] + '.' + x[1] + '.' + x[0] : ''; }
-    p.innerHTML = '<p class="sc-muted">' + got + ' von ' + al.length + ' Abzeichen freigeschaltet</p><div class="sc-seg" role="group" aria-label="Filter">' + [['all', 'Alle'], ['got', 'Freigeschaltet'], ['lock', 'Gesperrt']].map(function (f) { return '<button type="button" class="chip' + (badgeFilter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '" aria-pressed="' + (badgeFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="sc-gallery">' + list.map(function (a) {
-        var pr = a.progress || {}, pc = pr.target ? Math.min(100, Math.round(pr.value / pr.target * 100)) : 0;
-        return '<div class="sc-badge r-' + esc(a.rarity) + (a.unlocked ? ' got' : ' lock') + '"><div class="sc-bi">' + (global.MGIcon ? MGIcon.tex(a.texture, 32, '') : '') + '</div><b>' + esc(a.name) + '</b><span class="sc-rar">' + esc(RAR[a.rarity] || a.rarityLabel || '') + '</span><span class="sc-bd">' + (a.unlocked ? '' : 'Bedingung: ') + esc(a.desc) + '</span>' +
-          (a.unlocked ? '<span class="sc-bd">' + (a.date ? 'Seit ' + fd(a.date) : 'Freigeschaltet') + '</span>' : (a.countable ? '<span class="sc-bar" role="img" aria-label="Fortschritt ' + pr.value + ' von ' + pr.target + '"><i style="width:' + pc + '%"></i></span><span class="sc-bd">' + Math.min(pr.value, pr.target) + ' / ' + pr.target + '</span>' : '<span class="sc-bd">Gesperrt</span>')) + '</div>';
-      }).join('') + '</div>';
+    p.innerHTML = '<p class="sc-muted">' + got + ' von ' + al.length + ' Advancements erreicht</p><div class="sc-seg" role="group" aria-label="Filter">' + [['all', 'Alle'], ['got', 'Freigeschaltet'], ['lock', 'Gesperrt']].map(function (f) { return '<button type="button" class="chip' + (badgeFilter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '" aria-pressed="' + (badgeFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>' +
+      MGAdv.list(list);
     p.querySelector('.sc-seg').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (b) { badgeFilter = b.getAttribute('data-f'); renderBadges(); } });
   }
 
@@ -312,7 +306,7 @@
   }
   function renderStats() {
     var p = body().querySelector('#sc-p'), s = global.MGBadges ? MGBadges.summary() : {}, hist = []; try { hist = (global.rankedEnsure && rankedEnsure().history) || []; } catch (e) {}
-    p.innerHTML = '<div class="sc-grid">' + stat('Spiele', s.played) + stat('Antworten', s.answered) + stat('Richtig', s.correct) + stat('Trefferquote', s.rate != null ? Math.round(s.rate * 100) + ' %' : '–') + stat('Beste Serie', s.bestStreak) + stat('Tages-Serie', s.dailyStreak) + stat('Blitz-Bestwert', s.blitzBest) + stat('Ranked-Läufe', s.rankedGames) + stat('Höchste MMR', s.peakMmr) + stat('Höher/Tiefer', parseInt(ls('mg_hl_best'), 10) || 0) + stat('Hardcore', parseInt(ls('mg_hc_best'), 10) || 0) + stat('Abzeichen', (s.badgesEarned || 0) + '/' + (s.badgesTotal || 0)) + '</div>' +
+    p.innerHTML = '<div class="sc-grid">' + stat('Spiele', s.played) + stat('Antworten', s.answered) + stat('Richtig', s.correct) + stat('Trefferquote', s.rate != null ? Math.round(s.rate * 100) + ' %' : '–') + stat('Beste Serie', s.bestStreak) + stat('Tages-Serie', s.dailyStreak) + stat('Blitz-Bestwert', s.blitzBest) + stat('Ranked-Läufe', s.rankedGames) + stat('Höchste MMR', s.peakMmr) + stat('Höher/Tiefer', parseInt(ls('mg_hl_best'), 10) || 0) + stat('Hardcore', parseInt(ls('mg_hc_best'), 10) || 0) + stat('Advancements', (s.badgesEarned || 0) + '/' + (s.badgesTotal || 0)) + '</div>' +
       '<div class="sc-two"><section><h3 class="sc-h">Kategorien</h3>' + radar(global.MGBadges ? MGBadges.categoryStats() : []) + '</section><section><h3 class="sc-h">MMR-Verlauf (letzte ' + Math.min(30, hist.length) + ' Läufe)</h3>' + line(hist) + '</section></div>';
   }
 
@@ -366,7 +360,7 @@
       p.pid = pid;
       body().innerHTML = '<button type="button" class="btn btn-ghost" id="sc-back">Zurück</button><div class="sc-hero"><div class="sc-fig" id="sc-fig" role="img" aria-label="Figur von ' + esc(p.name) + '"></div><div class="sc-id"><h3>' + esc(p.name) + '</h3><span class="sc-title">' + esc(TITLES[p.title || ''] || '') + '</span>' +
         (p.rank ? '<span class="sc-rank">' + esc(p.rank.label || '') + (p.rank.mmr ? ' · ' + esc(p.rank.mmr) + ' MMR' : '') + '</span>' : '') + '</div></div>' +
-        (st ? '<div class="sc-grid">' + stat('Antworten', st.answered) + stat('Richtig', st.correct) + stat('Beste Serie', st.bestStreak) + stat('Höher/Tiefer', st.hlBest) + stat('Hardcore', st.hardcoreBest) + stat('Abzeichen', (p.badges || []).length) + '</div>' : '<p class="sc-muted">Mehr zeigt dieses Profil nicht.</p>') +
+        (st ? '<div class="sc-grid">' + stat('Antworten', st.answered) + stat('Richtig', st.correct) + stat('Beste Serie', st.bestStreak) + stat('Höher/Tiefer', st.hlBest) + stat('Hardcore', st.hardcoreBest) + stat('Advancements', (p.badges || []).length) + '</div>' : '<p class="sc-muted">Mehr zeigt dieses Profil nicht.</p>') +
         '<div class="sc-btns"><button type="button" class="btn btn-ghost" id="sc-rep">Melden</button><button type="button" class="btn btn-ghost" id="sc-block">Blockieren</button></div>';
       mountFigure(body().querySelector('#sc-fig'), skinURL(p), charOf(p));
       exts.friendView.forEach(function (f) { try { f(body(), pid, p, ctx()); } catch (e) {} });

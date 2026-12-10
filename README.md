@@ -45,7 +45,7 @@ Das Spiel läuft im Browser, ist kostenlos, braucht keine Anmeldung und lässt s
 - **Klassenraum ohne Konto:** Die Lehrkraft eröffnet den Raum mit einem Code, Schüler wählen einen Tier- oder Blocknamen aus einer festen Liste. Kein Chat, keine Personendaten, der Raum löscht sich selbst
 
 **Profil und Freunde**
-- Profil im Stil sozialer Netze mit Skin, Titeln, Vitrine, Banner und 36 Abzeichen
+- Profil im Stil sozialer Netze mit Skin, Titeln, Vitrine, Banner und 36 Advancements
 - Freundescode, Duelle, Freunde-Rangliste, Gruppen, Wochenziele
 - **Kinderfreundlich:** Das Profil ist standardmäßig privat, es gibt keinen Chat, keine Bilder-Uploads und keinen Freitext zwischen Spielern
 

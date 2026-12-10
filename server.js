@@ -933,11 +933,11 @@ function enOption(q, de) {
 function questionPayload(room) {
   const q = room.question;
   if (room.buildRound) {                      // Bau-Runde: Ergebnisname ja, Raster/Loesung nie
-    return { id: q.id, type: 'crafting', mode: 'build', question: q.question, category: q.category, answer: q.answer, resultKey: q.resultKey, resultCount: q.resultCount || 1,
+    return { id: q.id, type: 'crafting', mode: 'build', question: q.question, category: q.category, tier: q.tier || null, answer: q.answer, resultKey: q.resultKey, resultCount: q.resultCount || 1,
              buildSeconds: room.buildSeconds, checks: BUILD_CHECKS, roundNum: room.roundNum, maxRounds: room.rounds, ...(q.en ? { en: { question: q.en.question, answer: q.en.answer } } : {}), ...(q.tr ? { tr: { question: q.tr.question, answer: q.tr.answer } } : {}) };
   }
   return {
-    id: q.id, type: q.type, question: q.question, category: q.category,
+    id: q.id, type: q.type, question: q.question, category: q.category, tier: q.tier || null,
     unit: q.unit || null, options: room.options || null, ...(q.fmt === 'tf' ? { fmt: 'tf' } : {}),
     ...(q.en ? { en: { question: q.en.question, unit: q.en.unit || null, options: room.options ? room.options.map(o => enOption(q, o)) : null } } : {}),
     ...(q.tr ? { tr: { question: q.tr.question, unit: q.tr.unit || null, options: room.options ? room.options.map(o => trOption(q, o)) : null } } : {}),

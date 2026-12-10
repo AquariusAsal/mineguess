@@ -30,6 +30,7 @@
 <script src="mg-iso.js"></script>
   <script src="mg-audio.js"></script>
   <script src="mg-badges.js"></script>
+  <script src="mg-adv.js"></script>
   <script src="mg-lang.js"></script>
   <script src="mg-settings.js"></script>
 <script src="mg-tutorial.js"></script>
@@ -1557,6 +1558,7 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
     const mine = list.find(a => a.playerId === myId), won = !!wins[myId];
     if (mine && !mine.skipped && !mine.noAnswer && !lastGiven[myId] && window.MGDevice) MGDevice.buzz(!!(mine.winner || mine.correct));
     MGBadges.record('mp_round', { won: won, exactFirst: !!(mine && fbId === myId && mine.correct), closest: mode === 'closest' && won });
+    if (mine && mine.correct) MGAdv.rare(currentQ);
   } catch (e) {}
   const ws = list.filter(a => a.winner), w = ws[0];
   sceneLive(w ? ws.map(a => nameOf(a.playerId)).join(', ') + (ws.length > 1 ? ' gewinnen' : ' gewinnt') + ' die Runde' + (typeof w.deviationPct === 'number' && mode === 'closest' ? ' mit ' + Math.round(w.deviationPct) + ' % Abweichung' : '') + '.' : 'Niemand hat gepunktet.');
@@ -1614,7 +1616,6 @@ socket.on('room_state', (s) => { if (s && s.maxRounds) { maxRounds = s.maxRounds
 socket.on('question', () => { answeredIds = {}; firstBuzzerId = null; closeOffer(); renderTotem(); });
 
 try {
-  MGBadges.onUnlock = (b) => showToast(TT('Abzeichen:') + ' ' + TT(b.name), 3500);
 } catch (e) {}
 
 // ── Runde 20 Block 3: Host-Einstellungen, Votekick, Revanche ──

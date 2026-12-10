@@ -87,7 +87,7 @@
     box.appendChild(sec);
     box.appendChild(el('p', 'learn-note', t('Bewertet wird ab 10 Antworten. Alles bleibt in deinem Browser.')));
     var rs = el('button', 'btn btn-ghost learn-reset', t('Lernstand zurücksetzen')); rs.type = 'button';
-    rs.addEventListener('click', function () { if (global.confirm(t('Wissenslücken und Wochenrückblick zurücksetzen? Abzeichen bleiben.'))) { reset(); render(box, onPractice); } });
+    rs.addEventListener('click', function () { if (global.confirm(t('Wissenslücken und Wochenrückblick zurücksetzen? Advancements bleiben.'))) { reset(); render(box, onPractice); } });
     box.appendChild(rs);
   }
   global.MGLearn = { record: record, summary: summary, gaps: gaps, reset: reset, render: render, MIN: MIN };

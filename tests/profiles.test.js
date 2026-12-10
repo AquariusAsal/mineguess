@@ -47,9 +47,9 @@ test('Profil: Einwilligung 14+ Pflicht, Token Pflicht, Standard alles privat, ke
 test('Profil: aendern (Sichtbarkeit, Titel-Katalog, Statistik-Validierung, Umbenennen nur alle 30 Tage)', async () => {
   const a = await mk('upd_user');
   const pt = a.body.pt;
-  const bad = [{ visibility: { header: 'alle' } }, { visibility: { foo: 'public' } }, { title: 'Frei erfundener Titel' }, { badges: ['A B'] }, { stats: { answered: 5, correct: 9, bestStreak: 1 } }, { stats: { answered: -1, correct: 0, bestStreak: 0 } }, { character: '../x' }, { name: 'nazi_1' }];
+  const bad = [{ visibility: { header: 'alle' } }, { visibility: { foo: 'public' } }, { title: 'Frei erfundener Titel' }, { advV: 2, badges: ['A B'] }, { stats: { answered: 5, correct: 9, bestStreak: 1 } }, { stats: { answered: -1, correct: 0, bestStreak: 0 } }, { character: '../x' }, { name: 'nazi_1' }];
   for (const x of bad) assert.strictEqual((await authPost('/api/profile/update', x, pt)).status, 400, JSON.stringify(x));
-  const ok = await authPost('/api/profile/update', { visibility: { stats: 'friends', header: 'public' }, title: 'tueftler', badges: ['first_correct', 'streak_5'], stats: { answered: 120, correct: 90, bestStreak: 12, byCategory: { Redstone: { c: 5, t: 8 } } }, character: 'steve' }, pt);
+  const ok = await authPost('/api/profile/update', { visibility: { stats: 'friends', header: 'public' }, title: 'tueftler', advV: 2, badges: ['first_correct', 'streak_5'], stats: { answered: 120, correct: 90, bestStreak: 12, byCategory: { Redstone: { c: 5, t: 8 } } }, character: 'steve' }, pt);
   assert.strictEqual(ok.status, 200); assert.strictEqual(ok.body.me.visibility.stats, 'friends'); assert.strictEqual(ok.body.me.title, 'tueftler');
   const unknownCat = await authPost('/api/profile/update', { stats: { answered: 1, correct: 1, bestStreak: 1, byCategory: { Unbekannt: { c: 1, t: 1 } } } }, pt);
   assert.strictEqual(unknownCat.status, 400);
@@ -62,7 +62,7 @@ test('Profil: aendern (Sichtbarkeit, Titel-Katalog, Statistik-Validierung, Umben
 
 test('Freunde: Freundescode, Anfrage, Bestaetigung, Sichtbarkeit je Bereich, Blockieren, Entfernen', async () => {
   const A = await mk('freund_a'), B = await mk('freund_b'), C = await mk('freund_c');
-  await authPost('/api/profile/update', { visibility: { stats: 'friends', badges: 'public', rank: 'private', header: 'public' }, badges: ['first_correct'], stats: { answered: 10, correct: 7, bestStreak: 3 } }, A.body.pt);
+  await authPost('/api/profile/update', { visibility: { stats: 'friends', badges: 'public', rank: 'private', header: 'public' }, advV: 2, badges: ['first_correct'], stats: { answered: 10, correct: 7, bestStreak: 3 } }, A.body.pt);
   const codeA = A.body.me.friendCode;
   // Suche nur ueber Code
   assert.strictEqual((await authPost('/api/profile/lookup', { code: 'ZZZZ-ZZZZ' }, B.body.pt)).status, 404);
@@ -221,7 +221,7 @@ test('Skin: Rate-Limit fuer Uploads (Standard 6)', async () => {
 test('Statistik: Grenzen, Summen, nicht sinkend, nicht unplausibel schnell, Abzeichen mit Datum', async () => {
   const A = await mk('stats_a'); const pt = A.body.pt;
   const base = { answered: 100, correct: 70, bestStreak: 9, dailyStreak: 4, blitzBest: 4200, hlBest: 7, hardcoreBest: 5, challengeBest: 8, byCategory: { Redstone: { c: 5, t: 8 }, Mobs: { c: 20, t: 30 } } };
-  const ok = await authPost('/api/profile/update', { stats: base, badges: [{ id: 'first_correct', date: '2026-01-05' }, 'streak_5'] }, pt);
+  const ok = await authPost('/api/profile/update', { stats: base, advV: 2, badges: [{ id: 'first_correct', date: '2026-01-05' }, 'streak_5'] }, pt);
   assert.strictEqual(ok.status, 200); assert.strictEqual(ok.body.me.stats.hlBest, 7);
   assert.deepStrictEqual(ok.body.me.badges.map(b => b.id), ['first_correct', 'streak_5']); assert.strictEqual(ok.body.me.badges[0].date, '2026-01-05'); assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(ok.body.me.badges[1].date));
   const bad = [{ answered: 10, correct: 11, bestStreak: 1 }, { answered: 10, correct: 5, bestStreak: 11 }, Object.assign({}, base, { dailyStreak: 4000 }), Object.assign({}, base, { challengeBest: 11 }), Object.assign({}, base, { hlBest: 10001 }),
@@ -233,7 +233,7 @@ test('Statistik: Grenzen, Summen, nicht sinkend, nicht unplausibel schnell, Abze
   assert.strictEqual((await authPost('/api/profile/update', { stats: Object.assign({}, base, { answered: 9000, correct: 8000 }) }, pt)).body.error, 'stats_plausibel');
   const inc = await authPost('/api/profile/update', { stats: { answered: 400, correct: 280, bestStreak: 12 } }, pt);
   assert.strictEqual(inc.status, 200); assert.strictEqual(inc.body.me.stats.hlBest, 7, 'fehlende Felder behalten den alten Wert');
-  for (const badges of [[{ id: 'x1', date: '2999-01-01' }], [{ id: 'x1', date: '2020-01-01' }], [{ id: 'Gross' }], [{ id: 'ok', date: 'gestern' }], Array.from({ length: 41 }, (_, i) => 'b' + i), 'kaputt']) assert.strictEqual((await authPost('/api/profile/update', { badges }, pt)).status, 400, JSON.stringify(badges).slice(0, 50));
+  for (const badges of [[{ id: 'x1', date: '2999-01-01' }], [{ id: 'x1', date: '2020-01-01' }], [{ id: 'Gross' }], [{ id: 'ok', date: 'gestern' }], Array.from({ length: 41 }, (_, i) => 'b' + i), 'kaputt']) assert.strictEqual((await authPost('/api/profile/update', { advV: 2, badges }, pt)).status, 400, JSON.stringify(badges).slice(0, 50));
 });
 
 test('Rang: MMR-Verlauf (letzte 30 Laeufe) kommt aus der geprueften Rangliste und folgt der Sichtbarkeit', async () => {

@@ -107,6 +107,7 @@
     var before = st.s.lives;
     MGPairs.advance(st.s, p, ok);
     if (st.s.best > st.best) { st.best = st.s.best; ls(KEY_BEST, String(st.best)); }
+    if (global.MGBadges) MGBadges.record('hl', { streak: st.s.best });
     countUp(span, p.b.value, val(p.b.value, p.tpl.unit), function () {
       bEl.classList.add(ok ? 'ok' : 'bad');
       root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + val(p.b.value, p.tpl.unit) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + val(p.a.value, p.tpl.unit) + ').';

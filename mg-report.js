@@ -40,7 +40,7 @@
       '<div class="mgr-row"><label for="mgr-text">Anmerkung <span id="mgr-req" class="mgr-opt">(optional, max. 300 Zeichen)</span></label><textarea id="mgr-text" maxlength="300" rows="3" class="report-text" placeholder="Was ist passiert?"></textarea></div>' +
       '<div class="mgr-row"><label class="mgr-check"><input type="checkbox" id="mgr-consent"> Ich darf für Rückfragen per E-Mail kontaktiert werden (freiwillig)</label>' +
       '<input id="mgr-email" type="email" class="form-input" maxlength="120" autocomplete="email" placeholder="E-Mail (nur mit Haken)" disabled></div>' +
-      '<label class="mgr-check" id="mgr-link-row" hidden><input type="checkbox" id="mgr-link" checked> Meldung anonym mit meinem Profil verknüpfen (für das Abzeichen „Fehlerjäger“). Die Zuordnung wird nach der Prüfung gelöscht.</label>' +
+      '<label class="mgr-check" id="mgr-link-row" hidden><input type="checkbox" id="mgr-link" checked> Meldung anonym mit meinem Profil verknüpfen (für das Advancement „Fehlerjäger“). Die Zuordnung wird nach der Prüfung gelöscht.</label>' +
       '<div class="mgr-hp" aria-hidden="true"><label>Website <input type="text" id="mgr-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></label></div>' +
       '<p class="mgr-note">Es werden nur Modus, Frage, App-Version, grobe Geräteart und bis zu 5 Fehlermeldungen mitgesendet, keine IP-Adresse. Details in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>' +
       '<div class="mgr-msg" id="mgr-msg" role="status" aria-live="polite"></div>' +

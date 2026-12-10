@@ -1077,15 +1077,6 @@ main {
 #badge-modal.show{display:flex}
 .badge-card{background:var(--bg1);border:1px solid var(--border2);border-radius: 4px;padding:24px;max-width:420px;width:90%;max-height:80dvh;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
 .badge-card h2{font-size:1.1rem;font-weight:700;margin:0}
-.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.badge-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--border);border-radius: 4px;text-align:center;transition:border-color .2s}
-.badge-item.earned{border-color:rgba(232,185,58,.4);background:rgba(232,185,58,.05)}
-.badge-item.locked{opacity:.4;filter:grayscale(.8)}
-.badge-item .bi-icon{font-size:1.8rem;line-height:1}
-.badge-item .bi-name{font-size:.72rem;font-weight:700;color:var(--text);line-height:1.3}
-.badge-item .bi-desc{font-size:.72rem;color:var(--muted);line-height:1.3}
-.badge-item.earned .bi-name{color:var(--yellow)}
-.badge-unlock-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(232,185,58,.15);border:1px solid rgba(232,185,58,.4);color:var(--yellow);padding:10px 20px;border-radius: 4px;font-size:.85rem;font-weight:700;z-index:500;pointer-events:none;animation:toastUp .2s ease;white-space:nowrap}
 @keyframes toastUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 /* ── Stats per category ─────────────────────────────────────────────────── */
@@ -1189,7 +1180,6 @@ main {
 
   /* Badge/stats modals */
   .badge-card, .stats-card, .report-card { margin: 8px; max-width: calc(100% - 16px); }
-  .badge-grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
 
   /* Streak badge */
   #comp-streak-badge { top: 56px; right: 10px; font-size: 0.72rem; padding: 5px 10px; }
@@ -1607,11 +1597,11 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 </div>
 
 <!-- ── Achievement Badge Modal ──────────────────────────────────────────── -->
-<div id="badge-modal" role="dialog" aria-modal="true" aria-label="Abzeichen">
+<div id="badge-modal" role="dialog" aria-modal="true" aria-label="Advancements">
   <div class="badge-card">
     <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="document.getElementById('badge-modal').classList.remove('show')"></button>
-    <h2>Deine Abzeichen</h2>
-    <div class="badge-grid" id="badge-grid"></div>
+    <h2>Deine Advancements</h2>
+    <div id="badge-grid"></div>
     <button class="report-cancel" onclick="document.getElementById('badge-modal').classList.remove('show')">Schließen</button>
   </div>
 </div>
@@ -1792,6 +1782,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script src="modes.js"></script>
 <script src="challenge.js"></script>
 <script src="mg-badges.js"></script>
+<script src="mg-adv.js"></script>
 <script src="mg-learn.js"></script>
 <script src="mg-speak.js"></script>
 <script>
@@ -2057,6 +2048,7 @@ function showResult(won, ptsThisQuestion, speedBonus) {
       pts: Math.round(ptsThisQuestion || 0), mmr: (gameMode === 'competition' && window.lastRanked && typeof lastRanked.delta === 'number') ? lastRanked.delta : undefined });
   } catch (e) {}
   if (won) sessCorrect++;
+  if (won && gameMode !== 'practice' && window.MGAdv) MGAdv.rare(question);   // erst nach der (bei Ranked serverseitigen) Auswertung
   document.getElementById('sess-correct').textContent = sessCorrect;
   document.getElementById('sess-total').textContent   = sessTotal;
   document.getElementById('sess-num').textContent     = '#' + (sessTotal + 1);
@@ -2772,8 +2764,8 @@ async function loadCloudStats() {
     if (snap.exists) {
       const d = snap.data();
       localStorage.setItem('mg_stats', JSON.stringify({ streak: d.streak||0, best: d.best||0, played: d.played||0 }));
-      MGBadges.merge(d.badges);
-      MGBadges.mergeDates(d.badgeDates);
+      MGBadges.merge(d.adv);
+      MGBadges.mergeDates(d.advDates);
     }
     updateStatsDisplay();
     await loadRankedCloud();
@@ -2787,7 +2779,7 @@ async function saveCloudStats() {
     await fbDb.collection('users').doc(currentUser.uid).set({
       displayName: currentUser.displayName || 'Spieler',
       photoURL: currentUser.photoURL || null,
-      streak: s.streak, best: s.best, played: s.played, badges: [...MGBadges.earned()], badgeDates: MGBadges.dates(),
+      streak: s.streak, best: s.best, played: s.played, adv: [...MGBadges.earned()], advDates: MGBadges.dates(),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   } catch(e) { console.warn('saveCloudStats:', e); }
@@ -3065,6 +3057,7 @@ function showBlitzEnd() {
   document.getElementById('blitz-goal').textContent = toGo ? 'Noch ' + toGo + ' Punkte bis zu einer neuen Bestmarke' : '';
   syncPracticeBtns();
   _trackBlitzGame();
+  MGBadges.record('blitz', { score: blitzTotal === BLITZ_DURATION ? blitzScore : 0 });
   document.getElementById('blitz-end').classList.add('show');
   checkAchievements();
 }
@@ -3204,7 +3197,7 @@ function showHardcoreEnd() {
   if (document.getElementById('hc-end')) return;
   const sm = MGModes.hardcore.summary(hcState), prev = hcBest(), nb = sm.streak > prev;
   if (nb) { try { localStorage.setItem('mg_hc_best', String(sm.streak)); } catch (e) {} }
-  try { MGBadges.record && checkAchievements(); } catch (e) {}
+  try { MGBadges.record('hardcore', { streak: sm.streak }); } catch (e) {}
   const fm = {}; Object.keys(sm.formats || {}).forEach(k => { fm[k] = sm.formats[k]; });
   const names = { number: 'Zahl', entity: 'Auswahl', choice: 'ODER', 'craft-guess': 'Crafting erraten', 'craft-build': 'Crafting bauen' };
   const fmt = Object.keys(fm).map(k => (names[k] || k) + ' ' + fm[k]).join(' · ');
@@ -3229,7 +3222,9 @@ function showDailyEnd() {
   if (_de && _de.classList.contains('show')) return;
   document.getElementById('game-wrapper').style.display = 'none';
   const pct = Math.round(dailyCorrect / DAILY_TOTAL * 100);
+  const firstToday = !(getDailyData() || {}).done;
   saveDailyData({ done: true, score: dailyScore, correct: dailyCorrect, pct });
+  if (firstToday) MGBadges.record('daily');
   const streak = getDailyStreak();
   document.getElementById('daily-streak-num').textContent = streak;
   document.getElementById('daily-correct-num').textContent = dailyCorrect;
@@ -3549,7 +3544,7 @@ function rankedSrvApply() {
 async function rankedAnswered(correct) {
   if (rankedSrv && rankedSrv.active && rankedSrv.final) {
     const r = rankedSrvApply();
-    MGBadges.record('rank', { promoted: r.promoted, demoted: r.demoted });
+    MGBadges.record('rank', { promoted: r.promoted, demoted: r.demoted, before: r.before && r.before.mmr, after: r.after && r.after.mmr });
     rankedProfile.lastDate = getDateKey();
     rankedRun.delta += r.delta; rankedRun.answered++; if (correct) rankedRun.correct++;
     rankedSaveLocal();
@@ -3566,7 +3561,7 @@ async function rankedAnswered(correct) {
   const speedFrac = correct ? Math.max(0, Math.min(1, calcSpeedBonus() / COMP_SPEED_PTS)) : 0;
   const r = MGRanked.applyAnswer(p, q.rating, result, { speedFrac: speedFrac, streak: compStreak });
   rankedProfile = r.profile;
-  MGBadges.record('rank', { promoted: r.promoted, demoted: r.demoted });
+  MGBadges.record('rank', { promoted: r.promoted, demoted: r.demoted, before: r.before && r.before.mmr, after: r.after && r.after.mmr });
   rankedProfile.lastDate = getDateKey();
   rankedRun.delta += r.delta; rankedRun.answered++; if (correct) rankedRun.correct++;
   if (rankedRun.answered === COMP_TOTAL) {
@@ -4041,7 +4036,7 @@ function recordCatStat(cat, correct) {
   if (correct) s[cat].c++;
   saveCatStats(s);
   MGLearn.record(cat, correct);
-  MGBadges.record('answer', { correct: !!correct, rating: (typeof question !== 'undefined' && question) ? question.rating : 0 });
+  MGBadges.record('answer', { correct: !!correct, category: cat, rating: (typeof question !== 'undefined' && question) ? question.rating : 0 });
   // Anonyme Trefferquote (nur Zaehler, keine Nutzer-ID), fire-and-forget
   try {
     if (typeof question !== 'undefined' && question && question.id) {
@@ -4116,38 +4111,13 @@ function getEarnedBadges() { return MGBadges.earned(); }
 function getAchievementStats() { return MGBadges.stats(); }
 function checkAchievements() { MGBadges.check(); }
 
-function showBadgeUnlockToast(a) {
-  const el = document.createElement('div');
-  el.className = 'badge-unlock-toast';
-  const _t = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;
-  el.innerHTML = MGIcon.tex(a.texture, 24) + ' ' + escHtml(_t('Abzeichen:')) + ' ' + escHtml(_t(a.name)) + ' ' + escHtml(_t('freigeschaltet!'));
-  document.body.appendChild(el);
-  const stack = () => { let y = 80; document.querySelectorAll('.badge-unlock-toast').forEach((t) => { t.style.bottom = y + 'px'; y += t.offsetHeight + 8; }); };
-  stack();
-  setTimeout(() => { el.remove(); stack(); }, 3000);
-}
-
-MGBadges.onUnlock = showBadgeUnlockToast;
-
-const RARITY_DE = { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär' };
 function showBadges() {
-  const earned = getEarnedBadges();
   const grid = document.getElementById('badge-grid');
   if (!grid) return;
-  const total = ACHIEVEMENTS.length, got = ACHIEVEMENTS.filter(a => earned.has(a.id)).length;
+  const items = MGBadges.album();
   const head = document.querySelector('#badge-modal h2');
-  if (head) head.textContent = 'Deine Abzeichen (' + got + '/' + total + ')';
-  grid.innerHTML = ACHIEVEMENTS.map(a => {
-    const ok = earned.has(a.id), pr = (!ok && MGBadges.progress) ? MGBadges.progress(a.id) : null;
-    const pct = pr && pr.target ? Math.min(100, Math.round(pr.value / pr.target * 100)) : 0;
-    return '<div class="badge-item r-' + a.rarity + ' ' + (ok ? 'earned' : 'locked') + '">' +
-      '<div class="bi-icon">' + MGIcon.tex(a.texture, 32, '') + '</div>' +
-      '<div class="bi-name">' + escHtml(a.name) + '</div>' +
-      '<div class="bi-rarity">' + (RARITY_DE[a.rarity] || '') + '</div>' +
-      '<div class="bi-desc">' + (ok ? '' : 'Bedingung: ') + escHtml(a.desc) + '</div>' +
-      (!ok && pr && pr.target > 1 ? '<div class="bi-bar" aria-label="Fortschritt ' + pr.value + ' von ' + pr.target + '"><i style="width:' + pct + '%"></i></div><div class="bi-prog">' + Math.min(pr.value, pr.target) + ' / ' + pr.target + '</div>' : '') +
-      '</div>';
-  }).join('');
+  if (head) head.textContent = 'Deine Advancements (' + items.filter(a => a.unlocked).length + '/' + items.length + ')';
+  grid.innerHTML = MGAdv.list(items);
   document.getElementById('badge-modal').classList.add('show');
 }
 

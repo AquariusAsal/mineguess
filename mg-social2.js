@@ -10,14 +10,14 @@
   var SYM = { schwert: ['item/iron_sword', 'Schwert'], spitzhacke: ['item/iron_pickaxe', 'Spitzhacke'], schild: ['item/iron_chestplate', 'Schild'], bogen: ['item/bow', 'Bogen'], apfel: ['item/apple', 'Apfel'], diamant: ['item/diamond', 'Diamant'], smaragd: ['item/emerald', 'Smaragd'], totem: ['item/totem_of_undying', 'Totem'], creeper: ['item/gunpowder', 'Creeper'], tnt: ['block/tnt_side', 'TNT'], fackel: ['block/torch', 'Fackel'], herz: ['gui/heart_full', 'Herz'] };
   var COL = { rot: ['#e5604d', 'Rot'], blau: ['#4f9bd9', 'Blau'], gruen: ['#6cbf3c', 'Grün'], gelb: ['#e8b93a', 'Gelb'], lila: ['#a37be0', 'Lila'], orange: ['#f08a2c', 'Orange'], tuerkis: ['#2fbfae', 'Türkis'], pink: ['#ee7fb7', 'Pink'] };
   var REACT = { herz: ['gui/heart_full', 'Herz'], daumen: ['item/emerald', 'Daumen'], feuer: ['item/blaze_powder', 'Feuer'] };
-  var ERR = { nicht_freigeschaltet: 'Das ist noch nicht freigeschaltet.', showcase: 'Die Vitrine darf nur eigene Abzeichen enthalten.', rate: 'Bitte kurz warten.', limit: 'Limit erreicht.', name_vergeben: 'Dieser Name ist schon vergeben.', name_unzulaessig: 'Dieser Name ist nicht erlaubt.', name_format: 'Name: 3 bis 16 Zeichen aus a-z, 0-9, _ und -.', nicht_gefunden: 'Nicht gefunden.', verboten: 'Das ist nicht erlaubt.' };
+  var ERR = { nicht_freigeschaltet: 'Das ist noch nicht freigeschaltet.', showcase: 'Die Vitrine darf nur eigene Advancements enthalten.', rate: 'Bitte kurz warten.', limit: 'Limit erreicht.', name_vergeben: 'Dieser Name ist schon vergeben.', name_unzulaessig: 'Dieser Name ist nicht erlaubt.', name_format: 'Name: 3 bis 16 Zeichen aus a-z, 0-9, _ und -.', nicht_gefunden: 'Nicht gefunden.', verboten: 'Das ist nicht erlaubt.' };
   function err(r) { if (r.st === 429) return 'Bitte kurz warten.'; var e = r.j && r.j.error; return ERR[e] || (e ? 'Das hat nicht geklappt (' + e + ').' : 'Das hat nicht geklappt.'); }
   function ico(p, n) { return '<img class="tm-ico" src="assets/mc/' + p + '.png" width="' + (n || 20) + '" height="' + (n || 20) + '" alt="">'; }
   function chip(sym, col, name) { var s = SYM[sym] || SYM.schwert, c = COL[col] || COL.rot; return '<span class="tm-chip" style="--tc:' + c[0] + '">' + ico(s[0]) + '<span>' + E(name) + '</span></span>'; }
   function badgeName(id) { var l = global.MGBadges && MGBadges.list || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i].name; return id; }
   function badgeTex(id) { var l = global.MGBadges && MGBadges.list || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i].texture; return null; }
   function reqText(rq) {
-    if (!rq) return 'frei'; if (rq.badge) return 'Abzeichen ' + badgeName(rq.badge); if (rq.stat) return rq.stat + ' ≥ ' + rq.min; if (rq.category) return rq.min + ' richtige Antworten: ' + rq.category;
+    if (!rq) return 'frei'; if (rq.badge) return 'Advancement ' + badgeName(rq.badge); if (rq.stat) return (rq.stat === 'badges' ? 'Advancements' : rq.stat) + ' ≥ ' + rq.min; if (rq.category) return rq.min + ' richtige Antworten: ' + rq.category;
     if (rq.rank) return 'Rang ' + rq.rank; if (rq.duelWins) return rq.duelWins + ' Duell-Siege'; if (rq.goals) return rq.goals + ' Wochenziele'; if (rq.group) return 'Mitglied einer Gruppe'; return 'gesperrt';
   }
   function tierLabel(mmr) { try { if (global.MGRanked) return MGRanked.rankInfo(mmr).label; } catch (e) {} return mmr + ' MMR'; }
@@ -43,7 +43,7 @@
     var mine = (global.MGBadges && MGBadges.album ? MGBadges.album().filter(function (a) { return a.unlocked; }) : []), pinned = (me.showcase || []).map(function (b) { return b.id; });
     ext.innerHTML = '<h3 class="sc-h">Aussehen</h3><div class="sc-two2"><div class="sc-row"><label for="sc-ban">Banner</label><select id="sc-ban" class="form-input"><option value="">Kein Banner</option>' + ban + '</select></div>' +
       '<div class="sc-row"><label for="sc-frm">Rahmen</label><select id="sc-frm" class="form-input">' + frm + '</select></div></div>' +
-      '<h3 class="sc-h">Vitrine (bis zu 3 Lieblingsabzeichen)</h3>' + (mine.length ? '<div class="sc-vit" role="group" aria-label="Vitrine">' + mine.map(function (a) { return '<label class="sc-vitem"><input type="checkbox" value="' + E(a.id) + '"' + (pinned.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + (global.MGIcon ? MGIcon.tex(a.texture, 20, '') : '') + ' ' + E(a.name) + '</label>'; }).join('') + '</div>' : '<p class="sc-muted">Sobald du Abzeichen hast, kannst du bis zu 3 anpinnen.</p>');
+      '<h3 class="sc-h">Vitrine (bis zu 3 Lieblings-Advancements)</h3>' + (mine.length ? '<div class="sc-vit" role="group" aria-label="Vitrine">' + mine.map(function (a) { return '<label class="sc-vitem"><input type="checkbox" value="' + E(a.id) + '"' + (pinned.indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + (global.MGIcon ? MGIcon.tex(a.texture, 20, '') : '') + ' ' + E(a.name) + '</label>'; }).join('') + '</div>' : '<p class="sc-muted">Sobald du Advancements hast, kannst du bis zu 3 anpinnen.</p>');
     p.insertBefore(ext, p.querySelector('.sc-code') || null);
     function upd(body) { c.api('profile/update', body).then(function (r) { if (r.ok) { c.reloadMe().then(function () { c.rerender(); c.say('Gespeichert.'); }); } else c.say(err(r), true); }); }
     ext.querySelector('#sc-ban').addEventListener('change', function (e) { upd({ banner: e.target.value || null }); });
@@ -51,7 +51,7 @@
     var vit = ext.querySelector('.sc-vit');
     if (vit) vit.addEventListener('change', function (e) {
       var ids = [].filter.call(vit.querySelectorAll('input:checked'), function () { return true; }).map(function (i) { return i.value; });
-      if (ids.length > 3) { e.target.checked = false; c.say('Höchstens 3 Abzeichen in der Vitrine.', true); return; }
+      if (ids.length > 3) { e.target.checked = false; c.say('Höchstens 3 Advancements in der Vitrine.', true); return; }
       upd({ showcase: ids });
     });
     var tsel = p.querySelector('#sc-title-sel'); if (tsel) { var nt = tsel.cloneNode(true); tsel.parentNode.replaceChild(nt, tsel); nt.addEventListener('change', function (e) { upd({ title: e.target.value }); }); }
@@ -136,7 +136,7 @@
     var d = e.data || {}, g = ((c.catalog() || {}).goals || []).filter(function (x) { return x.id === d.id; })[0];
     switch (e.type) {
       case 'rank_up': return 'hat einen neuen Rang erreicht: ' + (d.tier || '') + (d.division ? ' ' + d.division : '');
-      case 'badge': return 'hat das Abzeichen „' + badgeName(d.id) + '“ freigeschaltet';
+      case 'adv': return 'hat das Advancement „' + badgeName(d.id) + '“ erreicht';
       case 'duel_won': return 'hat ein Duell gegen ' + ((d.opponent && d.opponent.name) || ((window.MGI18n && MGI18n.t) ? MGI18n.t('einen Freund') : 'einen Freund')) + ' gewonnen';
       case 'goal': return 'hat das Wochenziel „' + (g ? ((window.MGI18n && MGI18n.t) ? MGI18n.t(g.label) : g.label) : d.id) + '“ geschafft';
       case 'award': return 'hat eine Auszeichnung erhalten (' + d.id + ')';
@@ -227,7 +227,7 @@
   MGSocial.onPrivacy(function (p, c) {
     var box = document.createElement('div'); box.className = 'sc-priv2'; p.insertBefore(box, p.firstChild);
     c.api('profile/privacy').then(function (r) {
-      if (!r.ok) return; var j = r.j, nm = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Abzeichen', rank: 'Rang', feed: 'Aktivitäts-Feed' };
+      if (!r.ok) return; var j = r.j, nm = { header: 'Profilkopf und Skin', stats: 'Statistik', badges: 'Advancements', rank: 'Rang', feed: 'Aktivitäts-Feed' };
       function lst(a) { return (a && a.length) ? a.map(function (x) { return E(nm[x] || x); }).join(', ') : 'nichts'; }
       var cn = j.counts || {};
       box.innerHTML = '<h3 class="sc-h">Das sehen andere (Server-Stand)</h3><p><b>Fremde sehen:</b> ' + lst(j.strangers) + '.</p><p><b>Freunde sehen:</b> ' + lst(j.friends) + '.</p>' +

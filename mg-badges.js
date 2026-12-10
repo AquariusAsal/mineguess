@@ -1,10 +1,12 @@
 /**
- * MineGuess – Abzeichen (Daten + Pruef-/Speicherlogik). Browser: window.MGBadges.
+ * MineGuess – Advancements (Daten + Pruef-/Speicherlogik). Browser: window.MGBadges (interner Name).
  * Speicher (localStorage, gleiche Origin fuer game.html und multiplayer.html):
- *   mg_badges   = ["id", ...]       freigeschaltete Abzeichen
- *   mg_bstats   = { ... }           Zaehler, siehe COUNTERS
- * Bestehende Quellen: mg_stats, mg_cat_stats, mg_blitz_games, mg_blitz_best, mg_ranked, mg_daily_*.
- * Ereignisse: MGBadges.record(name, data) -> prueft danach alle Abzeichen und ruft MGBadges.onUnlock(badge).
+ *   mg_adv       = ["id", ...]      freigeschaltete Advancements
+ *   mg_adv_stats = { ... }          Zaehler NUR fuer Advancements, beginnen bei null und wachsen nur durch Ereignisse
+ *   mg_bstats    = { ... }          Spielstatistik (beste Serie usw.), siehe COUNTERS
+ * Advancements lesen nie alte Statistiken, Rekorde oder MMR. Die Statistik fuer das Profil kommt weiter aus
+ * mg_stats, mg_cat_stats, mg_blitz_games, mg_blitz_best, mg_ranked, mg_daily_*, mg_bstats.
+ * Ereignisse: MGBadges.record(name, data) -> prueft danach alle Advancements und ruft MGBadges.onUnlock(eintrag).
  */
 (function (root) {
   'use strict';
@@ -66,7 +68,7 @@
 
   // rarity: common | uncommon | rare | epic | legendary
   var LIST = [
-    // bestehende Abzeichen (Bedingungen unveraendert)
+    // aeltere Eintraege
     { id: 'first_correct',  name: 'Erster Treffer',   desc: 'Erste richtige Antwort',          texture: 'item/arrow',                 rarity: 'common',    check: function (s) { return s.totalCorrect >= 1; } },
     { id: 'mob_expert',     name: 'Mob-Experte',      desc: '20x Mobs korrekt beantwortet',    texture: 'item/rotten_flesh',          rarity: 'uncommon',  check: function (s) { return (s.cats['Mobs'] || 0) >= 20; } },
     { id: 'nether_lord',    name: 'Nether-Herr',      desc: '10x Dimensionen richtig',         texture: 'block/netherrack',           rarity: 'uncommon',  check: function (s) { return (s.cats['Dimensionen'] || 0) >= 10; } },
@@ -76,7 +78,7 @@
     { id: 'blitz_rookie',   name: 'Blitz-Neuling',    desc: 'Blitz-Modus gespielt',            texture: 'item/firework_rocket',       rarity: 'common',    check: function (s) { return s.blitzGames >= 1; } },
     { id: 'daily_3',        name: '3er Streak',       desc: '3 Tage tägl. Challenge',          texture: 'item/clock_00',              rarity: 'common',    check: function (s) { return s.dailyStreak >= 3; } },
     { id: 'daily_7',        name: '7er Streak',       desc: '7 Tage tägl. Challenge',          texture: 'item/filled_map',            rarity: 'rare',      check: function (s) { return s.dailyStreak >= 7; } },
-    { id: '100_played',     name: 'Centurio',         desc: '100 Fragen gespielt',             texture: 'item/nether_star',           rarity: 'rare',      check: function (s) { return s.played >= 100; } },
+    { id: '100_played',     name: 'Centurio',         desc: '100 Fragen richtig beantwortet',  texture: 'item/nether_star',           rarity: 'rare',      check: function (s) { return s.totalCorrect >= 100; } },
     // neu: Serien und Menge
     { id: 'streak_5',       name: 'Heiße Phase',      desc: '5 richtige Antworten in Folge',   texture: 'item/bread',                 rarity: 'common',    check: function (s) { return s.bestStreak >= 5; } },
     { id: 'streak_10',      name: 'Lauf',             desc: '10 richtige Antworten in Folge',  texture: 'item/cooked_beef',           rarity: 'uncommon',  check: function (s) { return s.bestStreak >= 10; } },
@@ -92,10 +94,10 @@
     { id: 'blitz_10000',    name: 'Gewitter',         desc: 'Blitz-Rekord von 10000 Punkten',  texture: 'item/blaze_rod',             rarity: 'epic',      check: function (s) { return s.blitzBest >= 10000; } },
     // neu: Ranked
     { id: 'ranked_first',   name: 'Erste Ranked-Partie', desc: 'Eine Ranked-Partie (10 Fragen) beendet', texture: 'item/writable_book', rarity: 'common',  check: function (s) { return s.rankedGames >= 1; } },
-    { id: 'rank_iron',      name: 'Eisenrang',        desc: 'Rang Iron erreicht (1000 MMR)',   texture: 'item/iron_ingot',            rarity: 'uncommon',  check: function (s) { return s.peakMmr >= 1000; } },
-    { id: 'rank_gold',      name: 'Goldrang',         desc: 'Rang Gold erreicht (2000 MMR)',   texture: 'item/gold_ingot',            rarity: 'rare',      check: function (s) { return s.peakMmr >= 2000; } },
-    { id: 'rank_diamond',   name: 'Diamantrang',      desc: 'Rang Diamond erreicht (3000 MMR)', texture: 'item/diamond',              rarity: 'epic',      check: function (s) { return s.peakMmr >= 3000; } },
-    { id: 'rank_netherite', name: 'Netherit-Rang',    desc: 'Rang Netherite erreicht (4000 MMR)', texture: 'item/netherite_ingot',    rarity: 'legendary', check: function (s) { return s.peakMmr >= 4000; } },
+    { id: 'rank_iron',      name: 'Eisenrang',        desc: 'In Ranked auf Iron aufsteigen (1000 MMR)',   texture: 'item/iron_ingot',            rarity: 'uncommon',  check: function (s) { return !!s.ranks[1000]; } },
+    { id: 'rank_gold',      name: 'Goldrang',         desc: 'In Ranked auf Gold aufsteigen (2000 MMR)',   texture: 'item/gold_ingot',            rarity: 'rare',      check: function (s) { return !!s.ranks[2000]; } },
+    { id: 'rank_diamond',   name: 'Diamantrang',      desc: 'In Ranked auf Diamond aufsteigen (3000 MMR)', texture: 'item/diamond',              rarity: 'epic',      check: function (s) { return !!s.ranks[3000]; } },
+    { id: 'rank_netherite', name: 'Netherit-Rang',    desc: 'In Ranked auf Netherite aufsteigen (4000 MMR)', texture: 'item/netherite_ingot',    rarity: 'legendary', check: function (s) { return !!s.ranks[4000]; } },
     { id: 'rankup_3',       name: 'Aufstiegsserie',   desc: '3 Rangaufstiege ohne Abstieg dazwischen', texture: 'item/experience_bottle', rarity: 'epic', check: function (s) { return s.bestRankUpStreak >= 3; } },
     { id: 'perfect_run',    name: 'Perfekte Runde',   desc: 'Ranked-Partie mit 10 von 10 richtig', texture: 'item/golden_apple',      rarity: 'rare',      check: function (s) { return s.perfectRuns >= 1; } },
     // neu: Multiplayer
@@ -109,59 +111,103 @@
   ];
 
   function earned() {
-    var a = readJSON('mg_badges', []);
+    var a = readJSON('mg_adv', []);
     return new Set(Array.isArray(a) ? a : []);
   }
-  function saveEarned(set) { writeJSON('mg_badges', Array.from(set)); }
+  function saveEarned(set) { writeJSON('mg_adv', Array.from(set)); }
 
-  // Zaehler-Aenderung speichern
+  // ── Zaehler der Advancements (alle beginnen bei null) ──
+  var ADV_NUM = ['answered', 'correct', 'streak', 'bestStreak', 'hardCorrect', 'rankUpStreak', 'bestRankUpStreak', 'perfectRuns', 'mpRoundWins',
+                 'mpGameWins', 'mpExactFirst', 'mpClosestWins', 'totems', 'blitzGames', 'blitzBest', 'hcBest', 'hlBest', 'rankedGames'];
+  var RANK_STEPS = [1000, 2000, 3000, 4000];
+  function advState() {
+    var o = readJSON('mg_adv_stats', {}), r = {};
+    ADV_NUM.forEach(function (k) { r[k] = Math.max(0, Number(o[k]) || 0); });
+    r.cats = o.cats && typeof o.cats === 'object' ? o.cats : {};
+    r.ranks = o.ranks && typeof o.ranks === 'object' ? o.ranks : {};
+    r.days = Array.isArray(o.days) ? o.days.filter(function (d) { return typeof d === 'string'; }) : [];
+    return r;
+  }
+  function dayRun(days) {   // Tage in Folge bis heute (oder bis gestern, solange heute noch offen ist)
+    var run = 0, now = new Date();
+    for (var i = 0; i < 366; i++) {
+      var d = new Date(now); d.setDate(d.getDate() - i);
+      if (days.indexOf(dayStr(d)) >= 0) { run++; continue; }
+      if (i > 0) break;
+    }
+    return run;
+  }
+  function progressStats() {
+    var a = advState();
+    var cats = {}, played = 0;
+    Object.keys(a.cats).forEach(function (k) { cats[k] = Number(a.cats[k].c) || 0; if ((Number(a.cats[k].t) || 0) > 0) played++; });
+    a.catCount = cats; a.catsPlayed = played; a.totalCorrect = a.correct; a.dailyStreak = dayRun(a.days);
+    var s = {}; Object.keys(a).forEach(function (k) { s[k] = a[k]; }); s.cats = cats;
+    return s;
+  }
+
+  // Spielstatistik (unabhaengig von den Advancements)
   function bump(fn) {
     var b = bstats(); fn(b); writeJSON('mg_bstats', b);
   }
+  function count(b, name, d) {
+    if (name === 'answer') {
+      if (d.correct) { b.streak++; b.bestStreak = Math.max(b.bestStreak, b.streak); if ((Number(d.rating) || 0) >= 3200) b.hardCorrect++; }
+      else b.streak = 0;
+    } else if (name === 'ranked_game') {
+      if (d.total > 0 && d.correct >= d.total) b.perfectRuns++;
+    } else if (name === 'rank') {
+      if (d.promoted) { b.rankUpStreak++; b.bestRankUpStreak = Math.max(b.bestRankUpStreak, b.rankUpStreak); }
+      else if (d.demoted) b.rankUpStreak = 0;
+    } else if (name === 'mp_round') {
+      if (d.won) b.mpRoundWins++;
+      if (d.exactFirst) b.mpExactFirst++;
+      if (d.closest) b.mpClosestWins++;
+    } else if (name === 'mp_game') {
+      if (d.won) b.mpGameWins++;
+    } else if (name === 'totem') {
+      b.totems++;
+    }
+  }
 
   // Ereignisse
-  //  answer      {correct, rating}               Solo-Antwort (Endergebnis der Frage)
+  //  answer      {correct, rating, category}     Solo-Antwort (Endergebnis der Frage)
   //  ranked_game {correct, total}                Ranked-Lauf beendet
-  //  rank        {promoted, demoted}             nach jeder Ranked-Frage
+  //  rank        {promoted, demoted, before, after}  nach jeder Ranked-Frage (before/after = MMR)
+  //  blitz       {score}                         Blitz-Runde beendet (score 0 = ohne Bestwert, z. B. "Mehr Zeit")
+  //  hardcore    {streak}   hl {streak}          Serie im Hardcore- bzw. Hoeher/Tiefer-Lauf
+  //  daily       {}                              Tagesaufgabe heute neu abgeschlossen
   //  mp_round    {won, exactFirst, closest}      Multiplayer-Rundenauswertung (fuer diesen Spieler)
   //  mp_game     {won}                           Multiplayer-Spiel beendet (Platz 1 bei >= 2 Spielern)
   //  totem       {}                              Totem eingesetzt
   function record(name, d) {
     d = d || {};
-    bump(function (b) {
-      if (name === 'answer') {
-        if (d.correct) { b.streak++; b.bestStreak = Math.max(b.bestStreak, b.streak); if ((Number(d.rating) || 0) >= 3200) b.hardCorrect++; }
-        else b.streak = 0;
-      } else if (name === 'ranked_game') {
-        if (d.total > 0 && d.correct >= d.total) b.perfectRuns++;
-      } else if (name === 'rank') {
-        if (d.promoted) { b.rankUpStreak++; b.bestRankUpStreak = Math.max(b.bestRankUpStreak, b.rankUpStreak); }
-        else if (d.demoted) b.rankUpStreak = 0;
-      } else if (name === 'mp_round') {
-        if (d.won) b.mpRoundWins++;
-        if (d.exactFirst) b.mpExactFirst++;
-        if (d.closest) b.mpClosestWins++;
-      } else if (name === 'mp_game') {
-        if (d.won) b.mpGameWins++;
-      } else if (name === 'totem') {
-        b.totems++;
-      }
-    });
+    bump(function (b) { count(b, name, d); });
+    var a = advState();
+    count(a, name, d);
+    if (name === 'answer') {
+      a.answered++; if (d.correct) a.correct++;
+      if (d.category) { var c = a.cats[d.category] || { c: 0, t: 0 }; a.cats[d.category] = { c: (Number(c.c) || 0) + (d.correct ? 1 : 0), t: (Number(c.t) || 0) + 1 }; }
+    } else if (name === 'ranked_game') a.rankedGames++;
+    else if (name === 'rank') RANK_STEPS.forEach(function (t) { if (Number(d.before) < t && Number(d.after) >= t) a.ranks[t] = true; });
+    else if (name === 'blitz') { a.blitzGames++; a.blitzBest = Math.max(a.blitzBest, Number(d.score) || 0); }
+    else if (name === 'hardcore') a.hcBest = Math.max(a.hcBest, Number(d.streak) || 0);
+    else if (name === 'hl') a.hlBest = Math.max(a.hlBest, Number(d.streak) || 0);
+    else if (name === 'daily') { var t = dayStr(); if (a.days.indexOf(t) < 0) a.days = a.days.concat(t).slice(-60); }
+    writeJSON('mg_adv_stats', a);
     return check();
   }
 
-  // Alle Abzeichen pruefen, neue speichern und melden. Rueckgabe: Liste neuer Abzeichen.
+  // Alle Advancements pruefen, neue speichern und melden. Rueckgabe: Liste neuer Abzeichen.
   function check() {
-    var have = earned(), s = stats(), fresh = [];
+    var have = earned(), s = progressStats(), fresh = [];
     LIST.forEach(function (a) {
       if (!have.has(a.id) && a.check(s)) { have.add(a.id); fresh.push(a); }
     });
     if (fresh.length) {
       saveEarned(have);
       stampDates(fresh.map(function (a) { return a.id; }));
-      fresh.forEach(function (a, i) {
-        if (typeof api.onUnlock === 'function') setTimeout(function () { api.onUnlock(a); }, i * 1500);
-      });
+      fresh.forEach(function (a) { if (typeof api.onUnlock === 'function') api.onUnlock(a); });
     }
     return fresh;
   }
@@ -177,34 +223,33 @@
   }
   // (Datum bei Cloud-Uebernahme: MGBadges.mergeDates; fehlt es dort, bleibt das Datum leer)
 
-  // Fortschritt je Abzeichen fuer die Anzeige (0..1 fuer zaehlbare Bedingungen, sonst 0/1)
+  // Fortschritt je Advancement fuer die Anzeige (0..1 fuer zaehlbare Bedingungen, sonst 0/1)
   var PROGRESS = {
     hardcore_hero: ['hcBest', 10], hl_streak_10: ['hlBest', 10],
     streak_5: ['bestStreak', 5], streak_10: ['bestStreak', 10], streak_20: ['bestStreak', 20],
     daily_3: ['dailyStreak', 3], daily_7: ['dailyStreak', 7], daily_30: ['dailyStreak', 30],
     answered_100: ['answered', 100], answered_500: ['answered', 500], answered_1000: ['answered', 1000],
-    '100_played': ['played', 100], hard_10: ['hardCorrect', 10], hard_correct: ['hardCorrect', 1],
+    '100_played': ['totalCorrect', 100], hard_10: ['hardCorrect', 10], hard_correct: ['hardCorrect', 1],
     all_categories: ['catsPlayed', ALL_CATEGORY_COUNT], blitz_5000: ['blitzBest', 5000], blitz_10000: ['blitzBest', 10000],
-    rank_iron: ['peakMmr', 1000], rank_gold: ['peakMmr', 2000], rank_diamond: ['peakMmr', 3000], rank_netherite: ['peakMmr', 4000],
     rankup_3: ['bestRankUpStreak', 3]
   };
   function progress(id) {
-    var p = PROGRESS[id], s = stats();
+    var p = PROGRESS[id], s = progressStats();
     if (!p) return earned().has(id) ? { value: 1, target: 1 } : { value: 0, target: 1 };
     return { value: Math.min(p[1], s[p[0]] || 0), target: p[1] };
   }
 
-  // Freischalt-Daten: mg_badge_dates = { id: 'YYYY-MM-DD' } (alte Abzeichen ohne Datum -> null)
+  // Freischalt-Daten: mg_badge_dates = { id: 'YYYY-MM-DD' } (ohne Datum -> null)
   function dayStr(d) { d = d || new Date(); var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (x < 10 ? '0' : '') + x; }
   function dates() {
-    var o = readJSON('mg_badge_dates', {}), r = {};
+    var o = readJSON('mg_adv_dates', {}), r = {};
     if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (typeof o[k] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o[k])) r[k] = o[k]; });
     return r;
   }
   function stampDates(ids) {
     var d = dates(), t = dayStr(), changed = false;
     ids.forEach(function (id) { if (!d[id]) { d[id] = t; changed = true; } });
-    if (changed) writeJSON('mg_badge_dates', d);
+    if (changed) writeJSON('mg_adv_dates', d);
   }
   // Cloud: Daten uebernehmen (frueheres Datum gewinnt)
   function mergeDates(o) {
@@ -215,17 +260,17 @@
       if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
       if (!d[id] || v < d[id]) { d[id] = v; changed = true; }
     });
-    if (changed) writeJSON('mg_badge_dates', d);
+    if (changed) writeJSON('mg_adv_dates', d);
   }
 
   var RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
   var RARITY_LABEL = { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär' };
-  /** Album-Daten: alle Abzeichen mit Seltenheit, Status, Datum, Fortschritt (Sammlerkarten, gesperrte ausgegraut) */
+  /** Listendaten: alle Advancements mit Stufe, Status, Datum, Fortschritt */
   function album() {
     var have = earned(), dd = dates();
     return LIST.map(function (a) {
       var p = progress(a.id), got = have.has(a.id);
-      return { id: a.id, name: a.name, desc: a.desc, texture: a.texture, rarity: a.rarity, rarityLabel: RARITY_LABEL[a.rarity] || a.rarity,
+      return { id: a.id, name: a.name, desc: a.desc, texture: a.texture, frame: a.frame, rarity: a.rarity, rarityLabel: RARITY_LABEL[a.rarity] || a.rarity,
                rarityRank: RARITY_ORDER.indexOf(a.rarity), unlocked: got, date: got ? (dd[a.id] || null) : null,
                progress: got ? { value: p.target, target: p.target } : p, countable: p.target > 1 };
     });
@@ -245,6 +290,10 @@
              bestStreak: s.bestStreak, dailyStreak: s.dailyStreak, blitzBest: s.blitzBest, rankedGames: s.rankedGames, peakMmr: s.peakMmr,
              badgesEarned: LIST.filter(function (a) { return have.has(a.id); }).length, badgesTotal: LIST.length };
   }
+
+  // Frueherer Fortschritt zaehlt nicht mehr: alte Freischaltungen entfernen (Statistiken, Rekorde und MMR bleiben)
+  (function () { var s = ls(); if (!s || !s.removeItem) return; try { s.removeItem('mg_badges'); s.removeItem('mg_badge_dates'); } catch (e) {} })();
+  LIST.forEach(function (a) { a.frame = a.rarity === 'epic' || a.rarity === 'legendary' ? 'challenge' : a.rarity === 'rare' ? 'goal' : 'task'; });
 
   var api = { list: LIST, stats: stats, earned: earned, record: record, check: check, merge: merge, progress: progress, onUnlock: null,
               dates: dates, mergeDates: mergeDates, album: album, categoryStats: categoryStats, summary: summary, rarityOrder: RARITY_ORDER, rarityLabel: RARITY_LABEL };

@@ -1,4 +1,4 @@
-/* MineGuess Profilseite: Kategorie-Radar, MMR-Verlauf, Kennzahlen, Abzeichen-Album. Nur lokale Daten (MGBadges, rankedEnsure). */
+/* MineGuess Profilseite: Kategorie-Radar, MMR-Verlauf, Kennzahlen, Advancements-Album. Nur lokale Daten (MGBadges, rankedEnsure). */
 (function (root) {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -36,16 +36,7 @@
 
   function stat(label, val) { return '<div class="pf-stat"><b>' + esc(val) + '</b><span>' + esc(label) + '</span></div>'; }
 
-  function card(a) {
-    var pr = a.progress || {}, pc = pr.target ? Math.min(100, Math.round(pr.value / pr.target * 100)) : 0;
-    return '<div class="badge-item r-' + a.rarity + ' ' + (a.unlocked ? 'earned' : 'locked') + '">' +
-      '<div class="bi-icon">' + (root.MGIcon ? MGIcon.tex(a.texture, 32, '') : '') + '</div>' +
-      '<div class="bi-name">' + esc(a.name) + '</div><div class="bi-rarity">' + esc(a.rarityLabel) + '</div>' +
-      '<div class="bi-desc">' + (a.unlocked ? '' : 'Bedingung: ') + esc(a.desc) + '</div>' +
-      (a.unlocked ? '<div class="bi-prog">' + (a.date ? 'Freigeschaltet am ' + fmtDate(a.date) : 'Freigeschaltet') + '</div>'
-        : (a.countable ? '<div class="bi-bar" role="img" aria-label="Fortschritt ' + pr.value + ' von ' + pr.target + '"><i style="width:' + pc + '%"></i></div><div class="bi-prog">' + Math.min(pr.value, pr.target) + ' / ' + pr.target + '</div>' : '<div class="bi-prog">Gesperrt</div>')) +
-      '</div>';
-  }
+
 
   var last = null;
   function open() {
@@ -63,12 +54,12 @@
         stat('Tages-Serie', sum.dailyStreak) + stat('Blitz-Bestwert', sum.blitzBest) + stat('Ranked-Läufe', sum.rankedGames) + stat('Höchste MMR', sum.peakMmr) + '</div>' +
       '<h3>Kategorien</h3>' + radar(B.categoryStats()) +
       '<h3>MMR-Verlauf (letzte ' + Math.min(30, hist.length) + ' Läufe)</h3>' + mmrChart(hist) +
-      '<h3>Abzeichen-Album (' + sum.badgesEarned + '/' + sum.badgesTotal + ')</h3><div class="pf-album">' + alb.map(card).join('') + '</div>' +
+      '<h3>Deine Advancements (' + sum.badgesEarned + '/' + sum.badgesTotal + ')</h3>' + (root.MGAdv ? MGAdv.list(alb) : '') +
       '<div class="pf-actions"><button type="button" class="btn" id="pf-share">Karte teilen</button><button type="button" class="btn" id="pf-close2">Schließen</button></div></div>';
     m.classList.add('show'); last = document.activeElement;
     document.getElementById('pf-close').onclick = document.getElementById('pf-close2').onclick = close;
     document.getElementById('pf-share').onclick = function () {
-      var t = 'MineGuess: ' + sum.answered + ' Antworten, ' + pct(sum.rate) + ' richtig, beste Serie ' + sum.bestStreak + ', ' + sum.badgesEarned + '/' + sum.badgesTotal + ' Abzeichen.';
+      var t = 'MineGuess: ' + sum.answered + ' Antworten, ' + pct(sum.rate) + ' richtig, beste Serie ' + sum.bestStreak + ', ' + sum.badgesEarned + '/' + sum.badgesTotal + ' Advancements.';
       if (navigator.share) navigator.share({ text: ((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t) }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(((window.MGI18n && MGI18n.t) ? MGI18n.t(t) : t)).then(function () { document.getElementById('pf-share').textContent = 'Kopiert'; });
     };

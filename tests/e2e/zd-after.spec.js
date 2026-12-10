@@ -4,7 +4,7 @@ const H = require('./helpers');
 
 const catchShare = (context) => context.addInitScript(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d.text); return Promise.resolve(); }; });
 const lastShare = (page) => page.evaluate(() => window.__shared[window.__shared.length - 1]);
-const snap = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => /^mg_(stats|cat_stats|today|daily|ranked|hc_best|hl_best|blitz|badges|bstats|week)/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+const snap = (page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => /^mg_(stats|cat_stats|today|daily|ranked|hc_best|hl_best|blitz|adv|bstats|week)/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
 const shot = (page, name) => process.env.SHOTS ? page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' }) : null;
 
 test('Ranked-Ende: Rekord nur gegenueber Bestmarke, Ziel und Teilen', async ({ page, context }) => {

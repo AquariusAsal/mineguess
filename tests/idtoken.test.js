@@ -37,7 +37,7 @@ test('Google-Konto: Kennung kommt aus dem geprueften ID-Token, uid-Behauptung oh
     const pr = await post(S.url + '/api/profile/create', { token: a1.body.token, name: 'alice_g', age14: true });
     assert.strictEqual(pr.status, 200); assert.strictEqual(pr.body.me.accountKind, 'verified');
     const skin = skinUrl();
-    assert.strictEqual((await ap('/api/profile/update', { skin, title: 'tueftler', badges: [{ id: 'first_correct', date: '2026-03-01' }], showcase: ['first_correct'] }, pr.body.pt)).status, 200);
+    assert.strictEqual((await ap('/api/profile/update', { skin, title: 'tueftler', advV: 2, badges: [{ id: 'first_correct', date: '2026-03-01' }], showcase: ['first_correct'] }, pr.body.pt)).status, 200);
     const bob = await post(S.url + '/api/ranked/start', { idToken: 'test:' + UID_B, name: 'Bob' });
     const bp = await post(S.url + '/api/profile/create', { token: bob.body.token, name: 'bob_g', age14: true });
     await ap('/api/friends/request', { code: pr.body.me.friendCode }, bp.body.pt);

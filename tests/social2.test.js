@@ -21,10 +21,10 @@ async function befriend(A, B) { await ap('/api/friends/request', { code: A.code 
 
 test('Feed: Eintraege entstehen automatisch, nur nach Freigabe sichtbar, Reaktionen aus fester Liste, Blockieren/Loeschen entfernt', async () => {
   const A = await mk('feed_a'), B = await mk('feed_b'), C = await mk('feed_c'); await befriend(A, B);
-  await ap('/api/profile/update', { badges: [{ id: 'first_correct', date: '2026-02-01' }] }, A.pt);
+  await ap('/api/profile/update', { advV: 2, badges: [{ id: 'first_correct', date: '2026-02-01' }] }, A.pt);
   // nicht freigegeben: Freunde sehen nichts, man selbst schon
   assert.deepStrictEqual((await get('/api/feed', B.pt)).body.events, []);
-  let own = (await get('/api/feed', A.pt)).body.events; assert.strictEqual(own.length, 1); assert.deepStrictEqual([own[0].type, own[0].data.id, own[0].name], ['badge', 'first_correct', 'feed_a']);
+  let own = (await get('/api/feed', A.pt)).body.events; assert.strictEqual(own.length, 1); assert.deepStrictEqual([own[0].type, own[0].data.id, own[0].name], ['adv', 'first_correct', 'feed_a']);
   await ap('/api/profile/update', { visibility: { feed: 'friends' } }, A.pt);
   let fb = (await get('/api/feed', B.pt)).body.events;
   assert.strictEqual(fb.length, 1); assert.deepStrictEqual(Object.keys(fb[0]).sort(), ['character', 'data', 'id', 'mine', 'name', 'pid', 'reactions', 'ts', 'type']);

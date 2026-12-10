@@ -51,7 +51,7 @@ test('Katalog, Titel, Banner, Rahmen: nur freigeschaltete waehlbar, Vitrine nur 
   const ok = await ap('/api/profile/update', { title: 'neuling', banner: 'wueste', frame: 'keiner' }, A.pt);
   assert.deepStrictEqual([ok.body.me.title, ok.body.me.banner, ok.body.me.frame], ['neuling', 'wueste', 'keiner']);
   // Abzeichen schalten Titel frei, Vitrine (max. 3, nur eigene, keine Doppelten)
-  const bd = await ap('/api/profile/update', { badges: [{ id: 'craft_master', date: '2026-02-01' }, 'first_correct', 'streak_5', 'mp_round_win'] }, A.pt);
+  const bd = await ap('/api/profile/update', { advV: 2, badges: [{ id: 'craft_master', date: '2026-02-01' }, 'first_correct', 'streak_5', 'mp_round_win'] }, A.pt);
   assert.strictEqual(bd.status, 200);
   assert.strictEqual((await ap('/api/profile/update', { title: 'baumeister' }, A.pt)).body.me.title, 'baumeister');
   for (const bad of [['craft_master', 'first_correct', 'streak_5', 'mp_round_win'], ['fremd'], ['first_correct', 'first_correct'], 'x']) assert.strictEqual((await ap('/api/profile/update', { showcase: bad }, A.pt)).body.error, 'showcase');
@@ -62,7 +62,7 @@ test('Katalog, Titel, Banner, Rahmen: nur freigeschaltete waehlbar, Vitrine nur 
   let v = await get('/api/profile/view?pid=' + A.pid, B.pt); assert.ok(!('showcase' in v.body.profile) && !('awards' in v.body.profile));
   await ap('/api/profile/update', { visibility: { badges: 'friends' } }, A.pt);
   v = await get('/api/profile/view?pid=' + A.pid, B.pt); assert.strictEqual(v.body.profile.showcase.length, 2); assert.strictEqual(v.body.profile.title, 'baumeister');
-  const rm = await ap('/api/profile/update', { badges: ['first_correct'] }, A.pt);
+  const rm = await ap('/api/profile/update', { advV: 2, badges: ['first_correct'] }, A.pt);
   assert.deepStrictEqual(rm.body.me.showcase, []);
   // feed-Sichtbarkeit: nur private/friends
   assert.strictEqual((await ap('/api/profile/update', { visibility: { feed: 'public' } }, A.pt)).status, 400);
