@@ -1605,5 +1605,14 @@
  "Lernstand zurücksetzen": "Öğrenme durumunu sıfırla",
  "Wissenslücken und Wochenrückblick zurücksetzen? Abzeichen bleiben.": "Eksik konular ve haftalık özet sıfırlansın mı? Rozetler kalır.",
  "Vorlesen": "Sesli oku",
- "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Ayarları ve ilerlemeyi tarayıcın saklar, bu gereklidir. Yalnızca “Tümünü kabul et” ile sayfa açılışında Google Firebase ve Spotify oynatıcısı yüklenir, anonim hata raporları ve anonim kullanım sayaçları sunucumuza gönderilebilir. Google ile girişi bu olmadan da kendin başlatabilirsin."
+ "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Ayarları ve ilerlemeyi tarayıcın saklar, bu gereklidir. Yalnızca “Tümünü kabul et” ile sayfa açılışında Google Firebase ve Spotify oynatıcısı yüklenir, anonim hata raporları ve anonim kullanım sayaçları sunucumuza gönderilebilir. Google ile girişi bu olmadan da kendin başlatabilirsin.",
+ "Nur meine Fehler nochmal": "Yalnızca hatalarımı tekrar et",
+ "Übungsrunde ohne Wertung": "Puansız alıştırma turu",
+ "Übungsrunde": "Alıştırma turu",
+ "Übungsrunde beendet": "Alıştırma turu bitti",
+ "richtig, ohne Wertung": "doğru, puansız",
+ "Weiter spielen": "Oynamaya devam et",
+ "Noch {n} Punkte bis zu einer neuen Bestmarke": "Yeni rekor için {n} puan kaldı",
+ "Noch {n} bis zu einer neuen Bestmarke": "Yeni rekor için {n} kaldı",
+ "Noch {n} bis zu einer neuen Bestserie": "Yeni en iyi seri için {n} kaldı"
 }

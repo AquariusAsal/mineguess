@@ -1,5 +1,5 @@
 /* MineGuess Rundenuebersicht: Liste aller Fragen des laufenden Solo-Laufs (Frage, deine Antwort, richtig, Punkte/MMR) mit "Frage melden".
-   MGRounds.add({id, q, format, mode, answer, guesses[], correct, pts, mmr?}) · reset() · open() · count().
+   MGRounds.add({id, q, format, mode, answer, guesses[], correct, pts, mmr?}) · reset() · open() · count() · wrong().
    Nur im Arbeitsspeicher (wird beim Start eines neuen Laufs geleert, nie gesendet). Melden laeuft ueber MGReport. */
 (function (global) {
   'use strict';
@@ -12,10 +12,11 @@
   function reset() { log = []; syncBtn(); }
   function build() {
     dlg = document.createElement('div'); dlg.id = 'mg-rounds'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'mgro-title');
-    dlg.innerHTML = '<div class="mgro-card"><button type="button" class="mg-close mg-close-abs" id="mgro-x" aria-label="Schließen"></button><h2 id="mgro-title">Rundenübersicht</h2><p class="mgro-sum" id="mgro-sum"></p><ol class="mgro-list" id="mgro-list"></ol><button type="button" class="btn" id="mgro-close">Schließen</button></div>';
+    dlg.innerHTML = '<div class="mgro-card"><button type="button" class="mg-close mg-close-abs" id="mgro-x" aria-label="Schließen"></button><h2 id="mgro-title">Rundenübersicht</h2><p class="mgro-sum" id="mgro-sum"></p><ol class="mgro-list" id="mgro-list"></ol><button type="button" class="btn btn-primary mg-practice-btn" id="mgro-practice" hidden>Nur meine Fehler nochmal</button><button type="button" class="btn" id="mgro-close">Schließen</button></div>';
     document.body.appendChild(dlg);
     dlg.querySelector('#mgro-x').addEventListener('click', close);
     dlg.querySelector('#mgro-close').addEventListener('click', close);
+    dlg.querySelector('#mgro-practice').addEventListener('click', function () { close(); global.MGPractice.start(); });
     dlg.addEventListener('click', function (e) {
       if (e.target === dlg) { close(); return; }
       var b = e.target.closest('.mgro-rep'); if (!b) return;
@@ -46,8 +47,9 @@
         '<p class="mgro-q">' + esc(e.q) + '</p><p class="mgro-a"><span>Deine Antwort: ' + esc((e.guesses && e.guesses.length) ? e.guesses.join(', ') : 'keine') + '</span><span>Richtig: ' + ((global.MGIcon && MGIcon.imgFor) ? MGIcon.imgFor(e.answer, 20) : '') + '<b>' + esc(e.answer) + '</b></span></p>' +
         (e.id ? '<button type="button" class="btn btn-ghost mgro-rep" data-i="' + i + '" aria-label="Frage ' + (i + 1) + ' melden">Frage melden</button>' : '') + '</li>';
     }).join('');
+    dlg.querySelector('#mgro-practice').hidden = !(global.MGPractice && global.MGPractice.inDialog());
     dlg.classList.add('open'); dlg.querySelector('#mgro-close').focus();
   }
   function close() { if (!dlg) return; dlg.classList.remove('open'); if (last && last.focus) try { last.focus(); } catch (e) {} }
-  global.MGRounds = { add: add, reset: reset, open: open, count: function () { return log.length; } };
+  global.MGRounds = { add: add, reset: reset, open: open, count: function () { return log.length; }, wrong: function () { return log.filter(function (e) { return !e.correct; }); } };
 })(window);

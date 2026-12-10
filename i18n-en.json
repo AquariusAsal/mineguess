@@ -1603,5 +1603,14 @@
  "Lernstand zurücksetzen": "Reset progress",
  "Wissenslücken und Wochenrückblick zurücksetzen? Abzeichen bleiben.": "Reset knowledge gaps and weekly review? Badges are kept.",
  "Vorlesen": "Read aloud",
- "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Your browser stores settings and progress, which is necessary. Only with “Accept all” are Google Firebase (on page load) and the Spotify player loaded, and anonymous error reports and anonymous usage counters may be sent to our server. You can still start the Google sign-in yourself without this."
+ "Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.": "Your browser stores settings and progress, which is necessary. Only with “Accept all” are Google Firebase (on page load) and the Spotify player loaded, and anonymous error reports and anonymous usage counters may be sent to our server. You can still start the Google sign-in yourself without this.",
+ "Nur meine Fehler nochmal": "Retry only my mistakes",
+ "Übungsrunde ohne Wertung": "Practice round, not rated",
+ "Übungsrunde": "Practice round",
+ "Übungsrunde beendet": "Practice round finished",
+ "richtig, ohne Wertung": "correct, not rated",
+ "Weiter spielen": "Keep playing",
+ "Noch {n} Punkte bis zu einer neuen Bestmarke": "{n} more points for a new best mark",
+ "Noch {n} bis zu einer neuen Bestmarke": "{n} more for a new best mark",
+ "Noch {n} bis zu einer neuen Bestserie": "{n} more for a new best streak"
 }

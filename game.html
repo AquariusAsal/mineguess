@@ -823,7 +823,13 @@ main {
   letter-spacing: 0.06em;
   margin-top: 2px;
 }
-.ce-btns { display: flex; gap: 8px; width: 100%; }
+.ce-btns { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.ce-btns > button { min-width: 140px; }
+.mg-practice-btn[hidden] { display: none !important; }
+.mg-goal { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 0; text-align: center; }
+.mg-goal:empty { display: none; }
+/* hohe Endkarten bleiben auf kleinen Bildschirmen erreichbar */
+#comp-end, #blitz-end, #daily-end { overflow-y: auto; justify-content: safe center !important; align-items: safe center !important; }
 .btn-ce-lb {
   flex: 1;
   background: transparent;
@@ -1351,6 +1357,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script src="mg-presence.js"></script>
 <script src="mg-share.js"></script>
 <script src="mg-report.js"></script>
+<script src="mg-after.js"></script>
 <script src="mg-rounds.js"></script>
 <script src="mg-social.js"></script>
 <script src="mg-social2.js"></script>
@@ -1515,6 +1522,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
       <div class="ce-speed-bonus" id="ce-speed-bonus"></div>
     </div>
     <div id="ce-pb-banner" class="ce-pb-banner" style="display:none">Neuer persönlicher Rekord</div>
+    <p class="mg-goal" id="ce-goal"></p>
     <div class="ce-stats">
       <div class="ce-stat"><span class="v" id="ce-correct">0</span><span class="l">RICHTIG</span></div>
       <div class="ce-stat"><span class="v" id="ce-total">10</span><span class="l">FRAGEN</span></div>
@@ -1523,6 +1531,8 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <div id="ce-lb-note" style="font-size:0.8rem;color:var(--muted)">Punkte werden ins Rankliste eingetragen…</div>
     <div class="ce-btns">
       <button class="btn-ce-lb" onclick="showLeaderboard()">Rankliste</button>
+      <button type="button" class="btn-ce-home" id="ce-share">Ergebnis teilen</button>
+      <button type="button" class="btn-ce-home mg-practice-btn" onclick="startPractice()" hidden>Nur meine Fehler nochmal</button>
       <button class="btn-ce-home" onclick="MGRounds.open()" style="background:var(--bg2);color:var(--text)">Rundenübersicht</button>
       <button class="btn-ce-home" onclick="location.reload()">Neu starten</button>
     </div>
@@ -1537,14 +1547,16 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <div class="blitz-big" id="blitz-score">0</div>
     <div class="blitz-sub">PUNKTE</div>
     <div id="blitz-pb" class="blitz-pb">Neuer Rekord</div>
+    <p class="mg-goal" id="blitz-goal"></p>
     <div class="blitz-stats">
       <div class="blitz-stat"><span class="v" id="blitz-correct">0</span><span class="l">RICHTIG</span></div>
       <div class="blitz-stat"><span class="v" id="blitz-answered">0</span><span class="l">BEANTWORTET</span></div>
       <div class="blitz-stat"><span class="v" id="blitz-pct">0%</span><span class="l">QUOTE</span></div>
     </div>
-    <div style="display:flex;gap:10px;margin-top:4px;width:100%">
+    <div class="ce-btns" style="margin-top:4px">
       <button class="btn-ce-lb" onclick="showLeaderboard()" style="flex:1">Rankliste</button>
       <button type="button" class="btn-ce-home" id="blitz-share" onclick="shareBlitz()" style="flex:1">Ergebnis teilen</button>
+      <button type="button" class="btn-ce-home mg-practice-btn" onclick="startPractice()" hidden>Nur meine Fehler nochmal</button>
       <button class="btn-ce-home" onclick="MGRounds.open()" style="flex:1;background:var(--bg2);color:var(--text)">Rundenübersicht</button>
       <button class="btn-ce-home" onclick="location.reload()" style="flex:1">Nochmal</button>
     </div>
@@ -1567,9 +1579,11 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     </div>
     <div class="daily-calendar" id="daily-calendar"></div>
     <div class="daily-next">Nächste Challenge in: <span id="daily-countdown-txt">--:--:--</span></div>
-    <button type="button" class="btn-ce-home" id="daily-share" onclick="shareDaily()" style="width:100%;margin-top:4px">Ergebnis teilen</button>
-    <button class="btn-ce-home" onclick="MGRounds.open()" style="width:100%;margin-top:4px;background:var(--bg2);color:var(--text)">Rundenübersicht</button>
-    <button class="btn-ce-home" onclick="location.reload()" style="width:100%;margin-top:4px">Zurück</button>
+    <button type="button" class="btn-ce-home" id="daily-more" onclick="keepPlaying()" style="width:100%;margin-top:4px">Weiter spielen</button>
+    <button type="button" class="btn-ce-home mg-practice-btn" onclick="startPractice()" style="width:100%;background:var(--bg2);color:var(--text)" hidden>Nur meine Fehler nochmal</button>
+    <div class="ce-btns"><button type="button" class="btn-ce-home" id="daily-share" onclick="shareDaily()" style="background:var(--bg2);color:var(--text)">Ergebnis teilen</button>
+    <button class="btn-ce-home" onclick="MGRounds.open()" style="background:var(--bg2);color:var(--text)">Rundenübersicht</button></div>
+    <button class="btn-ce-home" onclick="location.reload()" style="width:100%;background:var(--bg2);color:var(--text)">Zurück</button>
   </div>
 </div>
 
@@ -1653,6 +1667,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 
   <div id="ch-bar" class="hc-bar" hidden>
     <span class="hc-label ch-label">Herausforderung</span><span>Frage <b id="ch-n">1</b> / 10</span><span>Code <b id="ch-seed"></b></span>
+  </div>
+  <div id="pr-bar" class="hc-bar" hidden>
+    <span class="hc-label ch-label">Übungsrunde ohne Wertung</span><span>Frage <b id="pr-n">1</b> / <b id="pr-total">1</b></span>
   </div>
   <div id="hc-bar" class="hc-bar" hidden>
     <span class="hc-label">Hardcore</span>
@@ -2007,11 +2024,12 @@ function addNumHelp(area, inp) {
   area.appendChild(box);
 }
 let _buildActive = false, _buildFb = null, hcState = null, hcVariant = 'guess', hcLast = null;
-function matrixModeName() { return gameMode === 'competition' ? 'ranked' : (gameMode === 'endless' && typeof soloSelectedCats !== 'undefined' && soloSelectedCats.size > 0 ? 'categories' : gameMode); }
+function matrixModeName() { return gameMode === 'competition' ? 'ranked' : (gameMode === 'endless' && typeof soloSelectedCats !== 'undefined' && soloSelectedCats.size > 0 ? 'categories' : (gameMode === 'practice' ? 'endless' : gameMode)); }
 function decideBuild(pm) {
   if (gameMode === 'hardcore') return hcVariant === 'build';
   if (gameMode === 'competition') return !!(question && question.mode === 'build');   // Ranked: nur wenn der Server eine Bau-Aufgabe liefert
   if (gameMode === 'blitz') return false;                                              // Blitz baut nie
+  if (gameMode === 'practice') return practiceBuild.has(Number(question.id));          // Uebung: so wie beim Fehler gestellt
   try { return window.MGModes ? MGModes.craftVariant(question, matrixModeName(), pm, Math.random) === 'build' : false; } catch (e) { return false; }
 }
 async function submitBuild(grid) {
@@ -2128,6 +2146,7 @@ function showResult(won, ptsThisQuestion, speedBonus) {
     }
   }
 
+  if (gameMode === 'practice' && currentIndex >= questionOrder.length) { document.getElementById('next-countdown').textContent = ''; nextTimeout = setTimeout(showPracticeEnd, 2400); return; }
   if (gameMode === 'challenge' && chState) {
     chState.results.push({ correct: !!won, attempts: attempts, ms: Date.now() - (chState.qStart || Date.now()) });
     if (chState.i >= chState.qs.length) { document.getElementById('next-countdown').textContent = 'Herausforderung geschafft!'; setTimeout(showChallengeEnd, 2400); return; }
@@ -2142,11 +2161,51 @@ function showResult(won, ptsThisQuestion, speedBonus) {
   const cd = document.getElementById('next-countdown');
   cd.innerHTML = `Nächste Frage in <strong>${secs}</strong>…`;
   clearTimeout(nextTimeout);
-  const cdInterval = setInterval(() => {
+  clearInterval(nextIv);
+  const cdInterval = nextIv = setInterval(() => {
     secs--;
     if (secs <= 0) { clearInterval(cdInterval); cd.innerHTML = ''; loadNextQuestion(); }
     else cd.innerHTML = `Nächste Frage in <strong>${secs}</strong>…`;
   }, 1000);
+}
+
+// ── Uebungsrunde (nur die Fehler der Runde, ohne Wertung) und Rundenende ──────
+let practiceBuild = new Set(), nextIv = null;
+function practiceList() { return window.MGRounds ? MGAfter.mistakes(MGRounds.wrong(), allQuestions) : []; }
+function syncPracticeBtns() { const n = practiceList().length; document.querySelectorAll('.mg-practice-btn').forEach(b => { b.hidden = !n; }); }
+function closeEndScreens() {
+  clearTimeout(nextTimeout); clearInterval(nextIv); clearInterval(timerInterval);
+  finished = true;
+  document.getElementById('comp-end').classList.add('hidden');
+  ['blitz-end', 'daily-end'].forEach(id => document.getElementById(id).classList.remove('show'));
+  ['hc-end', 'ch-end', 'pr-end'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  document.getElementById('result-panel').classList.remove('show');
+  document.getElementById('next-countdown').textContent = '';
+}
+function startPractice() {
+  const list = practiceList();
+  if (!list.length) return;
+  closeEndScreens();
+  questionOrder = list.map(x => x.index); currentIndex = 0;
+  practiceBuild = new Set(list.filter(x => x.build).map(x => x.id));
+  actualStartMode('practice');
+}
+function keepPlaying() { closeEndScreens(); playNow(); }
+// Nur dort in der Rundenuebersicht anbieten, wo es keinen eigenen Endbildschirm gibt
+window.MGPractice = { inDialog: () => ['endless', 'crafting', 'tf'].includes(gameMode) && practiceList().length > 0, start: () => startPractice() };
+function showPracticeEnd() {
+  if (gameMode !== 'practice' || document.getElementById('pr-end')) return;
+  const total = MGRounds.count(), right = total - MGRounds.wrong().length;
+  const d = document.createElement('div'); d.id = 'pr-end'; d.className = 'hc-end'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'pr-end-t');
+  d.innerHTML = '<div class="hc-end-card"><h2 id="pr-end-t">Übungsrunde beendet</h2><div class="hc-end-n">' + right + '/' + total + '</div><p>richtig, ohne Wertung</p>' +
+    '<div class="hc-end-btns"><button type="button" class="btn btn-primary" id="pr-play">Weiter spielen</button><button type="button" class="btn mg-practice-btn" id="pr-again">Nur meine Fehler nochmal</button><button type="button" class="btn" id="pr-rounds">Rundenübersicht</button><button type="button" class="btn btn-ghost" id="pr-menu">Zum Menü</button></div></div>';
+  document.body.appendChild(d);
+  document.getElementById('pr-play').addEventListener('click', keepPlaying);
+  document.getElementById('pr-again').addEventListener('click', startPractice);
+  document.getElementById('pr-rounds').addEventListener('click', () => MGRounds.open());
+  document.getElementById('pr-menu').addEventListener('click', () => location.reload());
+  syncPracticeBtns();
+  document.getElementById('pr-play').focus();
 }
 
 // ── Share result ──────────────────────────────────────────────────────────────
@@ -2199,16 +2258,16 @@ function startTimer() {
           markDot(attempts - 1, 'failed');
           finished = true;
           state.done = true; state.won = false;
-          saveTodayState(state);
+          if (gameMode !== 'practice') saveTodayState(state);
           if (gameMode === 'competition') { stopCompSpeedTimer(); compStreak = 0; updateStreakBadge(); }
-          if (!isGuest) { const stats = getStats(); stats.played++; stats.streak = 0; saveStats(stats); saveCloudStats(); updateStatsDisplay(); }
+          if (!isGuest && gameMode !== 'practice') { const stats = getStats(); stats.played++; stats.streak = 0; saveStats(stats); saveCloudStats(); updateStatsDisplay(); }
           recordCatStat(question ? question.category : null, false);
           playSound('wrong');
           if (gameMode === 'competition') await rankedAnswered(false);
     showResult(false, questionPoints);
     rankedNote();
         } else {
-          saveTodayState(state);
+          if (gameMode !== 'practice') saveTodayState(state);
           showToast('Zeit abgelaufen! Nächster Versuch…');
           startTimer(); // restart for next attempt
         }
@@ -2364,7 +2423,7 @@ async function submitGuess() {
     finished = true;
     stopTimer();
     if (gameMode === 'competition') compCorrect++;
-    if (!isGuest) { const s=getStats(); s.played++; const yd=localStorage.getItem('mg_today_'+getYesterdayKey()); const ydS=yd?JSON.parse(yd):null; s.streak=(ydS&&ydS.done)?s.streak+1:1; s.best=Math.max(s.best,s.streak); saveStats(s); saveCloudStats(); updateStatsDisplay(); }
+    if (!isGuest && gameMode !== 'practice') { const s=getStats(); s.played++; const yd=localStorage.getItem('mg_today_'+getYesterdayKey()); const ydS=yd?JSON.parse(yd):null; s.streak=(ydS&&ydS.done)?s.streak+1:1; s.best=Math.max(s.best,s.streak); saveStats(s); saveCloudStats(); updateStatsDisplay(); }
     recordCatStat(question.category, true);
     if (gameMode === 'competition') await rankedAnswered(true);
     showResult(true, Math.max(0, questionPoints), speedBonus);
@@ -2380,7 +2439,7 @@ async function submitGuess() {
     finished = true;
     stopTimer();
     if (gameMode === 'competition') { stopCompSpeedTimer(); compStreak = 0; updateStreakBadge(); }
-    if (!isGuest) { const s=getStats(); s.played++; s.streak=0; saveStats(s); saveCloudStats(); updateStatsDisplay(); }
+    if (!isGuest && gameMode !== 'practice') { const s=getStats(); s.played++; s.streak=0; saveStats(s); saveCloudStats(); updateStatsDisplay(); }
     recordCatStat(question ? question.category : null, false);
     playSound('wrong');
     if (gameMode === 'competition') await rankedAnswered(false);
@@ -2537,6 +2596,11 @@ async function loadNextQuestion() {
     question = allQuestions[questionOrder[currentIndex % questionOrder.length]];
     currentIndex++;
     blitzAnswered = currentIndex;
+  } else if (gameMode === 'practice') {
+    if (currentIndex >= questionOrder.length) { showPracticeEnd(); return; }
+    question = allQuestions[questionOrder[currentIndex]];
+    currentIndex++;
+    document.getElementById('pr-n').textContent = currentIndex;
   } else if (gameMode === 'daily') {
     if (dailyIndex >= DAILY_TOTAL) { showDailyEnd(); return; }
     question = allQuestions[dailyOrder[dailyIndex]];
@@ -2561,7 +2625,7 @@ async function loadNextQuestion() {
   finished = false;
   question.__bm = undefined;
   // Wahr oder Mythos immer, in Ranked jede Zweierwahl: ein Versuch (sonst waere die zweite Option immer richtig; der Server wertet genauso)
-  if (question.fmt === 'tf' || (gameMode === 'competition' && Array.isArray(question.choices) && question.choices.length === 2)) MAX_ATTEMPTS = 1;
+  if (question.fmt === 'tf' || ((gameMode === 'competition' || gameMode === 'practice') && Array.isArray(question.choices) && question.choices.length === 2)) MAX_ATTEMPTS = 1;
   else if (gameMode !== 'hardcore') MAX_ATTEMPTS = 3;
   window.__roundGuesses = [];
   seenAdd(question.id);
@@ -2606,7 +2670,7 @@ async function loadNextQuestion() {
 }
 
 // ── Share button ──────────────────────────────────────────────────────────────
-const SHARE_MODE = { endless: 'Endlosmodus', blitz: 'Blitz-Modus', crafting: 'Crafting-Rätsel', daily: 'Tägliche Challenge', competition: 'Ranked', tf: 'Wahr oder Mythos', hardcore: 'Hardcore' };
+const SHARE_MODE = { endless: 'Endlosmodus', blitz: 'Blitz-Modus', crafting: 'Crafting-Rätsel', daily: 'Tägliche Challenge', competition: 'Ranked', tf: 'Wahr oder Mythos', hardcore: 'Hardcore', practice: 'Übungsrunde' };
 document.getElementById('btn-share').addEventListener('click', () => {
   const squares = [...document.querySelectorAll('.attempt-dot')].map(d => d.classList.contains('correct') ? '■' : d.classList.contains('failed') || d.classList.contains('used') ? '□' : '·').join('');
   const won = document.getElementById('result-title').classList.contains('correct-title');
@@ -2997,6 +3061,9 @@ function showBlitzEnd() {
     if (pb) pb.style.display = 'block';
     playSound('pb');
   }
+  const toGo = blitzTotal === BLITZ_DURATION ? MGAfter.toBeat(prev, blitzScore) : 0;
+  document.getElementById('blitz-goal').textContent = toGo ? 'Noch ' + toGo + ' Punkte bis zu einer neuen Bestmarke' : '';
+  syncPracticeBtns();
   _trackBlitzGame();
   document.getElementById('blitz-end').classList.add('show');
   checkAchievements();
@@ -3092,7 +3159,7 @@ function showChallengeEnd() {
     '<div class="hc-end-n">' + sum.correct + '/' + sum.n + '</div><p class="hc-end-meta">' + sum.points.toLocaleString('de-DE') + ' Punkte · beste Serie ' + sum.bestStreak + (sum.seconds ? ' · ' + sum.seconds + ' s' : '') + (sum.rank ? ' · ' + sum.rank.label : '') + '</p>' +
     '<p class="hc-end-meta">Code ' + sum.seed + '. Geteilt werden nur Zahlen und Quadrate, keine Fragen oder Antworten.</p>' +
     '<div class="hc-end-btns"><button type="button" class="btn btn-primary" id="ch-share">Teilen</button><button type="button" class="btn" id="ch-copy">Text kopieren</button><button type="button" class="btn" id="ch-link">Link kopieren</button></div>' +
-    '<div class="hc-end-btns"><button type="button" class="btn" id="ch-rounds">Rundenübersicht</button><button type="button" class="btn" id="ch-new">Neue Herausforderung</button><button type="button" class="btn btn-ghost" id="ch-menu">Zum Menü</button></div><p class="hc-end-meta" id="ch-msg" role="status" aria-live="polite"></p></div>';
+    '<div class="hc-end-btns"><button type="button" class="btn mg-practice-btn" id="ch-practice">Nur meine Fehler nochmal</button><button type="button" class="btn" id="ch-rounds">Rundenübersicht</button><button type="button" class="btn" id="ch-new">Neue Herausforderung</button><button type="button" class="btn btn-ghost" id="ch-menu">Zum Menü</button></div><p class="hc-end-meta" id="ch-msg" role="status" aria-live="polite"></p></div>';
   document.body.appendChild(d);
   const say = t => { document.getElementById('ch-msg').textContent = t; };
   if (chState.duelId) {
@@ -3110,6 +3177,8 @@ function showChallengeEnd() {
   document.getElementById('ch-link').addEventListener('click', () => copy(url, 'Link kopiert.'));
   document.getElementById('ch-new').addEventListener('click', () => { d.remove(); document.getElementById('result-panel').classList.remove('show'); playChallenge(); });
   document.getElementById('ch-rounds').addEventListener('click', () => MGRounds.open());
+  document.getElementById('ch-practice').addEventListener('click', startPractice);
+  syncPracticeBtns();
   document.getElementById('ch-menu').addEventListener('click', () => { location.href = location.pathname; });
   (navigator.share ? sh : document.getElementById('ch-copy')).focus();
 }
@@ -3143,12 +3212,16 @@ function showHardcoreEnd() {
   d.innerHTML = '<div class="hc-end-card"><img class="hc-end-heart" src="assets/mc/gui/heart_container_hardcore.png" alt="" width="72" height="72">' +
     '<h2 id="hc-end-t">Das war dein Lauf</h2><div class="hc-end-n">' + sm.streak + '</div><p>richtig in Folge</p>' +
     '<p class="hc-end-best">' + (nb ? 'Neue Bestmarke!' : 'Bestmarke: ' + Math.max(prev, sm.streak)) + '</p>' +
+    '<p class="mg-goal">' + (MGAfter.toBeat(prev, sm.streak) ? 'Noch ' + MGAfter.toBeat(prev, sm.streak) + ' bis zu einer neuen Bestmarke' : '') + '</p>' +
     '<p class="hc-end-meta">' + sm.answered + ' Fragen gespielt' + (fmt ? ' · ' + fmt : '') + '</p>' +
-    '<div class="hc-end-btns"><button type="button" class="btn" id="hc-rounds">Rundenübersicht</button><button type="button" class="btn btn-primary" id="hc-again">Nochmal</button><button type="button" class="btn" id="hc-menu">Zum Menü</button></div></div>';
+    '<div class="hc-end-btns"><button type="button" class="btn" id="hc-share">Ergebnis teilen</button><button type="button" class="btn mg-practice-btn" id="hc-practice">Nur meine Fehler nochmal</button><button type="button" class="btn" id="hc-rounds">Rundenübersicht</button><button type="button" class="btn btn-primary" id="hc-again">Nochmal</button><button type="button" class="btn" id="hc-menu">Zum Menü</button></div></div>';
   document.body.appendChild(d);
   document.getElementById('hc-again').addEventListener('click', () => { d.remove(); document.getElementById('result-panel').classList.remove('show'); actualStartMode('hardcore'); });
   document.getElementById('hc-menu').addEventListener('click', () => location.reload());
   document.getElementById('hc-rounds').addEventListener('click', () => MGRounds.open());
+  document.getElementById('hc-share').addEventListener('click', () => MGShare.result('Hardcore', [MGI18n.t('Serie') + ': ' + sm.streak]));
+  document.getElementById('hc-practice').addEventListener('click', startPractice);
+  syncPracticeBtns();
   document.getElementById('hc-again').focus();
 }
 function showDailyEnd() {
@@ -3163,6 +3236,7 @@ function showDailyEnd() {
   document.getElementById('daily-pct-num').textContent = pct + '%';
   buildDailyCalendar();
   startDailyCountdown();
+  syncPracticeBtns();
   document.getElementById('daily-end').classList.add('show');
   checkAchievements();
   if (streak >= 7) playSound('pb');
@@ -3585,10 +3659,15 @@ function showCompEnd(score, correct, total) {
   const spEl = document.getElementById('ce-speed-bonus');
   if (spEl) spEl.textContent = compSpeedBonus > 0 ? 'Speed-Bonus gesamt: +' + compSpeedBonus.toLocaleString() + ' Pkt.' : '';
 
-  // Personal best
-  const prev = null;
+  // Rekord nur gegenueber der bisherigen Bestmarke dieses Geraets
+  const prevBest = parseInt(localStorage.getItem('mg_ranked_best'), 10) || 0;
   const pbEl = document.getElementById('ce-pb-banner');
-  if (pbEl && score > 0 && (!prev || score > (prev.bestScore || 0))) pbEl.style.display = '';
+  if (pbEl) pbEl.style.display = MGAfter.isRecord(prevBest, score) ? '' : 'none';
+  if (score > prevBest) { try { localStorage.setItem('mg_ranked_best', String(score)); } catch (e) {} }
+  const rank = MGRanked.rankInfo(rankedEnsure().mmr);
+  document.getElementById('ce-goal').textContent = MGAfter.rankGoal(rank);
+  document.getElementById('ce-share').onclick = () => MGShare.result('Ranked', [correct + '/' + total, MGI18n.t('Punkte') + ': ' + score, rank.label]);
+  syncPracticeBtns();
 
   document.getElementById('comp-end').classList.remove('hidden');
 
@@ -3752,7 +3831,7 @@ function actualStartMode(mode) {
   gameMode       = mode;
   if (window.MGRounds) MGRounds.reset();
   MAX_ATTEMPTS   = 3;
-  { const _hb = document.getElementById('hc-bar'); if (_hb) _hb.hidden = (mode !== 'hardcore'); const _cb = document.getElementById('ch-bar'); if (_cb) _cb.hidden = (mode !== 'challenge'); }
+  { document.getElementById('pr-bar').hidden = (mode !== 'practice'); if (mode === 'practice') { document.getElementById('pr-n').textContent = '1'; document.getElementById('pr-total').textContent = questionOrder.length; } const _hb = document.getElementById('hc-bar'); if (_hb) _hb.hidden = (mode !== 'hardcore'); const _cb = document.getElementById('ch-bar'); if (_cb) _cb.hidden = (mode !== 'challenge'); }
   if (mode === 'hardcore') { hcState = MGModes.hardcore.newState(); hcVariant = 'guess'; }
   sessionPoints  = 0;
   questionPoints = 0;
@@ -3955,7 +4034,7 @@ function getCatStats() {
 function saveCatStats(s) { localStorage.setItem('mg_cat_stats', JSON.stringify(s)); }
 
 function recordCatStat(cat, correct) {
-  if (!cat) return;
+  if (!cat || gameMode === 'practice') return;
   const s = getCatStats();
   if (!s[cat]) s[cat] = { c: 0, t: 0 };
   s[cat].t++;
@@ -3997,7 +4076,7 @@ function reportFormat() {
   return q.type === 'number' ? 'number' : 'entity';
 }
 window.MGReportContext = function () {
-  const m = (typeof gameMode === 'string') ? (gameMode === 'competition' ? 'ranked' : (gameMode === 'endless' && typeof soloSelectedCats !== 'undefined' && soloSelectedCats.size > 0 ? 'categories' : gameMode)) : 'other';
+  const m = (typeof gameMode === 'string') ? (gameMode === 'competition' ? 'ranked' : (gameMode === 'endless' && typeof soloSelectedCats !== 'undefined' && soloSelectedCats.size > 0 ? 'categories' : (gameMode === 'practice' ? 'endless' : gameMode))) : 'other';
   const gs = document.getElementById('game-wrapper'), inGame = gs && gs.offsetParent !== null && question && !document.getElementById('mode-screen').offsetParent;
   return inGame ? { mode: m, format: reportFormat(), questionId: Number(question.id) || 0, round: sessTotal + 1 } : { mode: 'menu' };
 };

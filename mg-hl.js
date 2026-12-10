@@ -132,10 +132,12 @@
     var e = root.querySelector('#hl-end'), nb = st.s.best > st.prevBest;
     e.innerHTML = '<div class="hl-end-card"><h2 id="hl-end-t">Alle Herzen verloren</h2><div class="hl-end-n">' + st.s.best + '</div><p>beste Serie in dieser Runde</p>' +
       '<p class="hl-end-best">' + (nb ? 'Neue Bestserie!' : 'Bestserie: ' + st.best) + '</p>' +
-      '<div class="hl-end-btns"><button type="button" class="btn btn-primary" id="hl-again">Nochmal</button><button type="button" class="btn" id="hl-menu">Zum Menü</button></div></div>';
+      '<p class="mg-goal">' + (global.MGAfter && MGAfter.toBeat(st.prevBest, st.s.best) ? 'Noch ' + MGAfter.toBeat(st.prevBest, st.s.best) + ' bis zu einer neuen Bestserie' : '') + '</p>' +
+      '<div class="hl-end-btns"><button type="button" class="btn btn-primary" id="hl-again">Nochmal</button><button type="button" class="btn" id="hl-share">Ergebnis teilen</button><button type="button" class="btn" id="hl-menu">Zum Menü</button></div></div>';
     e.hidden = false;
     e.querySelector('#hl-again').addEventListener('click', function () { e.hidden = true; start(); });
     e.querySelector('#hl-menu').addEventListener('click', close);
+    e.querySelector('#hl-share').addEventListener('click', function () { if (global.MGShare) MGShare.result('Höher oder Tiefer', [(global.MGI18n ? MGI18n.t('Bestserie') : 'Bestserie') + ': ' + st.s.best]); });
     e.querySelector('#hl-again').focus();
   }
   function start() {

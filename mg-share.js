@@ -3,6 +3,7 @@
   'use strict';
   function t(s) { return (global.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
   function link(page, query) { return location.origin + location.pathname.replace(/[^/]*$/, '') + page + (query || ''); }
+  var SITE = 'https://mineguess.com';   // Ergebnisse verweisen immer auf die eigene Adresse
   function toast(msg) { if (typeof global.showToast === 'function') global.showToast(msg, 2500); }
   function copy(text) {
     if (!navigator.clipboard) { toast('Kopieren nicht möglich'); return Promise.resolve('fail'); }
@@ -14,7 +15,7 @@
   }
   function date() { try { return new Date().toLocaleDateString((global.MGI18n && MGI18n.lang) || 'de'); } catch (e) { return ''; } }
   // lines: Ergebniszeilen unter der Kopfzeile "MineGuess · Modus · Datum"
-  function result(mode, lines) { return send(['MineGuess · ' + t(mode) + ' · ' + date()].concat(lines.filter(Boolean), link('game.html')).join('\n')); }
+  function result(mode, lines) { return send(['MineGuess · ' + t(mode) + ' · ' + date()].concat(lines.filter(Boolean), SITE).join('\n')); }
   // "x % haben das gewusst": erst nach der Aufloesung aufrufen. Zu wenige Antworten oder Fehler = keine Anzeige.
   function knew(after, id) {
     if (!after || !after.parentNode) return;
