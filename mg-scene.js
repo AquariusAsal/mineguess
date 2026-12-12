@@ -483,12 +483,15 @@
 
   // ── Ich-Ansicht: Minecraft-Umgebung. Gelaende mit sanftem Relief, Himmelskuppel mit Sonne/Fernblick, ziehende Wolken, Baeume, Pflanzen,
   // Wasser/Eis, weiche Bodenschatten, Schneefall. Alles zu wenigen Meshes verschmolzen; Qualitaet hoch/mittel/niedrig (mg_fpv_gfx, "auto" senkt bei niedriger FPS).
-  // Eigene Fotos: assets/env/bg-<biom>.jpg ablegen und tools/gen-sw-assets.js ausfuehren (schreibt assets/env/photos.json). horizon = Hoehe des Horizonts im Bild (0 oben, 1 unten).
+  // Fotos je Biom: assets/env/bg-<biom>.jpg ablegen und tools/gen-sw-assets.js ausfuehren (schreibt assets/env/photos.json). horizon = Hoehe des Horizonts im Bild (0 oben, 1 unten).
+  // tags = Stellen im Foto (Anteil x, y der Unterkante), an denen das Namensschild ueber einem Mob steht.
   var BIOMES = {
-    plains: { bg: 'bg-shader', photo: 'bg-plains', horizon: 0.5, ground: 'grass_block_top', gt: [0.55, 0.82, 0.33], trees: ['oak', 'birch'], n: 1, hill: 13, grass: 1, grassTint: [0.54, 0.82, 0.3], flowers: ['dandelion', 'poppy', 'oxeye_daisy', 'cornflower'], flowerN: 1, water: 'water', sky: [[0.3, 0.52, 0.9], [0.74, 0.86, 0.98]], clouds: 1 },
-    forest: { bg: 'bg-shader', photo: 'bg-forest', horizon: 0.5, ground: 'grass_block_top', gt: [0.4, 0.66, 0.26], trees: ['oak', 'birch', 'darkoak', 'oak'], n: 3, hill: 15, grass: 1, grassTint: [0.42, 0.68, 0.25], fern: 1, flowers: ['red_mushroom', 'brown_mushroom', 'lily_of_the_valley', 'poppy'], flowerN: 0.6, water: 'water', sky: [[0.28, 0.48, 0.84], [0.68, 0.82, 0.95]], clouds: 1 },
-    desert: { bg: null, photo: 'bg-desert', horizon: 0.5, ground: 'sand', gt: [1, 0.95, 0.8], trees: ['cactus'], n: 1.6, hill: 22, dune: true, grass: 0, dead: 1, rocks: 'sandstone', water: null, sky: [[0.3, 0.56, 0.93], [0.97, 0.87, 0.68]], clouds: 0.25, far: [{ c: [0.86, 0.66, 0.47], h: 0.085, mesa: true }, { c: [0.9, 0.74, 0.5], h: 0.045 }] },
-    snow: { bg: null, photo: 'bg-snow', horizon: 0.5, ground: 'snow', gt: [0.9, 0.93, 0.99], trees: ['spruce'], n: 2.4, hill: 24, grass: 0.07, grassTint: [0.92, 1, 0.95], dead: 0.25, rocks: 'snow', water: 'ice', snowfall: true, sky: [[0.36, 0.5, 0.74], [0.82, 0.87, 0.94]], clouds: 1.5, far: [{ c: [0.58, 0.68, 0.83], h: 0.2, cap: true }, { c: [0.7, 0.78, 0.89], h: 0.09, cap: true }] }
+    plains: { horizon: 0.5, turn: 5, tags: [[0.592, 0.509]], ground: 'grass_block_top', gt: [0.55, 0.82, 0.33], trees: ['oak', 'birch'], n: 1, hill: 13, grass: 1, grassTint: [0.54, 0.82, 0.3], flowers: ['dandelion', 'poppy', 'oxeye_daisy', 'cornflower'], flowerN: 1, water: 'water', sky: [[0.3, 0.52, 0.9], [0.74, 0.86, 0.98]], clouds: 1 },
+    forest: { horizon: 0.5, turn: 9, tags: [[0.5625, 0.5775]], ground: 'grass_block_top', gt: [0.4, 0.66, 0.26], trees: ['oak', 'birch', 'darkoak', 'oak'], n: 3, hill: 15, grass: 1, grassTint: [0.42, 0.68, 0.25], fern: 1, flowers: ['red_mushroom', 'brown_mushroom', 'lily_of_the_valley', 'poppy'], flowerN: 0.6, water: 'water', sky: [[0.28, 0.48, 0.84], [0.68, 0.82, 0.95]], clouds: 1 },
+    desert: { horizon: 0.54, tags: [[0.33, 0.481]], ground: 'sand', gt: [1, 0.95, 0.8], trees: ['cactus'], n: 1.6, hill: 22, dune: true, grass: 0, dead: 1, rocks: 'sandstone', water: null, sky: [[0.3, 0.56, 0.93], [0.97, 0.87, 0.68]], clouds: 0.25, far: [{ c: [0.86, 0.66, 0.47], h: 0.085, mesa: true }, { c: [0.9, 0.74, 0.5], h: 0.045 }] },
+    snow: { horizon: 0.53, tags: [[0.68, 0.595]], ground: 'snow', gt: [0.9, 0.93, 0.99], trees: ['spruce'], n: 2.4, hill: 24, grass: 0.07, grassTint: [0.92, 1, 0.95], dead: 0.25, rocks: 'snow', water: 'ice', snowfall: true, sky: [[0.36, 0.5, 0.74], [0.82, 0.87, 0.94]], clouds: 1.5, far: [{ c: [0.58, 0.68, 0.83], h: 0.2, cap: true }, { c: [0.7, 0.78, 0.89], h: 0.09, cap: true }] },
+    nether: { horizon: 0.58, tags: [[0.70, 0.517], [0.809, 0.612]], ground: 'crimson_nylium', gt: [0.75, 0.66, 0.66], trees: [], n: 0, hill: 10, grass: 0, rocks: 'netherrack', water: null, noSun: true, sky: [[0.28, 0.03, 0.03], [0.62, 0.14, 0.11]], clouds: 0 },
+    end: { horizon: 0.57, tags: [[0.771, 0.41]], ground: 'end_stone', gt: [1, 0.96, 1.08], trees: [], n: 0, hill: 10, grass: 0, water: null, noSun: true, sky: [[0.01, 0.005, 0.02], [0.03, 0.015, 0.05]], clouds: 0 }
   };
   var LEAF = { oak: [0.5, 0.78, 0.3], birch: [0.66, 0.84, 0.42], darkoak: [0.32, 0.6, 0.22], spruce: [0.46, 0.68, 0.56] };
   var POOL = { x: -120, z: -135, r: 48 };   // Teich bzw. Eisflaeche
@@ -573,12 +576,14 @@
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       // Sonne (eckig wie im Spiel) mit weichem Hof, leicht rechts der Blickrichtung. Die Kuppel ist rund (360 Grad = W, 96 Grad = H),
       // deshalb wird die Hoehe in Grad gerechnet, damit die Sonne quadratisch bleibt.
+      if (!cfg.noSun) {
       var sx = W * 0.56, sy = H * vOf(19), sw = W * 4.2 / 360, sh = H * 4.2 / (90 - ELOW);
       x.save(); x.translate(sx, sy); x.scale(sw, sh);
       var halo = x.createRadialGradient(0, 0, 0, 0, 0, 6); halo.addColorStop(0, 'rgba(255,246,205,0.85)'); halo.addColorStop(0.3, 'rgba(255,236,180,0.28)'); halo.addColorStop(1, 'rgba(255,230,170,0)');
       x.fillStyle = halo; x.fillRect(-6, -6, 12, 12);
       x.fillStyle = '#fff3b8'; x.fillRect(-1, -1, 2, 2); x.fillStyle = '#fffdf0'; x.fillRect(-0.65, -0.65, 1.3, 1.3);
       x.restore();
+      }
       // Fernblick: Bergketten bzw. Tafelberge in Dunstfarbe, nahtlos ueber 360 Grad
       var deg = H / (90 - ELOW), base = H * vOf(0) + 2;
       (cfg.far || []).forEach(function (L, li) {
@@ -631,6 +636,18 @@
       var q = [[x0, y0, z0, u0, 1], [x1, y0, z1, u1, 1], [x1, y1, z1, u1, 0], [x0, y1, z0, u0, 0]];
       [0, 1, 2, 0, 2, 3].forEach(function (t) { out.push(q[t][0], q[t][1], q[t][2], q[t][3], q[t][4], SUN_N[0], SUN_N[1], SUN_N[2]); });
     }
+    return R.buffer(new Float32Array(out), true);
+  }
+  // Namensschilder im Ring: eigene Quads je Kopie, damit die Schrift auch in den gespiegelten Kopien richtig herum steht.
+  // etwas groesser als im Foto, damit die Schrift lesbar bleibt; Position = Unterkante mittig.
+  function tagQuads(R, rad, y1, hgt, fwd, tags, ratio) {
+    var out = [], a0 = fwd - Math.PI / 4, th = hgt * 33 / 864, half = th * ratio / 2 / rad, k;
+    for (k = 0; k < 4; k++) (tags || []).forEach(function (p) {
+      var a = a0 + (k + (k % 2 ? 1 - p[0] : p[0])) * Math.PI / 2, yb = y1 - hgt * p[1];
+      var x0 = Math.sin(a - half) * rad, z0 = -Math.cos(a - half) * rad, x1 = Math.sin(a + half) * rad, z1 = -Math.cos(a + half) * rad;
+      var q = [[x0, yb, z0, 0, 1], [x1, yb, z1, 1, 1], [x1, yb + th, z1, 1, 0], [x0, yb + th, z0, 0, 0]];
+      [0, 1, 2, 0, 2, 3].forEach(function (i) { out.push(q[i][0], q[i][1], q[i][2], q[i][3], q[i][4], SUN_N[0], SUN_N[1], SUN_N[2]); });
+    });
     return R.buffer(new Float32Array(out), true);
   }
   // Bild mit weich auslaufender Oberkante (keine harte Linie zum Himmel); liefert auch die Farben oben und am Horizont
@@ -713,15 +730,18 @@
     if (this.env || !this.R || this.preview) return;
     var R = this.R, self = this, q = this.gfxLevel(), qf = [1, 0.55, 0.22][q];
     var pref = ''; try { pref = localStorage.getItem('mg_fpv_biome') || ''; } catch (x) {}
-    var pool = ['plains', 'forest', 'plains', 'forest', 'snow', 'desert'], name = this.biomeName || (BIOMES[pref] ? pref : '') || pool[Math.floor(Math.random() * pool.length)], cfg = BIOMES[name] || BIOMES.plains;
+    var pool = ['plains', 'forest', 'plains', 'forest', 'snow', 'desert', 'nether', 'end'], name = this.biomeName || (BIOMES[pref] ? pref : '') || pool[Math.floor(Math.random() * pool.length)], cfg = BIOMES[name] || BIOMES.plains;
     this.biomeName = name; this._envQ = q;
     var E = { name: name, cfg: cfg, tex: {}, g: {}, trees: {}, flowers: [], q: q, bufs: [], texs: [], fog: cfg.sky[1].slice() }, rnd = rng(name.length * 7919 + (this.biomeSeed || 12345));
-    var H = heightFn(cfg), bgOn = true; try { bgOn = localStorage.getItem('mg_fpv_bg') !== '0'; } catch (x) {}
-    var useRing = bgOn && !!cfg.bg, fwd = Math.PI - (this._camYaw || 0), i;
+    var bgOn = true; try { bgOn = localStorage.getItem('mg_fpv_bg') !== '0'; } catch (x) {}
+    // Mit Foto bringt das Bild Baeume, Berge und Wasser mit: 3D-Teile, die Mobs verdecken wuerden, fallen weg und der Boden bleibt flach
+    if (bgOn) cfg = E.cfg = Object.assign({}, cfg, { trees: [], n: 0, rocks: null, water: null, hill: 0, dune: false, clouds: 0, dead: (cfg.dead || 0) * 0.25, grass: cfg.snowfall ? 0 : cfg.grass });
+    var H = heightFn(cfg);
+    var useRing = bgOn, fwd = Math.PI - (this._camYaw || 0), i;
     function buf(data, noCull) { var b = R.buffer(data, noCull); E.bufs.push(b); return b; }
     function keep(t) { if (t) E.texs.push(t); return t; }
     function inPool(x, z, pad) { return cfg.water && (x - POOL.x) * (x - POOL.x) + (z - POOL.z) * (z - POOL.z) < (POOL.r + pad) * (POOL.r + pad); }
-    E.g.ground = buf(terrain(H, useRing ? 372 : 560), true);
+    E.g.ground = buf(terrain(H, useRing ? 236 : 560), true);   // mit Foto kuerzer, damit dessen Vordergrund samt Mobs zu sehen ist
     function scatter(n, rmin, rmax, fn) {
       var l = [];
       for (var k = 0; k < n; k++) {
@@ -785,22 +805,28 @@
       }, function () {});
     });
     if (!bgOn) return;
-    // Hintergrundbild: eigenes Foto des Bioms, sonst das Standardbild (falls das Biom eines hat), sonst nur der gezeichnete Himmel
+    // Hintergrundbild des Bioms; danach die Namensschilder ueber den Mobs
     photos().then(function (list) {
-      var own = list && list[name], file = own || (cfg.bg ? cfg.bg + (q === 0 ? '' : '-1024') + '.jpg' : null);
+      var file = list && list[name];
       if (!file || self.env !== E) return;
-      loadImage(BASE.replace(/mc[/]$/, '') + 'env/' + file).then(function (im) {
+      var dir = BASE.replace(/mc[/]$/, '') + 'env/';
+      loadImage(dir + file).then(function (im) {
         if (self.env !== E) return;
-        var horizon = own ? cfg.horizon : 0.82, p = prepareBg(im, q === 0 ? 2048 : 1024, horizon), tx = keep(R.texLinear(p.canvas)); if (!tx) return;
-        // Eigenes Foto: 90 Grad je Kopie, Hoehe folgt dem Seitenverhaeltnis, der Horizont des Bildes liegt auf Augenhoehe
-        var y0 = -6, y1 = 260;
-        if (own) { var hgt = 2 * Math.PI * 380 / 4 * p.h / p.w; y1 = 36 + hgt * horizon; y0 = y1 - hgt; }
-        var ring = bgRing(R, 380, y0, y1, fwd); E.bufs.push(ring);
-        E.bg = { tex: tx, geo: ring, own: !!own, t0: performance.now() / 1000 };
+        var p = prepareBg(im, q === 0 ? 2048 : 1024, cfg.horizon), tx = keep(R.texLinear(p.canvas)); if (!tx) return;
+        // 90 Grad je Kopie, Hoehe folgt dem Seitenverhaeltnis, der Horizont des Bildes liegt auf Augenhoehe
+        var hgt = 2 * Math.PI * 380 / 4 * p.h / p.w, y1 = 36 + hgt * cfg.horizon;
+        var face = fwd + (cfg.turn || 0) * Math.PI / 180, ring = bgRing(R, 380, y1 - hgt, y1, face); E.bufs.push(ring);
+        E.bg = { tex: tx, geo: ring, t0: performance.now() / 1000 };
         if (p.hor) E.fog = mix3(p.hor, cfg.sky[1], 0.25);
-        self.paintSky(E, cfg.sky[0], E.fog, own ? p.top : null);
-        if (own) E.g.cloudDome = null;   // eigenes Foto bringt seinen Himmel mit
+        self.paintSky(E, cfg.sky[0], E.fog, p.top);
+        E.g.cloudDome = null;   // das Foto bringt seinen Himmel mit
         self.needsRender = true;
+        loadImage(dir + 'nametag.png').then(function (t) {
+          if (self.env !== E) return;
+          var tt = keep(R.texLinear(t)); if (!tt) return;
+          var geo = tagQuads(R, 378, y1, hgt, face, cfg.tags, t.width / t.height); E.bufs.push(geo);
+          E.tags = { tex: tt, geo: geo }; self.needsRender = true;
+        }, function () {});
       }, function () {});
     });
   };
@@ -846,7 +872,8 @@
     if (E.bg) {
       var bk = REDUCED ? 1 : Math.min(1, (now - E.bg.t0) / 0.9);
       if (bk < 1) { R.fog(1 - bk, fogC, [0, 1]); this.needsRender = true; }
-      R.draw(E.bg.geo, M.t(ex, 0, ez), E.bg.tex, E.bg.own ? [1, 1, 1] : [0.9, 0.92, 0.95]);
+      R.draw(E.bg.geo, M.t(ex, 0, ez), E.bg.tex, [1, 1, 1]);
+      if (E.tags) R.draw(E.tags.geo, M.t(ex, 0, ez), E.tags.tex, [1, 1, 1]);
       R.fog(0);
     }
     if (E.g.blob && T.blob) {
