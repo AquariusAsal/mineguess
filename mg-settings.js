@@ -109,7 +109,7 @@
       fpv:
         R('mg-set-view', 'Ansicht', SEL('mg-set-view', [['normal', 'Normal'], ['fpv', 'Ich-Ansicht']], 150), 'ansicht view first person pov ich') +
         R('mg-set-gfx', 'Grafik', SEL('mg-set-gfx', [['auto', 'Automatisch'], ['high', 'Hoch'], ['mid', 'Mittel'], ['low', 'Niedrig']], 150), 'grafik graphics quality qualitaet fps leistung') +
-        R('mg-set-biome', 'Biom', SEL('mg-set-biome', [['auto', 'Automatisch'], ['plains', 'Ebene'], ['forest', 'Wald'], ['desert', 'Wüste'], ['snow', 'Schnee'], ['nether', 'Nether'], ['end', 'End']], 150), 'biom biome umgebung') +
+        R('mg-set-biome', 'Biom', SEL('mg-set-biome', [['auto', 'Automatisch'], ['plains', 'Ebene'], ['forest', 'Wald'], ['desert', 'Wüste'], ['snow', 'Schnee']], 150), 'biom biome umgebung') +
         R('mg-set-fov', 'Sichtfeld', RNG('mg-set-fov', 60, 100, 2), 'sichtfeld fov') +
         R('mg-set-sens', 'Maus-Empfindlichkeit', RNG('mg-set-sens', 0.5, 2, 0.1), 'maus empfindlichkeit sensitivity') +
         R('mg-set-lock', 'Maus fangen (Ich-Ansicht)', SW('mg-set-lock'), 'maus pointer lock fangen') +
