@@ -491,6 +491,7 @@
     </div>
 
     <div class="buzz-status" id="buzz-status" role="status" aria-live="polite"></div>
+    <div id="numline-host" class="numline-host" hidden></div>
 
     <div id="answer-area">
       <div id="answer-input-inner"></div>
@@ -535,6 +536,7 @@
     <div class="gameover-title" id="go-title">Alle Runden vorbei</div>
     <div class="gameover-sub">Endabrechnung:</div>
     <div class="gameover-scores" id="gameover-scores"></div>
+    <div id="series-box" class="series-box" hidden><div class="series-head" id="series-head"></div><ol class="series-list" id="series-list"></ol><button type="button" class="btn-ceremony series-reset" id="series-reset" hidden>Serie zurücksetzen</button></div>
     <div id="rematch-status" class="rematch-status" aria-live="polite"></div>
     <div class="gameover-btns">
       <button class="btn-continue" onclick="continueGame()">Weiterspielen</button>
@@ -823,15 +825,15 @@ socket.on('public_rooms_update', (rooms) => {
     const waiting = r.phase === 'waiting';
     row.innerHTML = `<span class="dot ${waiting ? 'wait' : 'run'}" aria-hidden="true"></span>
       <span class="room-row-info">
-        <span class="room-row-name" style="display:block">${esc(r.displayName)}</span>
-        <span class="room-row-meta" style="display:block">${waiting ? 'Wartet' : 'Runde ' + esc(r.roundNum)} · Code ${esc(r.id)}${full ? ' · voll' : ''}</span>
+        <span class="room-row-name" style="display:block">${esc(roomLabel(r))}</span>
+        <span class="room-row-meta" style="display:block">${waiting ? TT('Wartet') : TT('Runde') + ' ' + esc(r.roundNum)} · ${TT('Code')} ${esc(r.id)}${full ? ' · ' + TT('voll') : ''}</span>
       </span>
       <span class="room-row-players">${esc(r.playerCount)}/${esc(r.maxPlayers)}</span>`;
     if (joinable) row.addEventListener('click', () => joinPublicRoom(r.id));
     if (!r.spectators) { list.appendChild(row); return; }
     const wrap = document.createElement('div'); wrap.className = 'room-line';
     const watch = document.createElement('button'); watch.type = 'button'; watch.className = 'btn btn-ghost room-watch'; watch.textContent = 'Zuschauen';
-    watch.setAttribute('aria-label', 'Zuschauen: ' + r.displayName);
+    watch.setAttribute('aria-label', 'Zuschauen: ' + roomLabel(r));
     watch.addEventListener('click', () => { if (window.MGRoomTools) MGRoomTools.spectate(r.id); });
     wrap.appendChild(row); wrap.appendChild(watch); list.appendChild(wrap);
   });
@@ -851,7 +853,7 @@ function ensureGameScreen() {
   show('game-screen');
 }
 
-socket.on('joined', ({ playerId, roomId, displayName, playerName, isPublic, token, rejoined, players, rounds, hostId: hid, settings: st }) => {
+socket.on('joined', ({ playerId, roomId, roomNo, displayName: dn0, playerName, isPublic, token, rejoined, players, rounds, hostId: hid, settings: st }) => {
   if (hid !== undefined) hostId = hid;
   if (st) applySettings(st);
   if (rounds) maxRounds = rounds;
@@ -860,6 +862,7 @@ socket.on('joined', ({ playerId, roomId, displayName, playerName, isPublic, toke
   (players || []).forEach(p => { roster[p.id] = p; });
   syncRoster(); sceneInit(); sceneSync();
   if (token) saveSession(roomId, token);
+  const displayName = roomLabel({ roomNo, displayName: dn0 });
   el('room-status').textContent = TT(isPublic ? 'Öffentlich:' : 'Privat:') + ' ' + displayName;
   el('lobby-code').textContent  = roomId;
   hide('join-screen'); show('lobby-screen');
@@ -1563,6 +1566,13 @@ socket.on('answers_revealed', ({ mode, winnerId, winnerIds, firstBuzzerId: fbId,
     MGBadges.record('mp_round', { won: won, exactFirst: !!(mine && fbId === myId && mine.correct), closest: mode === 'closest' && won });
     if (mine && mine.correct) MGAdv.rare(currentQ);
   } catch (e) {}
+  try {
+    const nh = el('numline-host');
+    if (nh && window.MGNumLine) {
+      if (currentQ && currentQ.type === 'number' && correctAnswer != null) MGNumLine.render(nh, { solution: correctAnswer, unit: MGQ.unit(currentQ), guesses: list.filter(a => !a.skipped && !a.noAnswer).map(a => ({ label: nameOf(a.playerId), value: a.text, mine: a.playerId === myId })) });
+      else { nh.textContent = ''; nh.hidden = true; }
+    }
+  } catch (e) {}
   const ws = list.filter(a => a.winner), w = ws[0];
   sceneLive(w ? ws.map(a => nameOf(a.playerId)).join(', ') + (ws.length > 1 ? ' gewinnen' : ' gewinnt') + ' die Runde' + (typeof w.deviationPct === 'number' && mode === 'closest' ? ' mit ' + Math.round(w.deviationPct) + ' % Abweichung' : '') + '.' : 'Niemand hat gepunktet.');
   myPhase = 'idle'; renderTotem();
@@ -1616,7 +1626,7 @@ socket.on('totem_earned', ({ playerId, playerName }) => {
 });
 socket.on('totem_denied', ({ reason }) => { showToast(reason || 'Das Totem ist nicht verfügbar', 3000); renderTotem(); });
 socket.on('room_state', (s) => { if (s && s.maxRounds) { maxRounds = s.maxRounds; const rm = el('round-max'); if (rm) rm.textContent = maxRounds; } renderTotem(); });
-socket.on('question', () => { answeredIds = {}; firstBuzzerId = null; closeOffer(); renderTotem(); });
+socket.on('question', () => { const nh = el('numline-host'); if (nh) { nh.textContent = ''; nh.hidden = true; } answeredIds = {}; firstBuzzerId = null; closeOffer(); renderTotem(); });
 
 try {
 } catch (e) {}
@@ -1720,6 +1730,28 @@ socket.on('votekick_denied', ({ reason }) => showToast({ target: 'Spieler nicht 
 let myRematch = false;
 function toggleRematch() { myRematch = !myRematch; socket.emit('rematch'); const b = el('btn-rematch'); if (b) { b.setAttribute('aria-pressed', myRematch ? 'true' : 'false'); b.classList.toggle('picked', myRematch); } }
 socket.on('rematch_state', ({ confirmed, total, needed }) => { const s = el('rematch-status'); if (s) s.textContent = 'Revanche: ' + confirmed + ' von ' + total + ' bestätigt (mindestens ' + needed + ')'; });
+// Serienstand ueber Revanchen (Server: game_over.series, series_state; nur Arbeitsspeicher)
+function tr(s) { return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+// Dauerraeume (roomNo 1..5): Name im Client je Sprache bauen, sonst displayName/roomName
+function roomLabel(o) {
+  if (o && o.roomNo) { const l = (window.MGI18n && MGI18n.lang) || 'de'; return (l === 'en' ? 'Room #' : l === 'tr' ? 'Oda #' : 'Raum #') + o.roomNo; }
+  return (o && (o.displayName || o.roomName)) || '';
+}
+window.roomLabel = roomLabel;
+function renderSeries(se) {
+  const box = el('series-box'); if (!box) return;
+  if (!se || !se.games || !Array.isArray(se.wins) || !se.wins.length) { box.hidden = true; return; }
+  box.hidden = false;
+  el('series-head').textContent = tr('Serie: {n} Spiele').replace('{n}', se.games);
+  const ol = el('series-list'); ol.textContent = '';
+  const rows = se.wins.slice(0, 8);
+  rows.forEach(w => { const li = document.createElement('li'); li.className = w.here === false ? 'gone' : ''; const n = document.createElement('span'); n.textContent = String(w.name || '').slice(0, 24); const c = document.createElement('b'); c.textContent = String(w.wins | 0); li.append(n, c); ol.appendChild(li); });
+  (Array.isArray(se.teamWins) ? se.teamWins : []).slice(0, 4).forEach(t => { const li = document.createElement('li'); li.className = 'team'; const n = document.createElement('span'); n.textContent = tr('Team') + ' ' + String(t.name || '').slice(0, 24); const c = document.createElement('b'); c.textContent = String(t.wins | 0); li.append(n, c); ol.appendChild(li); });
+  const rb = el('series-reset'); if (rb) rb.hidden = !(hostId && hostId === myId);
+}
+socket.on('series_state', renderSeries);
+socket.on('game_over', (d) => { renderSeries(d && d.series); });
+document.addEventListener('DOMContentLoaded', () => { const rb = el('series-reset'); if (rb) rb.addEventListener('click', () => { socket.emit('series_reset'); showToast(tr('Serie zurückgesetzt'), 2000); }); });
 socket.on('rematch_start', () => {
   myRematch = false; const b = el('btn-rematch'); if (b) { b.setAttribute('aria-pressed', 'false'); b.classList.remove('picked'); }
   el('gameover-overlay').classList.remove('show'); el('ceremony').classList.remove('show');
@@ -1741,6 +1773,7 @@ socket.on('disconnect',    () => showToast('Verbindung getrennt', 5000));
 requestPublicRooms();
 </script>
 <script src="mg-craft-build.js"></script>
+<script src="mg-numline.js"></script>
 <script src="mg-mp2.js"></script>
 <script src="mg-qr.js"></script>
 <script src="mg-roomtools.js"></script>

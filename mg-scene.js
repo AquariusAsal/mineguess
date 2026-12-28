@@ -950,7 +950,7 @@
         var lab = document.createElement('div'); lab.className = 'mg-fig-label'; f.label = lab; self.layer.appendChild(lab);
       }
       f.name = p.name; f.connected = p.connected !== false; f.idx = idx;
-      f.label.textContent = p.name + (p.id === self.myId ? ' (du)' : '');
+      f.label.textContent = p.name + (p.id === self.myId ? ' (' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('du') : 'du') + ')' : '');
       f.label.classList.toggle('me', p.id === self.myId);
       f.label.classList.toggle('gone', !f.connected);
       var src = (MG_isFull(p.skin)) ? p.skin : characterSrc(p.character);

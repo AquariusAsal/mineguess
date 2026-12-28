@@ -215,7 +215,7 @@
     }
     function choose(key) {
       setCursor(key); qEl.value = ''; closeResults();
-      setStatus(nameOf(key) + ' ausgewählt');
+      setStatus(nameOf(key) + ' ' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('ausgewählt') : 'ausgewählt'));
       if (isTouch()) qEl.blur();   // Tastatur schliessen, damit das Raster frei ist
     }
     function isTouch() { return global.matchMedia && matchMedia('(pointer: coarse)').matches; }

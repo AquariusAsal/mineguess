@@ -15,6 +15,8 @@
     var ce = console.error; console.error = function () { try { push([].slice.call(arguments).map(String).join(' ')); } catch (x) {} return ce.apply(console, arguments); };
   } catch (e) {}
 
+  function T(s) { return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+  var FMT = { number: 'Zahl', entity: 'Auswahl', choice: 'ODER', tf: 'Wahr oder Mythos', 'craft-guess': 'Crafting erraten', 'craft-build': 'Crafting bauen' };
   var CATS = [
     { id: 'frage:falsch', cat: 'frage', reason: 'falsch', label: 'Frage: Antwort ist falsch', needQ: true },
     { id: 'frage:unklar', cat: 'frage', reason: 'unklar', label: 'Frage: unklar formuliert', needQ: true },
@@ -90,7 +92,7 @@
     dlg.querySelector('#mgr-cats').innerHTML = CATS.filter(function (c) { return !c.needQ || hasQ; }).map(function (c) {
       return '<button type="button" class="mgr-opt-btn" role="radio" aria-checked="false" data-id="' + c.id + '">' + esc(c.label) + '</button>';
     }).join('');
-    dlg.querySelector('#mgr-sub').textContent = hasQ ? 'Frage ' + ctx.questionId + (ctx.format ? ' · ' + ctx.format : '') : 'Was möchtest du melden?';
+    dlg.querySelector('#mgr-sub').textContent = hasQ ? T('Frage') + ' ' + ctx.questionId + (ctx.format ? ' · ' + T(FMT[ctx.format] || ctx.format) : '') : 'Was möchtest du melden?';
     var sel = dlg.querySelector('#mgr-player');
     sel.innerHTML = '<option value="">Bitte wählen</option>' + (ctx.players || []).map(function (n) { return '<option>' + esc(String(n).slice(0, 20)) + '</option>'; }).join('');
     dlg.querySelector('#mgr-text').value = ''; dlg.querySelector('#mgr-consent').checked = false; var m = dlg.querySelector('#mgr-email'); m.value = ''; m.disabled = true;

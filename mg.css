@@ -920,6 +920,7 @@ img.mg-banner, .mg-logo img.mg-banner, header h1 img.mg-banner { max-width:none;
 .fpv-btn span { display:inline; }
 @media (max-width:560px) { .fpv-btn span { display:none; } }
 .fpv-toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:2200; max-width:min(92vw,380px); padding:8px 14px; background:var(--bg1); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); font-size:.9rem; }
+@media (max-width:700px) { .fpv-toast { top:104px; } }   /* unter Timer und Versuchsleiste */
 .fpv-toast[hidden] { display:none; }
 
 /* Ich-Ansicht im Multiplayer */
@@ -938,7 +939,7 @@ img.mg-banner, .mg-logo img.mg-banner, header h1 img.mg-banner { max-width:none;
 body.fpv-on { overflow:hidden; }
 body.fpv-on .mg-footer, body.fpv-on footer, body.fpv-on .mg-bubble, body.fpv-on #game-wrapper > header, body.fpv-on header.mg-nav, body.fpv-on .session-score, body.fpv-on .live-scores, body.fpv-on .q-head, body.fpv-on #comp-streak-badge, body.fpv-on #report-btn { display:none !important; }
 body.fpv-on .fpv-scene { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; max-width:none !important; max-height:none !important; min-height:0 !important; margin:0; z-index:0; touch-action:none; cursor:grab; border:0; border-radius:0; aspect-ratio:auto; background:#6aa3e8; }
-body.fpv-on .fpv-map { position:fixed !important; left:0; right:0; bottom:78px; margin:0 auto !important; width:clamp(260px,34vw,420px); max-width:94vw; padding:8px 10px; max-height:40vh; overflow:hidden; z-index:30; display:flex; flex-direction:column; gap:6px; background:#e6d5a8; border:5px solid #8a6a32; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.55), inset 0 0 0 2px #b89850; --text:#1b1206; --muted:#4a3a1c; --bg:#f3e8c4; --bg1:#f3e8c4; --bg2:#e6d5a8; --bg3:#d9c58f; --border:#8a6a32; --border2:#6b4f22; color:#1b1206; scrollbar-width:none; }
+body.fpv-on .fpv-map { position:fixed !important; left:0; right:0; bottom:78px; margin:0 auto !important; width:clamp(260px,44vw,640px); max-width:94vw; padding:8px 10px; max-height:40vh; overflow:hidden; z-index:30; display:flex; flex-direction:column; gap:6px; background:#e6d5a8; border:5px solid #8a6a32; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.55), inset 0 0 0 2px #b89850; --text:#1b1206; --muted:#4a3a1c; --bg:#f3e8c4; --bg1:#f3e8c4; --bg2:#e6d5a8; --bg3:#d9c58f; --border:#8a6a32; --border2:#6b4f22; color:#1b1206; scrollbar-width:none; }
 body.fpv-on .fpv-map::-webkit-scrollbar { display:none; }
 @media (max-width:700px) { body.fpv-on .fpv-map { width:70vw; bottom:70px; } }
 body.fpv-on .fpv-map:has(#result-panel.show), body.fpv-on #result-panel.fpv-map { max-height:46vh; overflow:auto; }
@@ -1114,6 +1115,7 @@ body.fpv-on #game-wrapper main.fpv-map .hc-life img { width:18px; height:18px; }
 body.fpv-on #game-wrapper main.fpv-map .rounds-btn { display:none; }
 body.fpv-on #game-wrapper main.fpv-map .choice-btn { min-height:38px; font-size:.82rem; }
 body.fpv-on #game-wrapper main.fpv-map { overflow-y:auto; }
+@media (min-width:900px) { body.fpv-on #game-wrapper main.fpv-map { max-height:56vh; padding:12px 16px; gap:8px; } body.fpv-on .fpv-map #question-text { font-size:1.12rem; max-height:16vh; } body.fpv-on .fpv-map .choice-btn { min-height:48px; font-size:1rem; } body.fpv-on .fpv-map #btn-submit-guess { min-height:48px; font-size:1.05rem; } }
 @media (max-width:700px) { body.fpv-on #game-wrapper main.fpv-map { width:min(360px,92vw); max-height:46vh; } body.fpv-on #game-wrapper main.fpv-map #ch-seed, body.fpv-on #game-wrapper main.fpv-map .hc-bar span:has(#ch-seed) { display:none; } }
 /* Englischer Zweitname in den Vorschlaegen (DE/TR) */
 .mg-ac-en, .cb-en { color:var(--muted); font-size:.85em; margin-left:4px; overflow-wrap:anywhere; }
@@ -1266,3 +1268,55 @@ html[data-lang="de"] .legal-page [data-lg]:not([data-lg="de"]), html[data-lang="
 .adv-m { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:.72rem; color:#b8b8b8; }
 .adv-f { text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
 .adv-bar { flex:1 1 60px; height:5px; background:#555; } .adv-bar i { display:block; height:100%; background:#55ff55; }
+
+.series-box { margin:0 0 12px; padding:8px 12px; background:rgba(0,0,0,.25); border:2px solid var(--border,#555); }
+.series-head { font-weight:700; margin-bottom:4px; }
+.series-list { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.series-list li { display:flex; justify-content:space-between; gap:12px; }
+.series-list li.gone { opacity:.6; }
+.series-list li.team { color:var(--muted); }
+.series-reset { margin-top:8px; }
+
+/* Zahlenstrahl (Aufloesung Zahlfragen) */
+.numline-host { margin:10px 0; }
+.nl-box { padding:8px 10px 6px; background:rgba(0,0,0,.22); border:2px solid var(--border,#555); }
+.nl-title { font-size:.8rem; color:var(--muted); margin-bottom:4px; }
+.nl-line { position:relative; height:112px; margin:0 14px; }
+.nl-axis { position:absolute; left:0; right:0; top:64px; height:4px; background:var(--muted,#888); }
+.nl-mark { position:absolute; bottom:48px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; }
+.nl-lbl { font-size:.7rem; line-height:1; white-space:nowrap; margin-bottom:2px; }
+.nl-dot { width:12px; height:12px; background:#5b8dd9; border:2px solid #fff; box-sizing:border-box; }
+.nl-mark.mine .nl-dot { background:#f2c94c; }
+.nl-stem { width:2px; background:rgba(255,255,255,.55); height:calc(var(--lane,0) * 24px); }
+.nl-sol { position:absolute; left:0; top:60px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; z-index:2; }
+.nl-pin { width:14px; height:20px; background:#55c155; border:2px solid #fff; box-sizing:border-box; }
+.nl-sol-lbl { font-size:.72rem; font-weight:700; color:#7fe07f; margin-top:2px; white-space:nowrap; }
+.nl-ends { display:flex; justify-content:space-between; font-size:.7rem; color:var(--muted); margin:0 4px; }
+.nl-best { margin-top:4px; font-size:.85rem; text-align:center; }
+@media (max-width:420px) { .nl-line { margin:0 10px; } .nl-lbl { font-size:.62rem; } }
+
+.daily-pause-note { font-size:.75rem; color:var(--muted); text-align:center; max-width:260px; margin-top:4px; }
+
+/* Ich-Ansicht am Handy: Karte breiter, Frage und Eingabe groesser */
+@media (max-width:700px) {
+  body.fpv-on .fpv-map { width:92vw; max-height:50vh; bottom:64px; }
+  body.fpv-on .fpv-map #question-text { font-size:1.05rem; max-height:16vh; }
+  body.fpv-on .fpv-map .choice-btn, body.fpv-on .fpv-map .entity-opt, body.fpv-on .fpv-map .toggle-opt { min-height:44px; font-size:.95rem; }
+  body.fpv-on .fpv-map input, body.fpv-on .fpv-map .form-input { min-height:44px; font-size:1rem; }
+  body.fpv-on .fpv-map .btn-ok, body.fpv-on .fpv-map #btn-submit-guess, body.fpv-on .fpv-map .btn-submit { min-height:44px; font-size:.95rem; }
+}
+/* Raetsel des Tages */
+.rd-ov { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.65); padding:12px; }
+.rd-card { position:relative; width:min(460px,100%); max-height:92vh; overflow:auto; background:var(--bg2,#2e3440); border:3px solid var(--border,#555); padding:16px 14px; }
+.rd-title { margin:0 36px 6px 0; font-size:1.2rem; }
+.rd-sub, .rd-msg { color:var(--muted); margin:0 0 8px; }
+.rd-craft { display:flex; justify-content:center; margin:6px 0 10px; }
+.rd-opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.rd-opt { min-height:48px; }
+.rd-opt.rd-wrong { opacity:.55; text-decoration:line-through; }
+.rd-opt.rd-right { outline:3px solid #55c155; }
+.rd-info { margin-top:10px; min-height:1.4em; }
+.rd-result { font-weight:700; } .rd-result.ok { color:#7fe07f; } .rd-result.no { color:#f2a65a; }
+.rd-fact { margin-top:6px; } .rd-next { margin-top:6px; color:var(--muted); font-size:.85rem; }
+.rd-foot { margin-top:8px; display:flex; justify-content:flex-end; }
+@media (max-width:420px) { .rd-opts { grid-template-columns:1fr; } }

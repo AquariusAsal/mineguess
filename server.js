@@ -87,6 +87,38 @@ app.get('/api/fact-of-the-day', (req, res) => {
   for (let i = 1; i < pool.length && mod.isBlocked(q.id); i++) q = pool[(h + i) % pool.length];
   res.json({ ok: true, date: day, fact: String(q.funFact), category: q.category, id: q.id });
 });
+// Start-Fragenpaket: kleines Paket (Zahl/Entity, ohne Crafting) fuer den schnellen ersten Start; Rest laedt der Client danach wie bisher.
+// Gleiche Felder wie questions.json (Sprachfassung haengt als q.en / q.tr an), je Tag gemischt (Berlin), gesperrte Fragen ausgeschlossen.
+let startPackCache = { day: null, list: null };
+app.get('/api/start-pack', (req, res) => {
+  const n = Math.max(5, Math.min(40, parseInt(req.query.n, 10) || 20));
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
+  if (startPackCache.day !== day || !startPackCache.list) {
+    const pool = (Array.isArray(allQuestions) ? allQuestions : []).filter(q => q.type !== 'crafting' && (q.tier || 0) <= 2).map(q => q.id).sort((x, y) => x - y);
+    const r = require('./lib/riddle.js'); let seed = r.hash('startpack|' + day);
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    startPackCache = { day, list: pool.slice(0, 40) };
+  }
+  const byId = new Map((allQuestions || []).map(q => [q.id, q]));
+  const out = startPackCache.list.filter(id => !mod.isBlocked(id)).slice(0, n).map(id => byId.get(id)).filter(Boolean);
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ ok: true, date: day, questions: out });
+});
+// Raetsel des Tages (Crafting, 4 Auswahloptionen, fuer alle gleich nach Datum Europe/Berlin; Schnittstelle in docs/team/API-NOTES.md)
+const riddle = require('./lib/riddle.js').create(() => allQuestions, (id) => mod.isBlocked(id));
+app.get('/api/daily-riddle', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const v = riddle.view(String(req.query.lang || 'de'));
+  if (!v) return res.status(503).json({ ok: false });
+  res.json(v);
+});
+app.post('/api/daily-riddle/check', express.json({ limit: '1kb' }), (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!apiAllowed('riddle', req.ip, 30, 2000)) return res.status(429).json({ ok: false, error: 'rate_limited' });
+  const r = riddle.check(req.body, String((req.body && req.body.lang) || req.query.lang || 'de'));
+  res.status(r.status).json(r.body);
+});
 // Admin-Seite (falls vorhanden): nie indexieren, nie im Service-Worker-Cache (tools/gen-sw-assets.js kennt sie nicht)
 app.use((req, res, next) => { if (req.path === '/admin.html') res.set('X-Robots-Tag', 'noindex, nofollow, noarchive'); next(); });
 // ── Statische Dateien: nur Whitelist (keine Server-, Config-, Daten- oder Doku-Dateien) ──────────
@@ -403,7 +435,9 @@ app.use((req, res, next) => {
     if (err || !st.isFile()) return next();
     const send = (c) => {
       res.set({ 'Content-Type': ext === '.json' ? 'application/json; charset=utf-8' : ext === '.html' ? 'text/html; charset=utf-8' : ext === '.css' ? 'text/css; charset=utf-8' : 'application/javascript; charset=utf-8',
-                'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding', 'Cache-Control': 'no-cache' });
+                'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding', 'Cache-Control': 'no-cache', 'ETag': c.etag });
+      const inm = String(req.headers['if-none-match'] || '');   // Rueckfrage: unveraendert -> 304 ohne Inhalt
+      if (inm && inm.split(',').some(t => t.trim().replace(/^W\//, '') === c.etag)) { res.status(304); return res.end(); }
       res.end(c.buf);
     };
     const c = gzCache.get(file);
@@ -412,7 +446,7 @@ app.use((req, res, next) => {
       if (e) return next();
       zlib.gzip(data, { level: 6 }, (e2, buf) => {
         if (e2) return next();
-        const entry = { mtime: st.mtimeMs, buf };
+        const entry = { mtime: st.mtimeMs, buf, etag: '"gz-' + Math.round(st.mtimeMs).toString(36) + '-' + data.length.toString(36) + '"' };
         gzCache.set(file, entry);
         send(entry);
       });
@@ -622,6 +656,7 @@ function makeRoom({ id, displayName, isPublic, password, categories, permanent, 
     kickBan:       new Map(),   // IP -> Ablauf der Sperre
     rematch:       new Set(),
     rematchTimer:  null,
+    series:        { games: 0, wins: {}, teamWins: {} },   // Serienstand ueber Revanchen (nur Arbeitsspeicher, bleibt bei resetRoom, Host kann zuruecksetzen)
     id,
     displayName:   displayName || id,
     isPublic:      !!isPublic,
@@ -779,7 +814,7 @@ function scoreList(room) {
 function getPublicRooms() {
   return Object.values(rooms)
     .filter(r => r.isPublic)
-    .map(r => ({ id: r.id, displayName: r.displayName, playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
+    .map(r => ({ id: r.id, displayName: r.displayName, ...(r.permanent ? { roomNo: roomNo(r) } : {}), playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
       running: isRunning(r), lateJoin: r.lateJoin === 'on', spectators: r.spectators === 'on', spectatorCount: r.spectatorIds.size }))
     .sort((a, b) => b.playerCount - a.playerCount);
 }
@@ -1318,6 +1353,8 @@ function revealResult(room, winnerId) {
       room.phase = 'game_over';
       const ts = teamScoresOf(room);
       room.lastGameOver = { scores: scoreList(room), rounds: room.roundNum, history: room.history, ...(ts ? { teamScores: ts, winnerTeamId: ts[0] ? ts[0].id : null } : {}) };
+      recordSeries(room, ts);
+      room.lastGameOver.series = seriesView(room);
       io.to(room.id).emit('game_over', room.lastGameOver);
       sendHostReport(room);
       broadcastLobby(room);
@@ -1325,6 +1362,28 @@ function revealResult(room, winnerId) {
   } else {
     later(room, () => { if (connectedIds(room).length > 0) nextQuestion(room); else resetRoom(room); }, RESULT_TIME * 1000);
   }
+}
+
+// Serienstand: Siege je Spielername (Name ist im Raum eindeutig, die Socket-ID wechselt bei Reconnect). Gleichstand an der Spitze = Sieg fuer alle (nur mit Punkten > 0).
+function recordSeries(room, ts) {
+  const se = room.series; if (!se) return;
+  const list = scoreList(room).filter(p => p.score > 0);
+  se.games++;
+  if (ts && ts.length && ts[0].score > 0) { ts.filter(t => t.score === ts[0].score).forEach(t => { se.teamWins[t.id] = (se.teamWins[t.id] || 0) + 1; }); }
+  if (list.length) {
+    const top = list[0].score;
+    list.filter(p => p.score === top).forEach(p => { const k = String(p.name).toLowerCase(); const e = se.wins[k] || (se.wins[k] = { name: p.name, wins: 0 }); e.name = p.name; e.wins++; });
+  }
+}
+// Nur Spieler, die noch im Raum sind (oder gewonnen haben), nach Siegen sortiert; erst ab 1 abgeschlossenem Spiel.
+function seriesView(room) {
+  const se = room.series || { games: 0, wins: {}, teamWins: {} };
+  const here = new Set(Object.values(room.players).map(p => String(p.name).toLowerCase()));
+  const wins = Object.keys(se.wins).filter(k => here.has(k) || se.wins[k].wins > 0).map(k => ({ name: se.wins[k].name, wins: se.wins[k].wins, here: here.has(k) }))
+    .sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name));
+  const out = { games: se.games, wins };
+  if (room.teams) out.teamWins = room.teams.list.filter(t => se.teamWins[t.id]).map(t => ({ id: t.id, name: t.name, wins: se.teamWins[t.id] })).sort((a, b) => b.wins - a.wins);
+  return out;
 }
 
 // Raum zurueck in die Lobby (z. B. wenn alle weg sind)
@@ -1420,8 +1479,9 @@ function sendSnapshot(socket, room) {
   } else if (room.phase === 'result' && room.lastResult) {
     socket.emit('result', { ...room.lastResult, scores: scoreList(room), teamScores: teamScoresOf(room) });
   } else if (room.phase === 'game_over' && room.lastGameOver) {
-    socket.emit('game_over', { ...room.lastGameOver, scores: scoreList(room), ...(room.teams ? { teamScores: teamScoresOf(room) } : {}) });
+    socket.emit('game_over', { ...room.lastGameOver, scores: scoreList(room), series: seriesView(room), ...(room.teams ? { teamScores: teamScoresOf(room) } : {}) });
   }
+  if (room.series && room.series.games) socket.emit('series_state', seriesView(room));
   socket.emit('scene', sceneState(room));
 }
 
@@ -1476,6 +1536,7 @@ function startRematch(room) {
   resetRoom(room);
   ready.forEach(id => room.ready.add(id));
   io.to(room.id).emit('rematch_start', { confirmed: ready });
+  io.to(room.id).emit('series_state', seriesView(room));
   broadcastLobby(room);
   maybeAutoStart(room);
 }
@@ -1561,7 +1622,7 @@ io.on('connection', (socket) => {
     currentRoom = room.id;
     socket.join(room.id);
     socket.emit('joined', {
-      playerId: p.id, roomId: room.id, displayName: room.displayName, playerName: p.name,
+      playerId: p.id, roomId: room.id, displayName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), playerName: p.name,
       isPublic: room.isPublic, categories: room.categories, rounds: room.rounds, skin: p.skin || null,
       hostId: room.hostId, settings: settingsOf(room),
       token: p.token, rejoined: !!rejoinPlayer,
@@ -1604,7 +1665,7 @@ io.on('connection', (socket) => {
     socket.data.watching = room.id;
     room.spectatorIds.add(socket.id);
     socket.join(room.id);
-    socket.emit('spectating', { roomId: room.id, displayName: room.displayName, settings: settingsOf(room), hostId: room.hostId, players: Object.values(room.players).map(fullPlayer), teams: teamsOf(room), spectators: room.spectatorIds.size, max: MAX_SPECTATORS });
+    socket.emit('spectating', { roomId: room.id, displayName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), settings: settingsOf(room), hostId: room.hostId, players: Object.values(room.players).map(fullPlayer), teams: teamsOf(room), spectators: room.spectatorIds.size, max: MAX_SPECTATORS });
     sendSnapshot(socket, room);
   });
 
@@ -2090,6 +2151,13 @@ io.on('connection', (socket) => {
     const room = getRoom(); if (!room) return;
     socket.emit('round_overview', { history: room.history, players: scoreList(room).map(x => ({ name: x.name, score: x.score })) });
   });
+  // Serienstand zuruecksetzen (nur Host, nicht waehrend einer Runde)
+  on('series_reset', () => {
+    const room = getRoom();
+    if (!room || room.hostId !== socket.id || isRunning(room)) return;
+    room.series = { games: 0, wins: {}, teamWins: {} };
+    io.to(room.id).emit('series_state', seriesView(room));
+  });
   on('get_host_report', () => {
     const room = getRoom();
     if (!room || room.hostId !== socket.id || !['game_over', 'result'].includes(room.phase)) return;
@@ -2170,7 +2238,7 @@ io.on('connection', (socket) => {
     if (!inviteAllowed(me.pid)) return deny('rate');
     const id = crypto.randomBytes(6).toString('hex');
     invites.set(id, { id, from: me.pid, to: target.pid, roomId: room.id, createdAt: Date.now(), accepted: false });
-    tsock.forEach(sid => io.to(sid).emit('room_invite', { inviteId: id, from: { pid: me.pid, name: me.name }, roomId: room.id, roomName: room.displayName, hasPassword: !!room.password, expiresIn: Math.round(INVITE_TTL / 1000) }));
+    tsock.forEach(sid => io.to(sid).emit('room_invite', { inviteId: id, from: { pid: me.pid, name: me.name }, roomId: room.id, roomName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), hasPassword: !!room.password, expiresIn: Math.round(INVITE_TTL / 1000) }));
     socket.emit('invite_sent', { inviteId: id });
   });
   on('invite_respond', (d) => {
@@ -2213,6 +2281,8 @@ io.on('connection', (socket) => {
 });
 
 // ── 5 permanente oeffentliche Raeume ─────────────────────────────────────────
+// Dauerraeume: Nummer (1-5) statt festem deutschem Namen; der Client baut "Raum #n" / "Room #n" / "Oda #n" (displayName bleibt als Rueckfall)
+const roomNo = (r) => (r && r.permanent ? Number(String(r.id).split('-')[1]) || null : null);
 function makePermanentRoom(i) {
   const id = 'public-' + i;
   const r = makeRoom({ id, displayName: 'Raum #' + i, isPublic: true, permanent: true });

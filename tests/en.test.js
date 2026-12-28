@@ -46,7 +46,8 @@ test('EN: kein deutscher Rest in englischen Texten, Einheiten im Singular bei 1'
 
 test('EN: answers.en.json enthaelt englische Namen, die auf deutsche Namen zurueckfuehren', () => {
   const a = require('../assets/mc/answers.en.json'), de = require('../assets/mc/answers.json');
-  assert.ok(a.names.length > 600); Object.keys(a.toEn).forEach(d => assert.ok(de.names.includes(d), d));
+  assert.ok(a.names.length > 600); const pn = new Set(); require('../pairs.json').measures.forEach(m => m.items.forEach(i => pn.add(i.name)));   // Hoeher/Tiefer-Itemnamen duerfen zusaetzlich uebersetzt sein
+  Object.keys(a.toEn).forEach(d => assert.ok(de.names.includes(d) || pn.has(d), d));
   assert.strictEqual(a.toEn['Spitzhacke'], 'Pickaxe'); assert.ok(a.names.includes('Diamond Pickaxe') || a.names.includes('Iron Pickaxe'));
 });
 

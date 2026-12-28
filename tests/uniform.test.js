@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8') + (f === 'game.html' ? ['game-main.js', 'game-late.js'].map(x => '\n<script>' + fs.readFileSync(path.join(root, x), 'utf8') + '</script>').join('') : '');
 const pages = ['game.html', 'multiplayer.html'];
 
 function inline(html) {

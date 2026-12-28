@@ -10,7 +10,7 @@ const RE_DE_EN_EXTRA = /[öüÖÜ]/;                                            
 const EN_WORDS = '(settings|close|cancel|start|play|back|loading|player|players|room|score|question|answer|ready|save|delete|friends|badges|next|correct|wrong|time|lives|hearts|you|your|the|and|with|please|enter|choose|join|create|leave)';
 const RE_EN = new RegExp('\\b' + EN_WORDS + '\\b', 'i');                          // in TR als Rest verdaechtig
 const RE_TR_IN_EN = /[ıİşŞğĞçÇ]/;
-const ALLOW = /Impressum|Datenschutz|Mojang|Minecraft|Cuma Asal|Aquarius|MineGuess|Discord|Spotify|Google|Steve|Alex|Creeper|Netherite|Firebase|Render|Ranked|Hardcore|Quiz|OK|Skin|Online|Emerald|Diamond|Copper|Iron|Gold|Wither|Enderman|Blaze|Ghast/;
+const ALLOW = /Riddle of the day|A new daily crafting|Impressum|Datenschutz|Mojang|Minecraft|Cuma Asal|Aquarius|MineGuess|Discord|Spotify|Google|Steve|Alex|Creeper|Netherite|Firebase|Render|Ranked|Hardcore|Quiz|OK|Skin|Online|Emerald|Diamond|Copper|Iron|Gold|Wither|Enderman|Blaze|Ghast/;
 
 /** Sichtbare Texte + Attribute der Seite einsammeln. */
 async function collect(page) {

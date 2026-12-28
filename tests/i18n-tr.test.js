@@ -104,3 +104,12 @@ test('Namensliste /api/names: nur kurze echte Namen, keine Saetze/Zahlen, keine 
     assert.ok(tr.includes('Creeper') && tr.includes('İskelet') && tr.includes('Cadı'));
   } finally { await S.stop(); }
 });
+
+test('Hoeher/Tiefer: alle Itemnamen aus pairs.json haben EN- und TR-Namen', () => {
+  const p = require('../pairs.json');
+  const en = require('../assets/mc/answers.en.json').toEn, tr = require('../assets/mc/answers.tr.json').toTr;
+  const names = new Set();
+  p.measures.forEach((m) => m.items.forEach((i) => names.add(i.name)));
+  assert.deepStrictEqual([...names].filter((n) => !en[n]), []);
+  assert.deepStrictEqual([...names].filter((n) => !tr[n]), []);
+});

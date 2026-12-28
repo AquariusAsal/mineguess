@@ -19,9 +19,14 @@
   // Wert mit uebersetzter Einheit; die Einheit wird einzeln uebersetzt, damit auch grosse Zahlen ("1 561") klappen
   function val(v, unit) { var u = unit ? T('1 ' + unit).replace(/^1/, '') : ''; if (v === 1 && window.MGI18n && MGI18n.lang === 'en') u = u.replace(/points$/, 'point'); return fmt(v) + u; }
   function LN(n) { var v = (window.MGQ && MGQ.loc) ? MGQ.loc(n) : n; return v !== n ? v : T(n); }   // Itemnamen in der Sprache der Seite (sonst Woerterbuch)
+  // Itemname in der Sprache der Seite: aus der uebersetzten Frage zur selben ID (der Name steht in Anfuehrungszeichen), sonst Woerterbuch
+  function LNi(it) {
+    var e = window.MGQ && MGQ.byId && MGQ.byId(it.id), m = e && e.question && String(e.question).match(/[„“"‘]([^”“"’]+)[”“"’]/);
+    return m ? m[1] : LN(it.name);
+  }
   function load() {
     if (pool) return Promise.resolve(pool);
-    if (!loading) loading = fetch('pairs.json').then(function (r) { return r.json(); }).then(function (j) { pool = MGPairs.fromMeasures(j); return pool; });
+    if (!loading) loading = Promise.all([fetch('pairs.json').then(function (r) { return r.json(); }), window.MGQ && MGQ.ready ? MGQ.ready : 0]).then(function (r) { pool = MGPairs.fromMeasures(r[0]); return pool; });   // Fragen der Sprache mitladen (Itemnamen)
     return loading;
   }
   function heart(full) {
@@ -66,7 +71,7 @@
   }
   function card(el, c, tpl, hidden) {
     el.innerHTML = '<div class="hl-ico">' + (c.icon ? '<img src="assets/mc/' + esc(c.icon) + '.png" width="48" height="48" alt="" onerror="this.hidden=true">' : '') + '</div>' +
-      '<h3 class="hl-name">' + esc(LN(c.name)) + '</h3><div class="hl-meas">' + esc(tpl.label) + '</div>' +
+      '<h3 class="hl-name">' + esc(LNi(c)) + '</h3><div class="hl-meas">' + esc(tpl.label) + '</div>' +
       '<div class="hl-val" id="' + el.id + '-v">' + (hidden ? '<span class="hl-q-mark" aria-hidden="true">?</span>' : esc(val(c.value, tpl.unit))) + '</div>'+
       '';
     el.className = 'hl-card' + (el.id === 'hl-b' ? ' hl-b' : '');
@@ -85,7 +90,7 @@
     root.querySelector('#hl-status').textContent = '';
     card(root.querySelector('#hl-a'), p.a, p.tpl, false);
     card(root.querySelector('#hl-b'), p.b, p.tpl, true);
-    root.querySelector('#hl-q').innerHTML = esc(p.tpl.ask) + ' <span class="hl-q-sub">' + esc(LN(p.b.name)) + ' im Vergleich zu ' + esc(LN(p.a.name)) + '</span>';
+    root.querySelector('#hl-q').innerHTML = esc(p.tpl.ask) + ' <span class="hl-q-sub">' + esc(LNi(p.b)) + ' im Vergleich zu ' + esc(LNi(p.a)) + '</span>';
     st.revealed = false; stats(); setBtns(true);
     if (!reduced()) { var b = root.querySelector('#hl-b'); b.classList.add('in'); setTimeout(function () { b.classList.remove('in'); }, 320); }
   }
@@ -110,7 +115,7 @@
     if (global.MGBadges) MGBadges.record('hl', { streak: st.s.best });
     countUp(span, p.b.value, val(p.b.value, p.tpl.unit), function () {
       bEl.classList.add(ok ? 'ok' : 'bad');
-      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LN(p.b.name) + ': ' + val(p.b.value, p.tpl.unit) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LN(p.a.name) + ' (' + val(p.a.value, p.tpl.unit) + ').';
+      root.querySelector('#hl-status').textContent = (ok ? 'Richtig. ' : 'Falsch. ') + LNi(p.b) + ': ' + val(p.b.value, p.tpl.unit) + ', das ist ' + (p.higher ? 'höher' : 'tiefer') + ' als ' + LNi(p.a) + ' (' + val(p.a.value, p.tpl.unit) + ').';
       if (!root.querySelector('#hl-next').hidden) root.querySelector('#hl-next').focus({ preventScroll: true });
     });
     bEl.setAttribute('data-res', T(ok ? '✓ Richtig' : '✕ Falsch'));   // CSS-Inhalt wird nicht automatisch uebersetzt

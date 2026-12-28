@@ -131,7 +131,7 @@
     Object.keys(roster).forEach(function (k) { delete roster[k]; });
     (d.players || []).forEach(function (p) { roster[p.id] = p; });
     syncRoster(); sceneInit(); sceneSync();
-    el2('room-status').textContent = d.displayName || '';
+    el2('room-status').textContent = (window.roomLabel ? window.roomLabel(d) : d.displayName) || '';
     el2('lobby-code').textContent = d.roomId;
     hide('join-screen'); show('lobby-screen'); paint();
   });

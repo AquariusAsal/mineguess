@@ -27,7 +27,7 @@ test('Fehlerliste: jede falsche Frage einmal, unbekannte IDs fallen weg', () => 
 });
 
 test('Uebungsrunde schreibt keine Wertung', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'game.html'), 'utf8');
+  const html = ['game.html', 'game-main.js', 'game-late.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   assert.match(html, /function recordCatStat\(cat, correct\) \{\s*if \(!cat \|\| gameMode === 'practice'\) return;/);
   assert.strictEqual((html.match(/if \(!isGuest && gameMode !== 'practice'\) \{ (?:const )?(?:s|stats) ?=/g) || []).length, 3);
   assert.strictEqual((html.match(/if \(gameMode !== 'practice'\) saveTodayState\(state\);/g) || []).length, 2);
