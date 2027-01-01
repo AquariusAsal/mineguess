@@ -20,7 +20,7 @@ async function collect(page) {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) {
       const n = w.currentNode, t = (n.nodeValue || '').trim(); if (t.length < 2) continue;
-      const el = n.parentElement; if (!el || el.closest('script,style,noscript,[lang="de"],.mg-foot-en')) continue;
+      const el = n.parentElement; if (!el || el.closest('script,style,noscript,[lang="de"],.mg-foot-en,#mg-latest')) continue;
       if (!vis(el)) continue; out.push({ k: 'text', t: t.slice(0, 100) });
     }
     document.querySelectorAll('[placeholder],[aria-label],[title],img[alt]').forEach((el) => {

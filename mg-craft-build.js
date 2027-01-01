@@ -404,7 +404,7 @@
     $('#cb-hint').onclick = function () { if (!done && !busy && opts.onHint) opts.onHint(); };
 
     if (demo) $('#cb-hint').hidden = true;
-    paintAll(); renderHand(); renderRecent();
+    paintAll(); renderHand(); if (catalog) renderRecent();
     if (global.MGIcon && MGIcon.ready) MGIcon.ready.then(function () { MGIcon.__ok = true; fillOut(); });
     function fillOut() { var n = $('#cb-out'); if (n) n.innerHTML = imgP(resPath(), 'craft-big', 64, q.answer) + (count ? '<span class="craft-count">' + count + '</span>' : ''); }
     loadCatalog(function () { paintAll(); renderHand(); renderRecent(); if (!global.MGIcon || MGIcon.__ok) fillOut(); });

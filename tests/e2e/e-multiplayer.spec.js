@@ -21,7 +21,7 @@ test('Multiplayer: 2 Spieler, Raum, Runde, Glocke, Antwort, Ergebnis, Emote', as
     await a.locator('.btn-primary:has-text("Raum erstellen")').click();
     await enter(b, 'Bob');
     await b.locator('#tabbtn-public').click();
-    const row = b.locator('.room-row:has-text("Alices Raum")');
+    const row = b.locator('.room-row').filter({ hasText: /Alice/ })   // Standardname je Sprache: "Raum von Alice" / "Alice's room" / "Oda: Alice";
     await expect(row).toBeVisible({ timeout: 15000 });
     await row.click();
     // Beide bereit

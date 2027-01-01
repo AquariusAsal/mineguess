@@ -50,7 +50,7 @@
       if (scene && fb) {
         var ok = !!fb.correct, txt = String(unit ? value + ' ' + unit : value);
         const tmo = /Zeit abgelaufen/.test(String(fb.text || ''));   // gleiche Reaktionen wie im Multiplayer: Sprechblase sofort, Pose nach 350 ms, Timeout-Pose
-        scene.say('player', tmo ? ((window.MGI18n && MGI18n.t) ? MGI18n.t('Zeit abgelaufen') : 'Zeit abgelaufen') : txt, ok ? 'correct' : 'wrong');
+        scene.say('player', tmo ? '…' : txt, ok ? 'correct' : 'wrong');
         setTimeout(() => { try { scene.react('player', tmo ? 'timeout' : (ok ? 'correct' : 'wrong')); scene.react('reporter', ok ? 'correct' : 'wrong'); } catch (e) {} }, 350);
       }
     } catch (e) {}

@@ -32,7 +32,7 @@ test('Welle 3: Lernstand, Ueben, Vorlesen; ohne Einwilligung wird nichts gesende
   await c.page.locator('.learn-go').first().click();
   const text = await h.soloQuestion(c.page);
   await expect(c.page.locator('#category-pill')).toContainText('Blöcke');
-  const speak = c.page.locator('#question-text + .mg-speak');
+  const speak = c.page.locator('.mg-speak');
   await expect(speak).toBeVisible();
   expect(await c.page.evaluate(() => window.__spoken.length)).toBe(0);   // kein Autoplay
   await speak.click();

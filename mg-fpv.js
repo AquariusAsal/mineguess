@@ -184,9 +184,11 @@
   // Handy: Ich-Ansicht- und Emote-Knopf stehen in einer eigenen Zeile unter der Eingabe statt fest ueber "Antworten"/"Melden"
   function dock() {
     var d = document.getElementById('mg-fab-dock'); if (!d) return;
-    var use = global.innerWidth <= 640 && !document.body.classList.contains('fpv-on') && !!d.parentNode.offsetParent;
-    [btn, document.querySelector('.mge-fab')].forEach(function (el) {
+    var use = !document.body.classList.contains('fpv-on') && !!d.parentNode.offsetParent;
+    if (!d.getAttribute('role')) { d.setAttribute('role', 'toolbar'); d.setAttribute('aria-label', tr('Aktionen')); }
+    [document.querySelector('.mg-speak'), btn, document.querySelector('.mge-fab')].forEach(function (el) {
       if (!el) return;
+      if (!use && el.classList.contains('mg-speak')) { var qt = document.getElementById('question-text'); if (qt && el.previousSibling !== qt && qt.parentNode) qt.parentNode.insertBefore(el, qt.nextSibling); el.classList.remove('docked'); return; }
       var to = use ? d : document.body;
       if (el.parentNode !== to) to.appendChild(el);
       el.classList.toggle('docked', use);

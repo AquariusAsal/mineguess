@@ -39,7 +39,17 @@
 
   var ov = null, last = null;
   function close() { if (!ov) return; ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); if (last && last.focus) { try { last.focus(); } catch (e) {} } }
-  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key === 'Tab' && ov) {   /* Fokusfalle wie im Einstellungen-Dialog */
+      var f = [].slice.call(ov.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (n) { return !n.disabled && n.getClientRects().length; });
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], lastEl = f[f.length - 1], act = document.activeElement;
+      if (!ov.contains(act)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && act === first) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && act === lastEl) { e.preventDefault(); first.focus(); }
+    }
+  }
   function open() {
     if (ov) return;
     last = document.activeElement;

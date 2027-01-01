@@ -890,7 +890,7 @@ img.mg-banner, .mg-logo img.mg-banner, header h1 img.mg-banner { max-width:none;
 .mg-lang-note[hidden] { display:none; }
 #nav-gear, #settings-slot { display:flex; flex-wrap:nowrap; align-items:center; gap:6px; }
 .mg-lang + .mg-gear { margin-left:0; }
-@media (max-width:400px) { .mg-nav { gap:6px; padding-left:10px; padding-right:10px; } .mg-chip.mg-lang { min-width:40px; padding:4px 4px; } #nav-gear, #settings-slot { gap:4px; } .mg-nav .mg-nav-links { gap:2px; } }
+@media (max-width:400px) { .mg-nav { gap:6px; padding-left:10px; padding-right:10px; } .mg-chip.mg-lang { min-width:44px; padding:4px 4px; } #nav-gear, #settings-slot { gap:4px; } .mg-nav .mg-nav-links { gap:2px; } }
 
 /* Emote-Rad (mg-emote.js) */
 .mge { position:fixed; inset:0; z-index:1800; display:grid; place-items:center; background:rgba(0,0,0,.55); }
@@ -1416,3 +1416,69 @@ body.mg-consent-open .result-foot { bottom:var(--mg-consent-h, 0px); }
 
 /* Details-Popover oben am Bildschirm, damit es Eingabe und Antworten nicht verdeckt */
 .mgc-det[open] > p { position:fixed; top:0; bottom:auto; left:0; right:0; max-height:40vh; border:0; border-bottom:3px solid var(--border2); box-shadow:0 6px 18px rgba(0,0,0,.4); z-index:430; }
+
+/* UI-5: Schnellgewinne */
+.category-pill { background:transparent; border:1px dashed var(--border2); border-radius:999px; font-weight:600; text-transform:none; letter-spacing:0; }
+.pill-lbl { opacity:.7; font-weight:400; }
+.atm-row { display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; }
+.atm-row .attempts-bar { flex:1 1 180px; }
+.atm-row .timer-wrap { flex:0 0 auto; margin:0; }
+.sc-check { min-height:44px; align-items:center; cursor:pointer; padding:6px 0; }
+.sc-check input { width:24px; height:24px; flex:none; margin:0; }
+.mg-footer a, .mg-foot-text a { display:inline-flex; align-items:center; min-height:44px; }
+.mg-foot-src a { display:inline; min-height:0; }
+#scene-toggle, .scene-toggle { min-height:44px; }
+.mg-chip, #mode-profile .mg-chip { min-height:44px; }
+.sc a, .mgs a:not(.mgs-skip), .mgs-side a { display:inline-flex; align-items:center; min-height:44px; }
+/* Profil-Dialoge im Spielstil: Tabs umbrechen statt aus dem Bild zu laufen, Eingaben mit Spielrahmen */
+@media (max-width:1000px) { .sc-tabs { flex-wrap:wrap !important; overflow:visible !important; } .sc-tab { flex:1 1 auto !important; } }
+.sc-card input.form-input, .sc-card input[type="text"], .sc-card input[type="search"], #mg-profile input[type="text"] { background:var(--bg3, #1f232b); color:var(--text); border:2px solid var(--border2); border-radius:0; min-height:44px; padding:8px 10px; font:inherit; box-shadow:inset 0 3px 0 rgba(0,0,0,.35); }
+.sc-card input.form-input:focus-visible, #mg-profile input[type="text"]:focus-visible { outline:3px solid var(--blue); outline-offset:1px; }
+.atm-row { flex-wrap:nowrap !important; gap:10px; } .atm-row .attempts-bar { flex:1 1 50px !important; min-width:0; } .atm-row #attempt-label { flex:0 0 auto; white-space:nowrap; } .atm-row .timer-wrap { flex:0 0 auto; }
+
+/* UI-6: einheitliche Aktionsleiste (Vorlesen, Ich-Ansicht, Emotes), 44 px, beschriftet */
+.mg-fab-dock { flex-wrap:wrap; gap:10px; }
+.mg-fab-dock .mg-speak, .mg-fab-dock .fpv-btn, .mg-fab-dock .mge-fab { position:static !important; display:inline-flex !important; flex-direction:row; align-items:center; justify-content:center; gap:8px; width:auto !important; height:auto !important; min-width:44px; min-height:44px; margin:0; padding:6px 14px; border-radius:var(--r); font:700 .85rem var(--font); background:var(--bg1); color:var(--text); border:2px solid var(--border2); }
+.mg-fab-dock .mg-speak[hidden], .mg-fab-dock .fpv-btn[hidden], .mg-fab-dock .mge-fab[hidden] { display:none !important; }
+.mg-fab-dock .fpv-btn span { display:inline !important; }
+.mg-fab-dock .mge-fab .mge-fab-t { font:700 .85rem var(--font); }
+.mg-fab-dock .mge-fab svg { width:20px; height:20px; }
+.mg-fab-dock .mg-speak[aria-pressed="true"] { outline:2px solid var(--green); }
+/* Hellmodus: AA-Kontrast (>= 4,5:1) */
+[data-theme="light"] .nl-box { background:var(--bg2); border-color:var(--border2); }
+[data-theme="light"] .nl-title, [data-theme="light"] .nl-ends { color:var(--text); }
+[data-theme="light"] .nl-sol-lbl { color:#1d5a12; }
+[data-theme="light"] .nl-stem { background:var(--border2); }
+[data-theme="light"] .nl-axis { background:var(--text); }
+[data-theme="light"] .nl-pin, [data-theme="light"] .nl-dot { border-color:var(--text); }
+[data-theme="light"] .attempt-label { color:var(--text); }
+[data-theme="light"] .mg-fig-label { background:rgba(0,0,0,.78); color:#fff; }
+[data-theme="light"] .funfact-label { color:#6a4a00; }
+[data-theme="light"] .mode-tag { color:var(--text); }
+[data-theme="light"] .green-tag { color:#265010; }
+/* F1: Ich-Ansicht Handy: Antworten-Knopf nicht abschneiden (Karte scrollt statt zu beschneiden) */
+body.fpv-on .fpv-map { overflow-y:auto; }
+/* B4: Fehlerbanner wie das Offline-Banner */
+.mg-offline { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; }
+.mg-offline.mg-err { border-color:var(--red); bottom:calc(12px + var(--safe-b, 0px)); }
+body:has(#mg-offline) .mg-offline.mg-err { bottom:calc(92px + var(--safe-b, 0px)); }
+/* B2: Profil und Figur im Spielstil */
+.mg-profile-card { box-shadow:0 0 0 2px var(--bg), 0 8px 0 rgba(0,0,0,.35); }
+.mg-profile-input { box-shadow:inset 0 3px 0 rgba(0,0,0,.3); border-radius:0; }
+.mg-profile-input:focus-visible { outline:3px solid var(--blue); outline-offset:1px; }
+.mg-profile-card h2 { letter-spacing:.04em; }
+/* S1: Skelett beim Laden der Frage */
+#question-text:is(:empty) { min-height:3.2em; }
+.mg-chip { min-width:44px; }
+@media (max-width:700px) { body.fpv-on #game-wrapper main.fpv-map, body.fpv-on .fpv-map { max-height:calc(100dvh - 150px) !important; } }
+/* UI-7: Touch-Ziele und Ueberlauf */
+.door-nav a { min-height:44px; }
+.mg-foot-src a { display:inline-block; padding:14px 2px; margin:-14px 0; }
+.mg-foot-src { line-height:1.6; }
+html, body { max-width:100%; }
+#mg-slowhint { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:1900; display:flex; align-items:center; gap:10px; max-width:min(420px,calc(100vw - 24px)); padding:12px 16px; background:var(--bg1); color:var(--text); border:2px solid var(--border2); border-radius:var(--r); font:600 .95rem var(--font); box-shadow:0 8px 0 rgba(0,0,0,.35); }
+#mg-slowhint .sp { width:18px; height:18px; border:3px solid var(--border2); border-top-color:var(--green); border-radius:50%; animation:mgSpin .8s linear infinite; flex:none; }
+@keyframes mgSpin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #mg-slowhint .sp { animation:none; } }
+@media (max-width:420px) { .mg-nav .mg-logo img.mg-banner { height:30px !important; width:auto; } .mg-nav { gap:4px; } }
+@media (max-width:380px) { .mg-nav .mg-logo img.mg-banner { height:26px !important; } .mg-nav .mg-nav-links .btn { padding:6px 6px; font-size:.85rem; } .mg-nav .mg-nav-links .mg-nav-link { padding:0 2px; } .mg-nav { padding-left:8px; padding-right:8px; } }

@@ -271,6 +271,9 @@ function showResult(won, ptsThisQuestion, speedBonus) {
   title.textContent = won ? 'Richtig!' : 'Falsch!';
   title.className   = won ? 'result-title correct-title' : 'result-title wrong-title';
   panel.classList.add('show');
+  if (gameMode !== 'blitz') setTimeout(() => {   /* K1: Fokus nach dem Absenden auf Weiter bzw. Teilen statt auf body */
+    try { const _nb = document.getElementById('btn-continue-now'), _na = document.getElementById('next-actions'); const _t = (_nb && _na && !_na.hidden) ? _nb : document.getElementById('btn-share'); if (_t && !document.querySelector('#hc-end, #ch-end, #pr-end, #comp-end:not(.hidden)')) _t.focus({ preventScroll: true }); } catch (e) {}
+  }, 200);
   setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 120);
 
   // Points display
@@ -343,6 +346,10 @@ function showResult(won, ptsThisQuestion, speedBonus) {
     return;
   }
   if (gameMode === 'daily') {
+    { /* B5: Weiter-Knopf auch im Daily, per Tastatur erreichbar */
+      const na = document.getElementById('next-actions'), nb = document.getElementById('btn-continue-now'), pb = document.getElementById('btn-pause-next');
+      if (na && nb) { na.hidden = false; if (pb) pb.hidden = true; nb.onclick = () => { clearTimeout(nextTimeout); document.getElementById('result-panel').classList.remove('show'); questionPoints = 0; questionHints = 0; loadNextQuestion(); }; }
+    }
     nextTimeout = setTimeout(() => {
       document.getElementById('result-panel').classList.remove('show');
       questionPoints = 0; questionHints = 0;
@@ -484,7 +491,7 @@ function startTimer() {
     rankedNote();
         } else {
           if (gameMode !== 'practice') saveTodayState(state);
-          showToast('Zeit abgelaufen! Nächster Versuch…');
+          showToast('Nächster Versuch…');
           startTimer(); // restart for next attempt
         }
       }
@@ -678,6 +685,17 @@ async function submitGuess() {
 // ── Init ──────────────────────────────────────────────────────────────────────
 let todayKey = '';
 
+function showLoadError() {   /* S2: dauerhafter Fehlerzustand mit Erneut-versuchen-Knopf */
+  if (document.getElementById('mg-loaderr')) return;
+  const T = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;
+  const b = document.createElement('div'); b.id = 'mg-loaderr'; b.className = 'mg-offline mg-err'; b.setAttribute('role', 'alert');
+  const sp = document.createElement('span'); sp.textContent = T('Die Fragen konnten nicht geladen werden. Prüfe deine Verbindung.');
+  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn btn-primary'; bt.textContent = T('Erneut versuchen');
+  bt.addEventListener('click', () => location.reload());
+  b.appendChild(sp); b.appendChild(bt); document.body.appendChild(b);
+  const q = document.getElementById('question-text'); if (q) q.textContent = T('Die Fragen konnten nicht geladen werden. Prüfe deine Verbindung.');
+  try { bt.focus(); } catch (e) {}
+}
 async function init() {
   todayKey = getDateKey();
   updateStatsDisplay();
@@ -685,6 +703,7 @@ async function init() {
   // Fragen: einzige Quelle ist /questions.json (gleiche Datei nutzt der Multiplayer-Server)
   const blockedReady = loadBlocked();
   let questions = [];
+  const _slowT = setTimeout(() => { const _q = document.getElementById('question-text'); if (_q && !allQuestions.length && /Lade Frage|Loading question|Soru/.test(_q.textContent)) { _q.textContent = (window.MGI18n && MGI18n.t) ? MGI18n.t('Verbindung langsam… Die Fragen werden noch geladen.') : 'Verbindung langsam… Die Fragen werden noch geladen.'; } }, 6000);
   try {
     const res = await (window.__mgQ || fetch('questions.json', { cache: 'no-cache' }));
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -692,9 +711,11 @@ async function init() {
     if (!Array.isArray(questions) || !questions.length) throw new Error('leer');
   } catch (e) {
     console.error('questions.json konnte nicht geladen werden:', e);
-    showToast('Fragen konnten nicht geladen werden. Bitte Seite neu laden.', 6000);
+    clearTimeout(_slowT);
+    showLoadError();
     return;
   }
+  clearTimeout(_slowT);
   await blockedReady;
   // Shuffle questions for this session
   try { MGQ.attach(questions); MGQ.ready.then(() => MGQ.attach(allQuestions)); } catch (e) {}   // EN-Fassungen: nie warten; bis sie da sind (oder bei null) wird Deutsch gezeigt
@@ -871,7 +892,7 @@ async function loadNextQuestion() {
   // Show category emoji as small decoration
     const catPill = document.getElementById('category-pill');
   if (catPill && question.category) {
-    catPill.innerHTML = MGIcon.category(question.category, 16) + ' ' + escHtml(MGQ.cat(question.category));
+    catPill.innerHTML = '<span class="pill-lbl">' + ((window.MGI18n && MGI18n.t) ? MGI18n.t('Kategorie:') : 'Kategorie:') + '</span> ' + MGIcon.category(question.category, 16) + ' ' + escHtml(MGQ.cat(question.category));
   }
 
   qEl.textContent = MGQ.q(question);
@@ -2035,7 +2056,10 @@ function closeCraftMode() { document.getElementById('craft-mode-dialog').classLi
 function selectMode(mode, craftChosen) {
   if (mode === 'crafting' && !craftChosen) { openCraftMode(); return; }
   if (!allQuestions.length) {
-    (window.questionsReady || Promise.resolve()).then(() => { if (allQuestions.length) selectMode(mode); });
+    const _T = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;   /* S3: sichtbarer Lade-Hinweis direkt nach dem Klick */
+    let _h = document.getElementById('mg-slowhint');
+    if (!_h) { _h = document.createElement('div'); _h.id = 'mg-slowhint'; _h.setAttribute('role', 'status'); const sp = document.createElement('span'); sp.className = 'sp'; const tx = document.createElement('span'); tx.id = 'mg-slowhint-t'; tx.textContent = _T('Fragen werden geladen…'); _h.appendChild(sp); _h.appendChild(tx); document.body.appendChild(_h); setTimeout(() => { const t = document.getElementById('mg-slowhint-t'); if (t) t.textContent = _T('Verbindung langsam… Die Fragen werden noch geladen.'); }, 6000); }
+    (window.questionsReady || Promise.resolve()).then(() => { const h = document.getElementById('mg-slowhint'); if (h) h.remove(); if (allQuestions.length) selectMode(mode); });
     return;
   }
   document.getElementById('mode-screen').classList.add('hidden');
