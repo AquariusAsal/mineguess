@@ -61,6 +61,7 @@ h2.sec { font-family:var(--font-px); font-size:clamp(1.3rem,4vw,1.9rem); line-he
 .hero .hero-note { margin-bottom:0; }
 .mg-latest { display:flex; flex-direction:column; gap:3px; margin-top:16px; padding:10px 12px; text-decoration:none; color:var(--text); background:var(--bg1); border:2px solid var(--border2); box-shadow:inset 0 -3px 0 rgba(0,0,0,.28); border-radius:var(--r); }
 .mg-latest[hidden] { display:none; }
+.mgl-lang { font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
 .mg-latest:hover { border-color:var(--green); }
 .mgl-head { font-size:.75rem; color:var(--muted); }
 .mgl-head::before { content:"Latest update · "; }
@@ -193,7 +194,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
         </div>
         <p class="hero-note">Kostenlos, ohne Anmeldung spielbar.</p>
         <a class="mg-latest" id="mg-latest" href="news.html" lang="en" translate="no" hidden>
-          <span class="mgl-head mgl-date"></span>
+          <span class="mgl-lang">News (English)</span><span class="mgl-head mgl-date"></span>
           <strong class="mgl-title"></strong>
           <span class="mgl-excerpt"></span>
           <span class="mgl-more">Click to read more</span>
@@ -204,17 +205,17 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
   </section>
 
   <div class="wrap"><ul class="stats" aria-label="MineGuess in Zahlen">
-    <li><b data-count="10">0</b><span>Spielmodi</span></li>
-    <li><b data-count="8">0</b><span>Spieler pro Raum</span></li>
-    <li><b data-count="5">0</b><span>Ränge</span></li>
-    <li><b data-count="36">0</b><span>Advancements</span></li>
+    <li><b data-count="10">10</b><span>Spielmodi</span></li>
+    <li><b data-count="8">8</b><span>Spieler pro Raum</span></li>
+    <li><b data-count="5">5</b><span>Ränge</span></li>
+    <li><b data-count="36">36</b><span>Advancements</span></li>
   </ul></div>
 
   <section id="modi">
     <div class="wrap">
       <p class="eyebrow">Spielmodi</p>
       <h2 class="sec">Such dir deinen Modus aus</h2>
-      <p class="lead">Zum Üben, für den schnellen Lauf, für den Rang oder gegen echte Gegner.</p>
+      <p class="lead">Im Menü gibt es drei Bereiche: Üben, Heute (Tägliche Challenge und Crafting-Rätsel des Tages) und Gegen andere.</p>
       <div class="modes">
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/grass_block_top.png)"><img src="assets/mc/block/grass_block_side.png" width="48" height="48" alt=""></div>
@@ -244,7 +245,7 @@ body.pg-out main { opacity:0; transition:opacity .15s; }
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/crafting_table_top.png)"><img src="assets/mc/block/crafting_table_front.png" width="48" height="48" alt=""></div>
           <div class="mode-body"><h3>Crafting-Rätsel <span class="tag tag-green">Neu</span></h3>
-          <p>Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst ins Raster. Mit 3D-Symbolen für Treppen, Stufen, Zäune und mehr.</p><span class="go">Rätseln</span></div>
+          <p>Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst ins Raster. Mit 3D-Symbolen für Treppen, Stufen, Zäune und mehr. Jeden Tag gibt es außerdem ein neues Crafting-Rätsel des Tages.</p><span class="go">Rätseln</span></div>
         </a>
         <a class="mode" href="game.html">
           <div class="mode-img" style="background-image:url(assets/mc/block/red_wool.png)"><img src="assets/mc/gui/heart_full.png" width="48" height="48" alt="" style="image-rendering:pixelated"></div>

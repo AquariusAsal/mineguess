@@ -196,7 +196,7 @@ function addGuessRow(value, unit, fb) {
   row.className = 'guess-item ' + (clsMap[fb.cls] || 'wrong');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const label = esc(unit ? `${value} ${unit}` : value);
-  row.innerHTML = `<span style="font-size:1rem">${fb.arrow}</span><span style="flex:1;font-weight:500">${label}</span><span style="font-size:0.8rem;opacity:0.8">${fb.text}</span>`;
+  row.innerHTML = `<span style="font-size:1rem">${fb.arrow}</span><span style="flex:1;font-weight:500">${label}</span><span style="font-size:0.8rem;opacity:0.8">${fb.correct ? "" : fb.text}</span>`;   // "Richtig!" steht schon im Ergebnis-Titel (nicht doppelt)
   list.appendChild(row);
 }
 
@@ -271,6 +271,7 @@ function showResult(won, ptsThisQuestion, speedBonus) {
   title.textContent = won ? 'Richtig!' : 'Falsch!';
   title.className   = won ? 'result-title correct-title' : 'result-title wrong-title';
   panel.classList.add('show');
+  setTimeout(() => { try { panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 120);
 
   // Points display
   const ptsEl = document.getElementById('pts-earned');
@@ -279,6 +280,7 @@ function showResult(won, ptsThisQuestion, speedBonus) {
     const boostLabel = '';
     const _spd = (speedBonus && speedBonus > 0 && gameMode === 'competition') ? ' <span style="font-size:.75rem;color:var(--yellow)">+' + speedBonus + ' Speed</span>' : '';
     ptsEl.innerHTML = '+' + Math.max(0, pts).toLocaleString() + ' Pkt.' + boostLabel + _spd;
+    { const _pw = document.createElement('span'); _pw.className = 'pts-why'; _pw.textContent = ' ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(gameMode === 'competition' ? '(Basis + Tempo + Serie)' : '(nach Schwierigkeit und Versuchen)') : ''); ptsEl.appendChild(_pw); }
     ptsEl.className = 'pts-earned';ptsEl.style.color='var(--green)';
   } else {
     ptsEl.textContent = pts + ' Pkt. diese Frage';
@@ -369,8 +371,10 @@ function showResult(won, ptsThisQuestion, speedBonus) {
     if (!won) { document.getElementById('next-countdown').textContent = ''; setTimeout(showHardcoreEnd, 2200); return; }
   }
   // Auto-advance
-  let secs = 4;
+  let secs = 8;   // genug Zeit zum Lesen; "Weiter" geht sofort, "Pause" haelt an
   const cd = document.getElementById('next-countdown');
+  const na = document.getElementById('next-actions'), nb = document.getElementById('btn-continue-now'), pb = document.getElementById('btn-pause-next');
+  if (na) { na.hidden = false; pb.hidden = false; pb.textContent = (window.MGI18n && MGI18n.t) ? MGI18n.t('Pause') : 'Pause'; nb.onclick = () => { clearInterval(nextIv); cd.innerHTML = ''; loadNextQuestion(); }; pb.onclick = () => { clearInterval(nextIv); cd.textContent = ''; pb.hidden = true; }; }
   cd.innerHTML = `Nächste Frage in <strong>${secs}</strong>…`;
   clearTimeout(nextTimeout);
   clearInterval(nextIv);
@@ -517,6 +521,11 @@ function buildInput() {
   if (window.MGCraft) { const ch = document.getElementById('craft-host'); if (question && question.type === 'crafting') MGCraft.render(ch, question); else MGCraft.clear(ch); }
   if (window.MGHand) { if (question && question.type === 'crafting') { MGHand.show(document.querySelector('#craft-host .craft-panel')); MGHand.hold(null); } else MGHand.hide(); }
 
+  { // Kurzzeile je Fragetyp: sagt vorher, wie geantwortet wird
+    const T_ = (s) => (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s;
+    const hintTxt = (Array.isArray(question.choices) && question.choices.length === 2) ? (question.fmt === 'tf' ? 'Wahr oder Mythos?' : 'Wähle eine der zwei Antworten') : question.type === 'number' ? 'Gib eine Zahl ein' : 'Nenne den Namen';
+    const th = document.createElement('div'); th.className = 'type-hint'; th.textContent = T_(hintTxt); area.appendChild(th);
+  }
   if (Array.isArray(question.choices) && question.choices.length === 2 && window.MGIcon && MGIcon.choiceButtons) {
     // ODER-Frage: nur diese zwei Buttons (zufaellige Reihenfolge je Frage), Versuche/Timer/Ranked unveraendert
     const hid = document.createElement('input');
@@ -561,7 +570,7 @@ function buildInput() {
     inp.type         = 'text';
     inp.id           = 'answer-input';
     inp.className    = 'answer-input';
-    inp.placeholder  = MGI18n.t('Mob / Item / Block eingeben (DE oder EN)…');
+    inp.placeholder  = MGI18n.t('Antwort eingeben…');
     inp.autocomplete = 'off';
     inp.spellcheck   = false;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
@@ -579,6 +588,7 @@ function buildInput() {
   btn.textContent = 'Antworten';
   btn.addEventListener('click', submitGuess);
   area.appendChild(btn);
+  if (document.body.classList.contains('mg-consent-open')) { const fit = () => { try { const bar = document.getElementById('mg-consent'); if (!bar || bar.hidden) return; const lim = bar.getBoundingClientRect().top - 10; const last = btn.getBoundingClientRect().bottom; if (last > lim) window.scrollBy(0, Math.ceil(last - lim)); } catch (e) {} }; setTimeout(fit, 80); setTimeout(fit, 500); }
 }
 
 
@@ -760,6 +770,7 @@ function getEnglishName(name) {
 
 // ── Load next question ────────────────────────────────────────────────────────
 async function loadNextQuestion() {
+  { const na = document.getElementById('next-actions'); if (na) na.hidden = true; }
   document.getElementById('result-panel').classList.remove('show');
   document.getElementById('next-countdown').innerHTML = '';
   document.getElementById('guesses-list').innerHTML   = '';
@@ -817,6 +828,7 @@ async function loadNextQuestion() {
     if (dailyIndex >= DAILY_TOTAL) { showDailyEnd(); return; }
     question = allQuestions[dailyOrder[dailyIndex]];
     dailyIndex++;
+    { const _dn = document.getElementById('dy-n'); if (_dn) _dn.textContent = dailyIndex; }
   } else {
     if (currentIndex >= questionOrder.length) {
       const _cmb = (typeof craftModePref === 'function') ? craftModePref() : 'guess';
@@ -965,7 +977,7 @@ function finishAuth() {
     document.getElementById('btn-mode-signout').style.display = '';
   } else {
     document.getElementById('mode-welcome').innerHTML = 'Du spielst als <strong>Gast</strong> – keine Statistiken gespeichert.';
-    document.getElementById('comp-mode-tag').textContent = 'Nur Accounts';
+    document.getElementById('comp-mode-tag').textContent = 'Gast: Rang nur hier';
   }
 }
 
@@ -1977,7 +1989,9 @@ function showCountdown(callback) {
   overlay.classList.add('active');
   const steps  = ['3','2','1','GO!'];
   const labels = ['Bereit machen…','Gleich los…','Jetzt!','Viel Erfolg!'];
-  let i = 0;
+  let i = 0, cdT = 0, cdDone = false;
+  function finishCd() { if (cdDone) return; cdDone = true; clearTimeout(cdT); overlay.removeEventListener('click', finishCd); overlay.classList.remove('active'); callback(); }
+  overlay.addEventListener('click', finishCd);   // Tippen ueberspringt den Countdown
   function tick() {
     numEl.className = '';
     void numEl.offsetWidth;
@@ -1985,12 +1999,12 @@ function showCountdown(callback) {
     lblEl.textContent  = labels[i];
     if (window.MGAudio) MGAudio.countdown(i);
     numEl.className   = (i < 3) ? 'cd-pop' : 'cd-go';
-    if (i < 3) { i++; setTimeout(tick, 850); }
+    if (i < 3) { i++; cdT = setTimeout(tick, 330); }
     else {
-      setTimeout(() => {
+      cdT = setTimeout(() => {
         numEl.className = 'cd-out';
-        setTimeout(() => { overlay.classList.remove('active'); callback(); }, 300);
-      }, 600);
+        cdT = setTimeout(finishCd, 150);
+      }, 250);
     }
   }
   tick();
@@ -2065,6 +2079,8 @@ function actualStartMode(mode) {
   gameMode       = mode;
   if (window.MGRounds) MGRounds.reset();
   MAX_ATTEMPTS   = 3;
+  try { if (window.MGRules) MGRules.coach(mode); } catch (e) {}
+  { const _dy = document.getElementById('dy-bar'); if (_dy) _dy.hidden = (mode !== 'daily'); }
   { document.getElementById('pr-bar').hidden = (mode !== 'practice'); if (mode === 'practice') { document.getElementById('pr-n').textContent = '1'; document.getElementById('pr-total').textContent = questionOrder.length; } const _hb = document.getElementById('hc-bar'); if (_hb) _hb.hidden = (mode !== 'hardcore'); const _cb = document.getElementById('ch-bar'); if (_cb) _cb.hidden = (mode !== 'challenge'); }
   if (mode === 'hardcore') { hcState = MGModes.hardcore.newState(); hcVariant = 'guess'; }
   sessionPoints  = 0;
@@ -2381,7 +2397,7 @@ initBgCanvas();
   window.questionsReady = init(); // load questions.json first
   if (!initFirebase()) {
     // Firebase vorhanden, aber ohne Zustimmung nicht geladen: Anmeldefenster trotzdem anbieten
-    if (firebaseConfigured() && typeof firebase === 'undefined' && !guestChosen()) document.getElementById('auth-modal').classList.remove('hidden');
+    if (firebaseConfigured() && typeof firebase === 'undefined' && !guestChosen()) document.getElementById('btn-guest-play').click();   // erster Besuch: direkt als Gast, Anmeldung spaeter im Profil
     else finishAuth();
     return;
   }
@@ -2396,7 +2412,7 @@ initBgCanvas();
       isGuest = true; finishAuth();   // in dieser Browser-Sitzung schon als Gast gewaehlt: Fenster nicht erneut oeffnen
     } else if (!_authDone) {
       // Nicht erneut öffnen, wenn der Nutzer schon "Als Gast spielen" gewählt hat (Race)
-      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('btn-guest-play').click();   // direkt als Gast, Google-Anmeldung steht im Profil
     }
   });
 })();

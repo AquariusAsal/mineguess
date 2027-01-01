@@ -43,9 +43,9 @@
   function open(focus) {
     if (!box) {
       box = document.createElement('section'); box.id = 'mg-consent'; box.setAttribute('role', 'region'); box.setAttribute('aria-labelledby', 'mg-consent-title');
-      box.innerHTML = '<div class="mgc-in"><div class="mgc-text"><h2 id="mg-consent-title">' + t('Speicher und Dienste von Dritten') + '</h2>' +
+      box.innerHTML = '<div class="mgc-in"><div class="mgc-text"><details class="mgc-det"><summary id="mg-consent-title">' + t('Speicher und Dienste von Dritten') + ' <span class="mgc-more">' + t('Details') + '</span></summary>' +
         '<p>' + t('Einstellungen und Spielstände speichert dein Browser, das ist nötig. Nur mit „Alle akzeptieren“ werden Google Firebase beim Seitenaufruf und der Spotify-Player geladen, und es dürfen anonyme Fehlerberichte und anonyme Nutzungszähler an unseren Server gehen. Die Google-Anmeldung kannst du auch ohne das selbst starten.') +
-        ' <a href="datenschutz.html">' + t('Datenschutz') + '</a></p></div>' +
+        ' <a href="datenschutz.html">' + t('Datenschutz') + '</a></p></details></div>' +
         '<div class="mgc-btns"><button type="button" class="btn mgc-btn" id="mgc-necessary">' + t('Nur notwendige') + '</button>' +
         '<button type="button" class="btn mgc-btn" id="mgc-all">' + t('Alle akzeptieren') + '</button></div></div>';
       document.body.appendChild(box);

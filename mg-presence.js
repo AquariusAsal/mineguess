@@ -26,7 +26,7 @@
   function show(counts) {
     [].forEach.call(document.querySelectorAll('#mode-screen .mode-card'), function (card) {
       var n = counts ? counts[modeOfCard(card)] : undefined, el = card.querySelector('.mode-count');
-      if (typeof n !== 'number' || n < 0) { if (el) el.remove(); return; }
+      if (typeof n !== 'number' || n <= 0) { if (el) el.remove(); return; }
       if (!el) { el = document.createElement('span'); el.className = 'mode-count'; card.appendChild(el); }
       if (el.getAttribute('data-n') === String(n)) return;
       el.setAttribute('data-n', String(n)); el.classList.toggle('zero', n === 0);

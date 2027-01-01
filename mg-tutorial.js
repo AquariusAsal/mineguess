@@ -16,7 +16,7 @@
 
   // type bestimmt das Beispiel; choice: Antworten wie im Spiel (MGIcon.choiceButtons), right: richtige Antwort
   var STEPS = [
-    { id: 'intro', title: 'So funktioniert es', icon: 'block/grass_block_side', text: 'Du bekommst Fragen zu Minecraft. In diesen paar Schritten probierst du jeden Modus einmal aus.', next: 'Los geht’s' },
+    { id: 'intro', title: 'So geht’s', icon: 'block/grass_block_side', text: 'Du bekommst Fragen zu Minecraft. Vier kurze Schritte, dann geht es los.', next: 'Los geht’s' },
     { id: 'endless', title: 'Endlosmodus', icon: 'item/book', text: 'Fragen ohne Ende. Tippe die Antwort ein, Vorschläge helfen dir.', type: 'input', cat: 'Mobs', q: 'Welcher grüne Mob explodiert, wenn er dir zu nahe kommt?' },
     { id: 'blitz', title: 'Blitz-Modus', icon: 'item/firework_rocket', text: '60 Sekunden, so viele Fragen wie möglich. Schnell sein bringt Bonus.', type: 'number', cat: 'Allgemein', q: 'Wie viele Herzen hat ein Spieler normalerweise?', timer: 60 },
     { id: 'daily', title: 'Tägliche Challenge', icon: 'item/clock_00', text: '5 Fragen pro Tag, für alle gleich. So baust du eine Serie auf.', type: 'choice', cat: 'Mobs', q: 'Welches Tier legt Eier?', choice: ['Huhn', 'Kuh'], right: 'Huhn', bar: ['Frage 1 / 5'] },
@@ -277,8 +277,15 @@
     dlg.addEventListener('keydown', function (e) { e.stopPropagation(); });   // Spiel-Tasten (1/2, W/M, B, V) nicht durchreichen
   }
   // first === 'auto': erster Besuch (Vollbild, Einfuehrung zuerst); sonst Fenster wie die Einstellungen
+  var FULL = STEPS.slice(), builtShort = null;
+  // Erster Besuch: nur 4 kurze Schritte; das vollstaendige Tutorial bleibt ueber "Wie spielt man?" erreichbar
+  var SHORT_IDS = ['intro', 'endless', 'joker', 'end'];
   function open(first) {
-    if (!dlg) build();
+    var wantShort = first === 'auto';
+    if (dlg && builtShort !== wantShort) { try { dlg.remove(); } catch (e) {} dlg = null; }
+    STEPS.length = 0;
+    FULL.forEach(function (s) { if (!wantShort || SHORT_IDS.indexOf(s.id) >= 0) STEPS.push(s); });
+    if (!dlg) { builtShort = wantShort; build(); }
     auto1 = first === 'auto'; last = document.activeElement; tried = {};
     [].forEach.call(dlg.querySelectorAll('.mgs-cat.done'), function (c) { c.classList.remove('done'); });
     dlg.classList.toggle('full', auto1); dlg.classList.add('open'); document.body.classList.add('tu-open');

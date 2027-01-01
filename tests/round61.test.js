@@ -54,3 +54,25 @@ test('R61 Dauerraeume liefern roomNo (Client baut den Namen je Sprache)', async 
     arr.filter(r => /^public-/.test(r.id)).forEach(r => assert.strictEqual(r.roomNo, Number(r.id.split('-')[1])));
   } finally { S.stop(); }
 });
+
+test('R61 Standard-Raumname: roomOwner + nameIsDefault in Liste/joined, eigener Name bleibt Name', async () => {
+  const { io } = require('socket.io-client');
+  const S = await startServer({}); const cl = [];
+  const mk = () => { const s = io(S.url, { transports: ['websocket'] }); s.ev = []; s.onAny((e, d) => s.ev.push([e, d])); s.last = (e) => { const a = s.ev.filter(x => x[0] === e); return a.length ? a[a.length - 1][1] : undefined; }; cl.push(s); return s; };
+  const until = async (s, e, f) => { for (let i = 0; i < 100; i++) { const v = s.last(e); if (v !== undefined && (!f || f(v))) return v; await new Promise(r => setTimeout(r, 40)); } throw new Error(e); };
+  try {
+    const a = mk(), b = mk(), c = mk(), d = mk();
+    a.emit('create_room', { playerName: 'Alfp04', displayName: "Alfp04's room", isPublic: true });       // alter Client
+    b.emit('create_room', { playerName: 'Bea', displayName: 'Bea', nameIsDefault: true, isPublic: true });  // neuer Client
+    c.emit('create_room', { playerName: 'Cem', displayName: 'Mein Raum', isPublic: true });               // eigener Name
+    d.emit('create_room', { playerName: 'Dora', displayName: '', isPublic: true });                        // leer
+    const ja = await until(a, 'joined'); const jc = await until(c, 'joined'); await until(d, 'joined'); await until(b, 'joined');
+    assert.strictEqual(ja.roomOwner, 'Alfp04'); assert.strictEqual(ja.nameIsDefault, true); assert.strictEqual(ja.displayName, "Alfp04's room");
+    assert.strictEqual(jc.roomOwner, 'Cem'); assert.strictEqual(jc.nameIsDefault, false); assert.strictEqual(jc.displayName, 'Mein Raum');
+    const list = await new Promise((res) => { a.on('public_rooms_update', res); a.emit('get_public_rooms'); setTimeout(() => res([]), 4000); });
+    const by = (o) => list.find(r => r.roomOwner === o);
+    assert.strictEqual(by('Alfp04').nameIsDefault, true); assert.strictEqual(by('Bea').nameIsDefault, true);
+    assert.strictEqual(by('Cem').nameIsDefault, false); assert.strictEqual(by('Dora').nameIsDefault, true); assert.ok(by('Dora').displayName);
+    assert.ok(list.filter(r => /^public-/.test(r.id)).every(r => !('roomOwner' in r)));
+  } finally { cl.forEach(s => s.close()); S.stop(); }
+});

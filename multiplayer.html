@@ -44,6 +44,7 @@
   <script src="spotify-config.js"></script>
   <script src="mg-spotify.js"></script>
   <script src="mg-emote.js"></script>
+  <script src="mg-rules.js"></script>
   <script src="fpv-rules.js"></script>
   <script src="mg-hand.js"></script>
 <script src="mg-device.js"></script>
@@ -420,10 +421,12 @@
       <button class="copy-btn" onclick="copyRoomCode()">Code kopieren</button>
       <button type="button" class="copy-btn" id="btn-invite-link" onclick="shareInvite()">Einladungslink teilen</button>
     </div>
+    <ol class="lobby-steps"><li>Freunde einladen (Code oder Link)</li><li>Alle drücken „Bereit“</li><li>Das Spiel startet automatisch, sobald alle bereit sind</li></ol>
     <div class="players-list" id="lobby-players"></div>
     <div class="lobby-actions">
       <button id="btn-ready" class="btn-primary" aria-pressed="false" onclick="toggleReady()">Bereit</button>
       <div id="ready-status">Warte auf alle Spieler …</div>
+      <div id="lobby-count" class="lobby-count"></div>
     </div>
     <div id="settings-summary" class="settings-summary" aria-live="polite"></div>
     <details class="mp-fold" id="mp-host-fold">
@@ -684,10 +687,11 @@ document.addEventListener('click', (e) => {
 });
 function createRoom() {
   const name     = el('input-name').value.trim() || 'Spieler';
-  const roomName = el('input-room-name').value.trim() || ((l) => l === 'en' ? name + "'s room" : l === 'tr' ? name + ' odası' : name + 's Raum')((window.MGI18n && MGI18n.lang) || (function () { try { return localStorage.getItem('mg_lang'); } catch (e) { return 'de'; } })());
+  const typedRoom = el('input-room-name').value.trim();   // leer = Standardname, den jeder Client in seiner Sprache baut (nameIsDefault)
+  const roomName = typedRoom;
   const password = roomIsPublic ? null : (el('input-create-pw').value.trim() || null);
   const cats     = (selectedCats.size > 0) ? [...selectedCats] : null;
-  socket.emit('create_room', { rounds: selectedRounds, playerName: name, displayName: roomName, isPublic: roomIsPublic, password, categories: cats, skin: mySkin(), character: myChar() });
+  socket.emit('create_room', { rounds: selectedRounds, playerName: name, displayName: roomName, nameIsDefault: !typedRoom, isPublic: roomIsPublic, password, categories: cats, skin: mySkin(), character: myChar() });
 }
 
 function joinPublicRoom(roomId) {
@@ -853,7 +857,7 @@ function ensureGameScreen() {
   show('game-screen');
 }
 
-socket.on('joined', ({ playerId, roomId, roomNo, displayName: dn0, playerName, isPublic, token, rejoined, players, rounds, hostId: hid, settings: st }) => {
+socket.on('joined', ({ playerId, roomId, roomNo, roomOwner, nameIsDefault, displayName: dn0, playerName, isPublic, token, rejoined, players, rounds, hostId: hid, settings: st }) => {
   if (hid !== undefined) hostId = hid;
   if (st) applySettings(st);
   if (rounds) maxRounds = rounds;
@@ -862,7 +866,7 @@ socket.on('joined', ({ playerId, roomId, roomNo, displayName: dn0, playerName, i
   (players || []).forEach(p => { roster[p.id] = p; });
   syncRoster(); sceneInit(); sceneSync();
   if (token) saveSession(roomId, token);
-  const displayName = roomLabel({ roomNo, displayName: dn0 });
+  const displayName = roomLabel({ roomNo, roomOwner, nameIsDefault, displayName: dn0 });
   el('room-status').textContent = TT(isPublic ? 'Öffentlich:' : 'Privat:') + ' ' + displayName;
   el('lobby-code').textContent  = roomId;
   hide('join-screen'); show('lobby-screen');
@@ -940,6 +944,8 @@ socket.on('room_state', ({ players, phase, lockedOut, currentBuzzer, readyCount,
   const statusEl = el('ready-status');
   if (statusEl && phase === 'waiting') {
     statusEl.textContent = readyCount + ' / ' + totalCount + ' bereit';
+    const lc = el('lobby-count'), mx = (mpSettings && mpSettings.maxPlayers) || 8;
+    if (lc) lc.textContent = TT('{n} von {max} Spielern im Raum').replace('{n}', totalCount).replace('{max}', mx);
   }
 
   // Live scores
@@ -1735,6 +1741,7 @@ function tr(s) { return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
 // Dauerraeume (roomNo 1..5): Name im Client je Sprache bauen, sonst displayName/roomName
 function roomLabel(o) {
   if (o && o.roomNo) { const l = (window.MGI18n && MGI18n.lang) || 'de'; return (l === 'en' ? 'Room #' : l === 'tr' ? 'Oda #' : 'Raum #') + o.roomNo; }
+  if (o && o.nameIsDefault && o.roomOwner) { const l = (window.MGI18n && MGI18n.lang) || 'de', n = String(o.roomOwner).slice(0, 24); return l === 'en' ? n + "'s room" : l === 'tr' ? 'Oda: ' + n : 'Raum von ' + n; }
   return (o && (o.displayName || o.roomName)) || '';
 }
 window.roomLabel = roomLabel;
@@ -1761,7 +1768,7 @@ socket.on('rematch_start', () => {
 
 // ── Connection ────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => { initUI(); });
-document.addEventListener('DOMContentLoaded', () => { renderMute(); if (window.MGSkin) MGSkin.ensureCharacter(); });
+document.addEventListener('DOMContentLoaded', () => { renderMute(); if (window.MGSkin && !MGSkin.getCharacter()) MGSkin.setCharacter('steve'); /* erster Besuch: kein Profilfenster ueber dem Formular */ });
 socket.on('connect', () => {
   const s = loadSession();
   if (s && s.roomId && s.token) { socket.emit('rejoin_room', { roomId: s.roomId, token: s.token }); showToast('Verbinde mit deinem Raum …'); }

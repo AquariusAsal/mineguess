@@ -182,7 +182,8 @@
 
   setInterval(function () {
     var code = room();
-    bar.hidden = !code;
+    var isH = false; try { isH = !!(hostId && hostId === myId); } catch (e) {}
+    bar.hidden = !code || !(isH || ls('mg_streamer') === '1');   // Technik (Ping, Streamer-Ansicht) nur fuer den Host
     if (!code) info.hidden = true;
     if (code !== qrRoom && !qr.hidden) showQr(false);
   }, 800);

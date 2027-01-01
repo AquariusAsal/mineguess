@@ -87,6 +87,7 @@
     var demo = opts.demo || null;   // Beispiel in "Wie spielt man?": feste Zutatenleiste, nichts wird gespeichert, kein Tipp
     var recent = demo ? (demo.recent || []).slice() : [];
     if (!demo) try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(function (k) { return typeof k === 'string'; }).slice(0, 8); } catch (e) {}
+    if (!demo) ['oak_planks', 'stick', 'cobblestone', 'iron_ingot', 'redstone', 'string', 'gold_ingot', 'diamond'].forEach(function (k) { if (recent.length < 8 && recent.indexOf(k) < 0) recent.push(k); });   // haeufige Zutaten als feste Leiste, zuletzt benutzte vorne
     var count = q.resultCount > 1 ? q.resultCount : 0;
     var resKey = q.resultKey || q.answer;
     function resPath() { return global.MGCraft && MGCraft.resultIcon ? MGCraft.resultIcon(q) : iconOf(resKey); }
@@ -108,12 +109,12 @@
             (global.MGIcon && MGIcon.forLabel && !MGIcon.__ok ? '' : imgP(resPath(), 'craft-big', 64, q.answer)) + (count ? '<span class="craft-count">' + count + '</span>' : '') + '</div></div>' +
         '</div>' +
         '<div class="cb-hand" aria-live="polite"></div>' +
+        '<div class="cb-recent" aria-label="Häufige und zuletzt benutzte Zutaten"></div>' +
         '<div class="cb-search"><div class="cb-search-in">' +
           '<div class="cb-results" id="cb-results" role="listbox" aria-label="Suchergebnisse" hidden></div>' +
           '<label class="cb-lbl" for="cb-q">Zutat suchen</label>' +
           '<input id="cb-q" class="cb-q" type="search" role="combobox" aria-expanded="false" aria-controls="cb-results" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="z. B. Eichenholzbretter (Taste /)">' +
         '</div></div>' +
-        '<div class="cb-recent" aria-label="Zuletzt benutzt"></div>' +
         '<div class="cb-actions">' +
           '<button type="button" class="btn btn-primary" id="cb-check">Prüfen</button>' +
           '<button type="button" class="btn" id="cb-clear">Leeren</button>' +
@@ -156,7 +157,7 @@
     function renderHand() {
       if (eraser) handEl.innerHTML = '<span class="cb-hand-chip">Radiergummi aktiv: Slots antippen oder überstreichen</span>';
       else if (cursor) handEl.innerHTML = '<span class="cb-hand-chip">In der Hand: ' + img(cursor, 'cb-mini', 24) + '<b>' + esc(nameOf(cursor)) + '</b><button type="button" class="mg-close cb-drop" aria-label="Item aus der Hand legen"></button></span>';
-      else handEl.innerHTML = '<span class="cb-hand-hint">Suche eine Zutat und streiche damit über das Raster.</span>';
+      else handEl.innerHTML = '<span class="cb-hand-hint">Tippe eine Zutat an, dann die Felder im Raster (oder streiche darüber). Mit dem Radiergummi entfernst du sie wieder.</span>';
       var d = handEl.querySelector('.cb-drop'); if (d) d.onclick = function () { setCursor(null); };
     }
     function renderRecent() {

@@ -97,9 +97,23 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { va
   var b = document.getElementById('scene-toggle'); if (!b) return;
   function t(s){ return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
   function apply(off){ document.body.classList.toggle('scene-off', off); b.setAttribute('aria-pressed', off ? 'true' : 'false'); b.textContent = t(off ? 'Szene einblenden' : 'Szene ausblenden'); }
-  var off = false; try { off = localStorage.getItem('mg_scene_off') === '1'; } catch (e) {}
+  var off = false; try { var _so = localStorage.getItem('mg_scene_off'); off = _so === null ? window.innerWidth <= 700 : _so === '1'; } catch (e) {}   // am Handy standardmaessig ohne Szene (Frage nur einmal)
   apply(off);
   b.addEventListener('click', function(){ off = !off; try { localStorage.setItem('mg_scene_off', off ? '1' : '0'); } catch (e) {} apply(off); });
   window.addEventListener('mg-lang-change', function(){ apply(off); });
 })();
 
+
+// Heute: Serie und Countdown bis zur naechsten Tagesaufgabe an einem Ort
+(function () {
+  function T(s) { return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
+  function upd() {
+    var e = document.getElementById('heute-info'); if (!e) return;
+    var n = 0; try { n = getDailyStreak(); } catch (x) {}
+    var now = new Date(), nx = new Date(now); nx.setHours(24, 0, 0, 0);
+    var m = Math.max(1, Math.round((nx - now) / 60000)), hh = Math.floor(m / 60), mm = m % 60;
+    e.textContent = T('Serie: {n} Tage').replace('{n}', n) + ' · ' + T('Neue Aufgaben in {t}').replace('{t}', hh + ' h ' + (mm < 10 ? '0' : '') + mm + ' min');
+  }
+  upd(); setInterval(upd, 60000);
+  window.addEventListener('mg-lang-change', upd);
+})();

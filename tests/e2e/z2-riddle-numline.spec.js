@@ -12,7 +12,7 @@ test('Raetsel des Tages: 4 Optionen, falsche Option, Aufgeben zeigt Loesung, Neu
   await prep(context);
   const errors = watch(page);
   await openMenu(page);
-  await page.locator('#riddle-open').click();
+  await page.locator('#riddle-card').click();
   const ov = page.locator('.rd-ov');
   await expect(ov).toBeVisible({ timeout: 10000 });
   await expect(page.locator('.rd-opt')).toHaveCount(4, { timeout: 15000 });
@@ -34,7 +34,7 @@ test('Raetsel des Tages: 4 Optionen, falsche Option, Aufgeben zeigt Loesung, Neu
   // Neuladen: Stand bleibt (lokal gespeichert), Ergebnis sofort sichtbar
   await page.reload(); await guest(page);
   await expect(page.locator('.mode-card').first()).toBeVisible({ timeout: 15000 });
-  await page.locator('#riddle-open').click();
+  await page.locator('#riddle-card').click();
   await expect(page.locator('.rd-result')).toBeVisible({ timeout: 10000 });
   expect((await page.locator('.rd-result').innerText()).trim()).toBe(shownRes);
   await expect(page.locator('.rd-opt:not([disabled])')).toHaveCount(0);

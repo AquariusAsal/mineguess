@@ -32227,7 +32227,7 @@
       ],
       [
         "string",
-        "slime_ball",
+        "string",
         null
       ],
       [
@@ -32256,7 +32256,7 @@
             "string"
           ],
           [
-            "slime_ball"
+            "string"
           ],
           null
         ],

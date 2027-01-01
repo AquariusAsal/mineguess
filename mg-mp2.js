@@ -239,7 +239,7 @@
     var b = $('mp2-invites'); if (!b) { b = document.createElement('div'); b.id = 'mp2-invites'; b.className = 'mp2-invites'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Einladungen'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); } return b;
   }
   socket.on('room_invite', function (d) {
-    if (d && window.roomLabel && d.roomNo) d.roomName = window.roomLabel(d);
+    if (d && window.roomLabel && (d.roomNo || d.nameIsDefault)) d.roomName = window.roomLabel(d);
     if (!d || !d.inviteId) return; var b = invBanner(), id = 'inv-' + d.inviteId; if ($(id)) return;
     var n = document.createElement('div'); n.id = id; n.className = 'mp2-inv';
     n.innerHTML = '<span><b>' + E(d.from && d.from.name) + '</b> lädt dich in den Raum „' + E(d.roomName || d.roomId) + '“ ein.</span><span class="mp2-inv-b"><button type="button" class="btn btn-primary" data-a="yes">Beitreten</button><button type="button" class="btn" data-a="no">Ablehnen</button></span>';

@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const { watch, real, prep } = require('./helpers');
 
-const TXT = { de: /So funktioniert es/, en: /How it works/i, tr: /Nasıl çalışır|Nasil calisir/i };
+const TXT = { de: /So geht’s|So funktioniert es/, en: /How it works/i, tr: /Nasıl çalışır|Nasil calisir/i };
 async function guestIn(page) {
   const g = page.locator('#btn-guest-play'); await g.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
   if (await g.isVisible().catch(() => false)) await g.click();

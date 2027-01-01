@@ -1304,7 +1304,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 }
 .play-now { width:min(560px,100%); display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; margin:0 0 14px; }
 .play-now-btn { background:var(--green); color:var(--on-green); border:2px solid var(--green); flex:1 1 280px; min-height:64px; font-size:1.3rem; font-weight:800; }
-.play-how { background:var(--bg1); color:var(--text); border:2px solid var(--border2); flex:0 0 auto; min-height:64px; padding:0 18px; }
+.play-how { background:var(--bg1); color:var(--text); border:2px solid var(--border2); flex:1 1 200px; min-height:56px; padding:0 18px; }
 @media (max-width:640px) { .play-now-btn { min-height:60px; } .play-how { flex:1 1 100%; min-height:48px; } }
 
 /* ── Runde 51: Menue ruhig: oben Sofort spielen, 4 grosse Karten, Rest eingeklappt ── */
@@ -1370,14 +1370,14 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <div class="modal-card">
     <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="document.getElementById('btn-guest-play').click()" title="Schließen (als Gast spielen)"></button>
     <div class="modal-logo"><img src="assets/brand/brand-128.png" alt="" width="72" height="72" style="display:block;margin:0 auto 6px;border-radius:12px">Mine<span>Guess</span></div>
-    <div class="modal-title">Melde dich an, um Statistiken zu speichern,<br>Punkte zu sammeln und im Rankliste aufzutauchen.</div>
+    <div class="modal-title">Melde dich an, um Statistiken zu speichern,<br>Punkte zu sammeln und in der Rangliste aufzutauchen.</div>
     <button class="btn-social" id="btn-google-signin">
       <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 20.5H24v7h11.1C33.5 32.4 29.3 35 24 35c-6.1 0-11-4.9-11-11s4.9-11 11-11c2.8 0 5.3 1 7.2 2.7l5.2-5.2C33.2 7.5 28.9 5.5 24 5.5 12.7 5.5 3.5 14.7 3.5 26S12.7 46.5 24 46.5c10.9 0 20-7.9 20-20 0-1.3-.1-2.7-.4-3.9-.3-.7-.3-1.5 0-2.1z"/><path fill="#34A853" d="M6.3 15.6l6.3 4.6C14.2 16.5 18.8 13.5 24 13.5c2.8 0 5.3 1 7.2 2.7l5.2-5.2C33.2 7.5 28.9 5.5 24 5.5c-7.7 0-14.4 4.3-17.7 10.1z"/><path fill="#FBBC05" d="M24 46.5c4.8 0 9.1-1.6 12.4-4.4l-5.7-4.7C28.9 38.8 26.6 39.5 24 39.5c-5.2 0-9.5-2.8-11.7-6.8l-6.2 4.8C9.5 42.3 16.3 46.5 24 46.5z"/><path fill="#EA4335" d="M43.6 20.5H24v7h11.1c-.8 2.2-2.3 4-4.2 5.4l5.7 4.7c3.4-3.1 5.4-7.8 5.4-13.1 0-1.3-.1-2.7-.4-4z"/></svg>
       Mit Google anmelden
     </button>
     <div class="divider">oder</div>
     <button class="btn-guest" id="btn-guest-play">Als Gast spielen (keine Statistiken)</button>
-    <div class="auth-note">Deine Daten werden in der Cloud (Google Firebase) gespeichert. Gäste haben keinen Ranklisten-Zugang.<br><a href="datenschutz.html" target="_blank" rel="noopener" style="color:var(--blue)">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener" style="color:var(--blue)">Impressum</a></div>
+    <div class="auth-note">Mit Google-Anmeldung werden deine Daten in der Cloud (Google Firebase) gespeichert. Gäste haben keinen Ranklisten-Zugang.<br><a href="datenschutz.html" target="_blank" rel="noopener" style="color:var(--blue)">Datenschutz</a> · <a href="impressum.html" target="_blank" rel="noopener" style="color:var(--blue)">Impressum</a></div>
   </div>
 </div>
 
@@ -1396,10 +1396,12 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   </div>
 </div>
 <div id="mode-screen" class="hidden">
-  <div class="play-now"><button type="button" class="btn btn-primary play-now-btn" id="play-now" onclick="playNow()">Sofort spielen</button><button type="button" class="btn btn-ghost play-how" id="play-how" onclick="MGTutorial.open()">Wie spielt man?</button><button type="button" class="btn btn-ghost play-how" id="riddle-open" onclick="MGRiddle.open()">Rätsel des Tages</button></div>
+  <div class="play-now"><button type="button" class="btn btn-primary play-now-btn" id="play-now" onclick="playNow()">Sofort spielen</button><button type="button" class="btn btn-ghost play-how" id="play-how" onclick="MGTutorial.open()">Wie spielt man?</button></div>
   <div id="mode-profile"></div>
   <div class="mode-welcome" id="mode-welcome">Wähle einen Modus</div>
   <div class="mode-title">Was möchtest du spielen?</div>
+  <nav class="door-nav" aria-label="Bereiche"><a href="#door-ueben">Üben</a><a href="#door-heute">Heute</a><a href="#door-andere">Gegen andere</a></nav>
+  <section class="mode-door" id="door-ueben"><h3 class="door-title">Üben</h3><p class="door-sub">Allein spielen, ohne Druck.</p>
   <div class="mode-grid mode-main">
     <button type="button" class="mode-card" onclick="selectMode('endless')">
       <span class="mode-name"><img class="mc-icon" src="assets/mc/block/grass_block_side.png" width="24" height="24" alt="">Endlosmodus</span>
@@ -1416,32 +1418,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
       <span class="mode-desc">Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst.</span>
       <span class="mode-tag green-tag">Neu</span>
     </button>
-    <button type="button" class="mode-card" onclick="window.location.href='multiplayer.html'">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/ender_eye.png" width="24" height="24" alt="">Multiplayer <span class="mode-tag" style="display:inline-block;margin:0 0 0 6px">Beta</span></span>
-      <span class="mode-desc">Gegen andere Spieler in Echtzeit. Öffentliche oder private Räume.</span>
-      <span class="mode-tag">Echtzeit</span>
-    </button>
-  </div>
-  <details class="mode-more" id="mode-more"><summary>Mehr Modi</summary>
-    <div class="mode-grid">
-    <button type="button" class="mode-card" onclick="selectMode('competition')" id="comp-mode-card">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/golden_sword.png" width="24" height="24" alt="">Ranked</span>
-      <span class="mode-desc">Rang erspielen: 10 Fragen, Aufstieg von Copper bis Netherite.</span>
-      <span class="mode-tag" id="comp-mode-tag">Nur Accounts</span>
-    </button>
-    <button type="button" class="mode-card" onclick="selectMode('daily')">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/clock_00.png" width="24" height="24" alt="">Tägliche Challenge</span>
-      <span class="mode-desc">5 Fragen täglich, gleiche Fragen für alle. Baue deine Serie auf.</span>
-      <span class="mode-tag" id="daily-mode-tag">Täglich</span>
-    </button>
     <button type="button" class="mode-card" onclick="MGHL.open()">
       <span class="mode-name"><img class="mc-icon" src="assets/mc/gui/heart_full.png" width="24" height="24" alt="">Höher oder Tiefer</span>
       <span class="mode-desc">Zwei Dinge, ein Wert: Ist das zweite höher oder tiefer? Drei Herzen, wie lange hältst du durch?</span>
-      <span class="mode-tag green-tag">Neu</span>
-    </button>
-    <button type="button" class="mode-card" onclick="playChallenge()">
-      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/spyglass.png" width="24" height="24" alt="">Herausforderung</span>
-      <span class="mode-desc">10 Fragen, die für alle mit demselben Link gleich sind. Teile dein Ergebnis ohne Spoiler.</span>
       <span class="mode-tag green-tag">Neu</span>
     </button>
     <button type="button" class="mode-card" onclick="selectMode('tf')">
@@ -1454,8 +1433,39 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
       <span class="mode-desc">Ein Leben, alle Fragearten, steigende Schwierigkeit. Beim ersten Fehler ist Schluss.</span>
       <span class="mode-tag green-tag">Neu</span>
     </button>
-    </div>
-  </details>
+  </div></section>
+  <section class="mode-door" id="door-heute"><h3 class="door-title">Heute</h3><p class="door-sub">Jeden Tag neu, für alle gleich.</p>
+  <div class="mode-grid mode-main">
+    <button type="button" class="mode-card" onclick="selectMode('daily')">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/clock_00.png" width="24" height="24" alt="">Tägliche Challenge</span>
+      <span class="mode-desc">5 Fragen täglich, gleiche Fragen für alle. Baue deine Serie auf.</span>
+      <span class="mode-tag" id="daily-mode-tag">Täglich</span>
+    </button>
+    <button type="button" class="mode-card" id="riddle-card" onclick="MGRiddle.open()">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/block/crafting_table_front.png" width="24" height="24" alt="">Crafting-Rätsel des Tages</span>
+      <span class="mode-desc">Ein Rezept pro Tag: vier Antworten, drei Versuche.</span>
+      <span class="mode-tag">Täglich</span>
+    </button>
+  </div></section>
+  <div class="heute-info" id="heute-info" aria-live="polite"></div>
+  <section class="mode-door" id="door-andere"><h3 class="door-title">Gegen andere</h3><p class="door-sub">Mit anderen spielen oder dich messen.</p>
+  <div class="mode-grid mode-main">
+    <button type="button" class="mode-card" onclick="selectMode('competition')" id="comp-mode-card">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/golden_sword.png" width="24" height="24" alt="">Ranked</span>
+      <span class="mode-desc">Rang erspielen: 10 Fragen, Aufstieg von Copper bis Netherite.</span>
+      <span class="mode-tag" id="comp-mode-tag">Gast: Rang nur hier</span>
+    </button>
+    <button type="button" class="mode-card" onclick="window.location.href='multiplayer.html'">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/ender_eye.png" width="24" height="24" alt="">Multiplayer <span class="mode-tag" style="display:inline-block;margin:0 0 0 6px">Beta</span></span>
+      <span class="mode-desc">Gegen andere Spieler in Echtzeit. Öffentliche oder private Räume.</span>
+      <span class="mode-tag">Echtzeit</span>
+    </button>
+    <button type="button" class="mode-card" onclick="playChallenge()">
+      <span class="mode-name"><img class="mc-icon" src="assets/mc/item/spyglass.png" width="24" height="24" alt="">Herausforderung</span>
+      <span class="mode-desc">10 Fragen, die für alle mit demselben Link gleich sind. Teile dein Ergebnis ohne Spoiler.</span>
+      <span class="mode-tag green-tag">Neu</span>
+    </button>
+  </div></section>
   <details class="mode-more mode-rank-fold" id="mode-rank-fold"><summary>Rang und Rangliste</summary>
     <div class="menu-status" id="menu-status" aria-live="polite"></div>
     <div class="menu-rank"><h3 class="rk-top-title">Rankliste: Top 5</h3><div id="mini-rank"></div></div>
@@ -1666,6 +1676,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <div id="pr-bar" class="hc-bar" hidden>
     <span class="hc-label ch-label">Übungsrunde ohne Wertung</span><span>Frage <b id="pr-n">1</b> / <b id="pr-total">1</b></span>
   </div>
+  <div id="dy-bar" class="hc-bar" hidden>
+    <span class="hc-label ch-label">Tägliche Challenge</span><span>Frage <b id="dy-n">1</b> / 5</span>
+  </div>
   <div id="hc-bar" class="hc-bar" hidden>
     <span class="hc-label">Hardcore</span>
     <span class="hc-life" role="img" aria-label="Ein Leben"><img src="assets/mc/gui/heart_container_hardcore.png" alt="" width="27" height="27"><img id="hc-heart" src="assets/mc/gui/heart_hardcore_full.png" alt="" width="27" height="27"></span>
@@ -1690,7 +1703,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   </div>
   <div id="comp-speed-wrap">
     <div class="comp-speed-row">
-      <span class="comp-speed-label">Speed-Timer</span>
+      <span class="comp-speed-label">Tempo-Bonus</span>
       <span id="comp-speed-secs">20s</span>
     </div>
     <div class="comp-speed-track"><div id="comp-speed-fill"></div></div>
@@ -1704,7 +1717,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
   <div class="attempts-bar" id="attempts-bar"></div>
 
   <div class="timer-wrap" id="timer-wrap" style="display:none">
-    <div class="timer-ring" id="timer-ring">
+    <div class="timer-ring" id="timer-ring" role="timer" aria-label="Verbleibende Zeit in Sekunden" title="Verbleibende Zeit in Sekunden">
       <svg width="56" height="56" viewBox="0 0 56 56">
         <circle class="bg" cx="28" cy="28" r="24"/>
         <circle class="fg" id="timer-arc" cx="28" cy="28" r="24"
@@ -1712,6 +1725,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
       </svg>
       <div class="timer-num" id="timer-num">10</div>
     </div>
+    <div class="timer-cap" aria-hidden="true">Sekunden</div>
   </div>
 
   <div class="guesses-list" id="guesses-list"></div>
@@ -1741,8 +1755,11 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
       <div class="funfact-label">Fun Fact</div>
       <div id="funfact-text"></div>
     </div>
+    <div class="result-foot">
     <button class="btn-share" id="btn-share">Ergebnis teilen</button>
     <div class="next-countdown" id="next-countdown"></div>
+    <div class="next-actions" id="next-actions" hidden><button type="button" class="btn btn-primary" id="btn-continue-now">Weiter</button><button type="button" class="btn btn-ghost" id="btn-pause-next">Pause</button></div>
+    </div>
   </div>
 </main>
 
@@ -1789,6 +1806,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script defer src="challenge.js"></script>
 <script defer src="mg-numline.js"></script>
 <script defer src="mg-riddle.js"></script>
+<script defer src="mg-rules.js"></script>
 <script defer src="mg-badges.js"></script>
 <script defer src="mg-adv.js"></script>
 <script defer src="mg-learn.js"></script>

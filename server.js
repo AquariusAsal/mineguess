@@ -632,6 +632,8 @@ function buildPoolRaw(categories, difficulty, build, tf) {
 function makeRoom({ id, displayName, isPublic, password, categories, permanent, rounds, answerTime, difficulty, maxPlayers, hostId }) {
   return {
     hostId:        hostId || null,
+    ownerName:     null,        // Anzeigename des Erstellers (fuer Standard-Raumnamen je Sprache)
+    nameIsDefault: false,       // true = Standardname; der Client baut "Raum von X" / "X's room" / "Oda: X" je Sprache
     answerTime:    ANSWER_CHOICES.includes(answerTime) ? answerTime : ANSWER_TIME,
     difficulty:    Object.prototype.hasOwnProperty.call(DIFFICULTIES, difficulty) ? difficulty : 'mixed',
     maxPlayers:    Number.isInteger(maxPlayers) && maxPlayers >= 2 && maxPlayers <= MAX_PLAYERS ? maxPlayers : MAX_PLAYERS,
@@ -814,7 +816,7 @@ function scoreList(room) {
 function getPublicRooms() {
   return Object.values(rooms)
     .filter(r => r.isPublic)
-    .map(r => ({ id: r.id, displayName: r.displayName, ...(r.permanent ? { roomNo: roomNo(r) } : {}), playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
+    .map(r => ({ id: r.id, displayName: r.displayName, ...nameFields(r), ...(r.permanent ? { roomNo: roomNo(r) } : {}), playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
       running: isRunning(r), lateJoin: r.lateJoin === 'on', spectators: r.spectators === 'on', spectatorCount: r.spectatorIds.size }))
     .sort((a, b) => b.playerCount - a.playerCount);
 }
@@ -1622,7 +1624,7 @@ io.on('connection', (socket) => {
     currentRoom = room.id;
     socket.join(room.id);
     socket.emit('joined', {
-      playerId: p.id, roomId: room.id, displayName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), playerName: p.name,
+      playerId: p.id, roomId: room.id, displayName: room.displayName, ...nameFields(room), ...(room.permanent ? { roomNo: roomNo(room) } : {}), playerName: p.name,
       isPublic: room.isPublic, categories: room.categories, rounds: room.rounds, skin: p.skin || null,
       hostId: room.hostId, settings: settingsOf(room),
       token: p.token, rejoined: !!rejoinPlayer,
@@ -1665,7 +1667,7 @@ io.on('connection', (socket) => {
     socket.data.watching = room.id;
     room.spectatorIds.add(socket.id);
     socket.join(room.id);
-    socket.emit('spectating', { roomId: room.id, displayName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), settings: settingsOf(room), hostId: room.hostId, players: Object.values(room.players).map(fullPlayer), teams: teamsOf(room), spectators: room.spectatorIds.size, max: MAX_SPECTATORS });
+    socket.emit('spectating', { roomId: room.id, displayName: room.displayName, ...nameFields(room), ...(room.permanent ? { roomNo: roomNo(room) } : {}), settings: settingsOf(room), hostId: room.hostId, players: Object.values(room.players).map(fullPlayer), teams: teamsOf(room), spectators: room.spectatorIds.size, max: MAX_SPECTATORS });
     sendSnapshot(socket, room);
   });
 
@@ -1743,7 +1745,13 @@ io.on('connection', (socket) => {
     if (ON_OFF.includes(d.spectators)) room.spectators = d.spectators;
     room.questionOrder = shuffle(buildPool(room.categories, room.difficulty, room.build, room.tf));
     rooms[rid] = room;
-    joinRoomAs(room, cleanText(d.playerName, MAX_NAME_LEN) || 'Host', validSkin(d.skin), null, d.character);
+    const ownerName = cleanText(d.playerName, MAX_NAME_LEN) || 'Host';
+    const given = cleanText(d.displayName, 30);
+    // Standardname: Client-Flag, leerer Name oder das alte Muster "<Name>s Raum" / "<Name>'s room" / "<Name> odası" (alte Clients)
+    const low = given.toLowerCase(), on = ownerName.toLowerCase();
+    room.ownerName = ownerName;
+    room.nameIsDefault = d.nameIsDefault === true || !given || low === on + 's raum' || low === on + "'s room" || low === on + ' odası';
+    joinRoomAs(room, ownerName, validSkin(d.skin), null, d.character);
     log('info', 'room_created', { rooms: Object.keys(rooms).length });
   });
 
@@ -2238,7 +2246,7 @@ io.on('connection', (socket) => {
     if (!inviteAllowed(me.pid)) return deny('rate');
     const id = crypto.randomBytes(6).toString('hex');
     invites.set(id, { id, from: me.pid, to: target.pid, roomId: room.id, createdAt: Date.now(), accepted: false });
-    tsock.forEach(sid => io.to(sid).emit('room_invite', { inviteId: id, from: { pid: me.pid, name: me.name }, roomId: room.id, roomName: room.displayName, ...(room.permanent ? { roomNo: roomNo(room) } : {}), hasPassword: !!room.password, expiresIn: Math.round(INVITE_TTL / 1000) }));
+    tsock.forEach(sid => io.to(sid).emit('room_invite', { inviteId: id, from: { pid: me.pid, name: me.name }, roomId: room.id, roomName: room.displayName, ...nameFields(room), ...(room.permanent ? { roomNo: roomNo(room) } : {}), hasPassword: !!room.password, expiresIn: Math.round(INVITE_TTL / 1000) }));
     socket.emit('invite_sent', { inviteId: id });
   });
   on('invite_respond', (d) => {
@@ -2259,7 +2267,7 @@ io.on('connection', (socket) => {
     const me = meProfile(); if (!me) return;
     const list = [...invites.values()].filter(i => i.to === me.pid && rooms[i.roomId] && !rooms[i.roomId].dead).map(i => {
       const r = rooms[i.roomId], f = profilesApi.profiles()[i.from];
-      return { inviteId: i.id, from: f ? { pid: f.pid, name: f.name } : null, roomId: i.roomId, roomName: r.displayName, hasPassword: !!r.password, accepted: i.accepted, expiresIn: Math.max(0, Math.round((INVITE_TTL - (Date.now() - i.createdAt)) / 1000)) };
+      return { inviteId: i.id, from: f ? { pid: f.pid, name: f.name } : null, roomId: i.roomId, roomName: r.displayName, ...nameFields(r), hasPassword: !!r.password, accepted: i.accepted, expiresIn: Math.max(0, Math.round((INVITE_TTL - (Date.now() - i.createdAt)) / 1000)) };
     });
     socket.emit('invites', { list });
   });
@@ -2281,6 +2289,8 @@ io.on('connection', (socket) => {
 });
 
 // ── 5 permanente oeffentliche Raeume ─────────────────────────────────────────
+// Standard-Raumname: Felder roomOwner (Ersteller) und nameIsDefault; displayName bleibt fuer alte Clients immer gesetzt
+const nameFields = (r) => (r && r.ownerName && !r.permanent ? { roomOwner: r.ownerName, nameIsDefault: !!r.nameIsDefault } : {});
 // Dauerraeume: Nummer (1-5) statt festem deutschem Namen; der Client baut "Raum #n" / "Room #n" / "Oda #n" (displayName bleibt als Rueckfall)
 const roomNo = (r) => (r && r.permanent ? Number(String(r.id).split('-')[1]) || null : null);
 function makePermanentRoom(i) {
