@@ -3,7 +3,7 @@
 (function (global) {
   'use strict';
   var sent = {}, errors = 0, version = '';
-  var page = (location.pathname.split('/').pop() || 'index.html').replace(/[^A-Za-z0-9._-]/g, '');
+  var page = (location.pathname.split('/').pop() || 'index.html').replace(/^play$/, 'game.html').replace(/^room$/, 'multiplayer.html').replace(/[^A-Za-z0-9._-]/g, '');
   if (!/\.html$/.test(page)) page = 'index.html';
   try { if (global.caches) caches.keys().then(function (k) { k.forEach(function (n) { var m = /^mineguess-(v\d+)$/.exec(n); if (m) version = m[1]; }); }).catch(function () {}); } catch (e) {}
   function allowed() { return !!(global.MGConsent && MGConsent.statsAllowed()); }

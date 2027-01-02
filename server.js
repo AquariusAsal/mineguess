@@ -105,6 +105,39 @@ app.get('/api/start-pack', (req, res) => {
   res.set('Cache-Control', 'public, max-age=300');
   res.json({ ok: true, date: day, questions: out });
 });
+// News/Changelogs aus news.html (Quelle bleibt news.html; Parser lib/news.js, gecacht nach Aenderungszeit; Express liefert ETag/304)
+const newsApi = require('./lib/news.js').create(path.join(__dirname, 'news.html'));
+app.get('/api/news', (req, res) => {
+  res.set('Cache-Control', 'no-cache');
+  const list = newsApi.list();
+  const lim = parseInt(req.query.limit, 10);
+  res.json({ ok: true, count: list.length, news: lim > 0 ? list.slice(0, Math.min(lim, 200)) : list });
+});
+// Raum-Einstellungen als strukturierte Liste (Gruppen Game/Rules/More); gleiche Konstanten, die update_settings/create_room serverseitig pruefen
+app.get('/api/room-settings-schema', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({ ok: true, groups: [
+    { id: 'game', fields: [
+      { key: 'rounds', type: 'choice', default: DEFAULT_ROUNDS, options: ROUND_CHOICES },
+      { key: 'answerTime', type: 'choice', unit: 's', default: ANSWER_TIME, options: ANSWER_CHOICES },
+      { key: 'difficulty', type: 'choice', default: 'mixed', options: Object.keys(DIFFICULTIES) },
+      { key: 'categories', type: 'multi', default: [], note: 'leer = alle', options: [...KNOWN_CATEGORIES].filter(Boolean).sort() },
+      { key: 'tf', type: 'choice', default: 'mix', options: TF_CHOICES },
+      { key: 'build', type: 'choice', default: 'off', options: BUILD_CHOICES },
+      { key: 'buildSeconds', type: 'choice', unit: 's', default: 60, options: BUILD_SECONDS, dependsOn: { key: 'build', not: 'off' } } ] },
+    { id: 'rules', fields: [
+      { key: 'maxPlayers', type: 'int', default: MAX_PLAYERS, min: MIN_PLAYERS_SETTING, max: MAX_PLAYERS },
+      { key: 'lateJoin', type: 'choice', default: 'on', options: ON_OFF },
+      { key: 'spectators', type: 'choice', default: 'on', options: ON_OFF },
+      { key: 'emotes', type: 'choice', default: 'on', options: EMOTE_CHOICES },
+      { key: 'fpv', type: 'choice', default: 'off', options: FPV_CHOICES },
+      { key: 'teams', type: 'event', event: 'update_teams', args: ['enabled', 'count'], countRange: [2, 4] } ] },
+    { id: 'more', fields: [
+      { key: 'displayName', type: 'text', max: 30, default: '', note: 'leer = Standardname (nameIsDefault)', onlyAtCreate: true },
+      { key: 'isPublic', type: 'choice', default: true, options: [true, false] },
+      { key: 'password', type: 'text', max: 40, default: '' } ] } ],
+    note: 'create_room nimmt rounds, answerTime, difficulty, categories, maxPlayers, isPublic, password, displayName, lateJoin, spectators; die uebrigen danach per update_settings (nur Host, nur Lobby).' });
+});
 // Raetsel des Tages (Crafting, 4 Auswahloptionen, fuer alle gleich nach Datum Europe/Berlin; Schnittstelle in docs/team/API-NOTES.md)
 const riddle = require('./lib/riddle.js').create(() => allQuestions, (id) => mod.isBlocked(id));
 app.get('/api/daily-riddle', (req, res) => {
@@ -127,6 +160,10 @@ app.use((req, res, next) => { if (req.path === '/admin.html') res.set('X-Robots-
 const ROOT_FILE = /^\/[A-Za-z0-9_-]+\.(html|js|css|json|png|jpg|jpeg|svg|webp|gif|ico|mp3|ogg|wav|woff2?|webmanifest)$/i;
 const ROOT_DENY = /^\/(server|package|package-lock|google-services|fetch-wiki)\.(js|json)$/i;
 const ALLOWED_DIRS = /^\/(assets|fonts|sounds)\/[A-Za-z0-9_./-]+$/;
+// Unbekannte Seite: im Browser eine kleine Seite im Minecraft-Stil, sonst leere Antwort
+function notFound(req, res) { res.status(404); if (req.method === 'GET' && /text\/html/.test(req.get('accept') || '')) return res.sendFile(path.join(__dirname, '404.html')); return res.end(); }
+// Kurze Adressen fuer die Spielseiten (die Dateinamen bleiben gueltig, z. B. fuer alte Links)
+app.use((req, res, next) => { if ((req.method === 'GET' || req.method === 'HEAD') && (req.path === '/play' || req.path === '/room')) req.url = (req.path === '/play' ? '/game.html' : '/multiplayer.html') + req.url.slice(5); next(); });
 app.use((req, res, next) => {
   let p = req.path;
   try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
@@ -136,7 +173,7 @@ app.use((req, res, next) => {
   if (p === '/sounds/New countdown...3times.mp3') return next();  // Dateiname vom Auftraggeber (Leerzeichen), genau diese Datei
   if (ROOT_FILE.test(p) && !ROOT_DENY.test(p)) return next();
   if (ALLOWED_DIRS.test(p) && !/(^|\/)\./.test(p)) return next();
-  return res.status(404).end();
+  return notFound(req, res);
 });
 // ── Strukturierte Logs (ohne personenbezogene Daten: keine Namen, IDs, IPs) und Zaehler ───────
 const counters = { errors: 0, rateLimited: 0, rankedRuns: 0, rankedAnswers: 0, reports: 0 };
@@ -370,7 +407,7 @@ app.get('/api/room-info', (req, res) => {
   if (!room || room.dead || room.isClass) return res.json({ ok: true, state: 'not_found' });
   const n = playerCount(room);
   res.json({ ok: true, state: n >= room.maxPlayers ? 'full' : 'ok', hasPassword: !!room.password, players: n, max: room.maxPlayers,
-    running: isRunning(room), lateJoin: room.lateJoin === 'on', spectators: room.spectators === 'on', spectatorCount: room.spectatorIds.size });
+    running: isRunning(room), lateJoin: room.lateJoin === 'on', spectators: room.spectators === 'on', spectatorCount: room.spectatorIds.size, ...nameFields(room), displayName: room.displayName });
 });
 // Anonyme Fehlerberichte und Abbruch-Zaehler: nur mit Einwilligung des Clients; IP nur fluechtig fuers Rate-Limit
 const telemetry = require('./lib/telemetry.js').create({ store, root: __dirname });
@@ -460,6 +497,7 @@ app.use(express.static(path.join(__dirname), {
     else if (/[\\/]assets[\\/]/.test(file)) res.setHeader('Cache-Control', 'public, max-age=86400');   // Videos, Poster, Texturen (Range: express.static)
   },
 }));
+app.use((req, res, next) => (/^\/(api|socket\.io)\//.test(req.path) ? next() : notFound(req, res)));
 
 // ── Fragen laden (questions.json ist die einzige Quelle) ─────────────────────
 function loadQuestions() {
@@ -817,7 +855,10 @@ function getPublicRooms() {
   return Object.values(rooms)
     .filter(r => r.isPublic)
     .map(r => ({ id: r.id, displayName: r.displayName, ...nameFields(r), ...(r.permanent ? { roomNo: roomNo(r) } : {}), playerCount: playerCount(r), hasPassword: !!r.password, maxPlayers: r.maxPlayers, phase: r.phase, roundNum: r.roundNum,
-      running: isRunning(r), lateJoin: r.lateJoin === 'on', spectators: r.spectators === 'on', spectatorCount: r.spectatorIds.size }))
+      running: isRunning(r), lateJoin: r.lateJoin === 'on', spectators: r.spectators === 'on', spectatorCount: r.spectatorIds.size,
+      // MOTD-Zeile (Server-Liste): alles ohne Texte, der Client baut die Zeile je Sprache
+      rounds: r.rounds, difficulty: r.difficulty, build: r.build, tf: r.tf, teams: !!r.teams, isPublic: true, permanent: !!r.permanent, isClass: !!r.isClass,
+      hostName: (r.players[r.hostId] || {}).name || null, status: r.phase === 'waiting' ? 'lobby' : r.phase === 'game_over' ? 'finished' : 'running' }))
     .sort((a, b) => b.playerCount - a.playerCount);
 }
 let pubTimer = null;

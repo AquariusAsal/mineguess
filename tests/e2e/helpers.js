@@ -18,12 +18,12 @@ const harmless = (e) => /firebase|gstatic|googleapis|spotify|accounts\.google|ap
 const real = (errors) => errors.filter((e) => !harmless(e));
 
 /** Vor dem Laden: Tutorial als erledigt, Sprache setzen, optional weitere localStorage-Werte. */
-async function prep(context, { lang = 'de', extra = {}, keepMore = false, tutorial = false } = {}) {
+async function prep(context, { lang = 'de', extra = {}, keepMore = false, tutorial = false, devMenu = true } = {}) {
   await context.addInitScript(([l, ex]) => {
-    try { localStorage.setItem('mg_tutorial_done', '1'); if (!localStorage.getItem('mg_consent')) localStorage.setItem('mg_consent', 'necessary'); if (!ex.__tutorial) { localStorage.setItem('mg_tut_done', '1'); } if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).filter((k) => !/^__/.test(k)).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
+    try { if (ex.__dev) localStorage.setItem('mg_dev_menu', '1'); localStorage.setItem('mg_tutorial_done', '1'); if (!localStorage.getItem('mg_consent')) localStorage.setItem('mg_consent', 'necessary'); if (!ex.__tutorial) { localStorage.setItem('mg_tut_done', '1'); } if (!localStorage.getItem('mg_lang')) localStorage.setItem('mg_lang', l); Object.keys(ex).filter((k) => !/^__/.test(k)).forEach((k) => localStorage.setItem(k, ex[k])); } catch (e) { /* egal */ }
     // Runde 51: Ranked/Daily/Hoeher-Tiefer/Challenge/Wahr-Mythos/Hardcore liegen im zugeklappten <details id=mode-more>: fuer Tests automatisch aufklappen
     if (!ex.__keepMore) { const open = () => { const d = document.getElementById('mode-more'); if (d && !d.open) d.open = true; }; new MutationObserver(open).observe(document, { childList: true, subtree: true }); document.addEventListener('DOMContentLoaded', open); }
-  }, [lang, { ...extra, __keepMore: keepMore, __tutorial: tutorial }]);
+  }, [lang, { ...extra, __keepMore: keepMore, __tutorial: tutorial, __dev: devMenu }]);
 }
 /** game.html oeffnen und als Gast ins Menue (auch nach einem Neuladen aufrufbar). */
 async function openMenu(page) {
@@ -86,7 +86,7 @@ const modeCard = (page, mode) => page.locator('.mode-card[onclick*="\'' + mode +
 async function startChallenge(page, seed) {
   await page.goto('/game.html?c=' + seed);
   const guest = page.locator('#btn-guest-play');
-  await guest.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
+  await Promise.race([guest, page.locator('#ch-bar')].map((l) => l.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {})));   // den Gast-Knopf gibt es nur noch im alten Menue
   if (await guest.isVisible().catch(() => false)) await guest.click();
   await expect(page.locator('#ch-bar')).toBeVisible({ timeout: 25000 });
 }

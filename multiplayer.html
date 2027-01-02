@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="mg-mcgame.js"></script>
 <script src="mg-i18n.js"></script>
 <script src="mg-qen.js"></script>
 <script src="mg-ac.js"></script>
@@ -49,7 +50,9 @@
   <script src="mg-hand.js"></script>
 <script src="mg-device.js"></script>
   <script src="mg-fpv.js"></script>
+  <script src="mg-world.js"></script>
   <script src="mg-scene.js"></script>
+  <script src="mg-stage.js"></script>
   <script src="mg-craft.js"></script>
   <link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/silkscreen-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -314,6 +317,8 @@
     #spotify-slot { display:none; }   /* Musik nur ueber die Einstellungen */
   </style>
 <link rel="stylesheet" href="mg-menu-neu.css">
+<link rel="stylesheet" href="mg-mcui.css">
+<link rel="stylesheet" href="mg-mcgame.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -870,7 +875,7 @@ socket.on('joined', ({ playerId, roomId, roomNo, roomOwner, nameIsDefault, displ
   el('room-status').textContent = TT(isPublic ? 'Öffentlich:' : 'Privat:') + ' ' + displayName;
   el('lobby-code').textContent  = roomId;
   hide('join-screen'); show('lobby-screen');
-  showToast(rejoined ? TT('Wieder verbunden') : TT(`„${displayName}“ beigetreten als ${playerName}`));
+  showToast(rejoined ? TT('Wieder verbunden') : TT(`„${TT(displayName)}“ beigetreten als ${TT(playerName)}`));
 });
 
 socket.on('join_error', ({ message }) => showToast(message, 4000));
@@ -1329,7 +1334,7 @@ function buildCeremony(scores) {
   other.innerHTML  = '';
 
   const winner = scores[0];
-  el('ceremony-sub').textContent = winner ? `Sieger: ${winner.name}` : '';
+  el('ceremony-sub').textContent = winner ? tr('Sieger') + ': ' + winner.name : '';
 
   // Podium order: 2nd, 1st, 3rd
   const podiumOrder = [scores[1], scores[0], scores[2]].filter(Boolean);
@@ -1384,7 +1389,8 @@ try { if (window.matchMedia('(max-width: 600px), (max-height: 820px)').matches) 
 let scene = null, sceneSig = '', lastTyping = 0, lastGiven = {}, lastBuzz = { id: null, t: 0 };
 function sceneInit() {
   if (scene || !window.MGScene || !el('mp-scene')) return;
-  try { scene = MGScene.create(el('mp-scene'), { myId }); } catch (e) { scene = null; }
+  const world = !!(window.MGStage && MGStage.mount(el('mp-scene')));
+  try { scene = MGScene.create(el('mp-scene'), { myId, world }); if (window.MGStage) MGStage.attach(scene); } catch (e) { scene = null; }
   if (scene && window.MGEmote) MGEmote.init({ getScene: () => scene, selfId: () => myId, send: (id) => socket.emit('emote', { id }), enabled: () => !mpSettings || mpSettings.emotes !== 'off', solo: false });
   if (scene && window.MGFpv) MGFpv.init({ mode: 'mp', sceneId: 'mp-scene', getScene: () => scene, id: () => myId, canUse: () => !!mpSettings && (mpSettings.fpv === 'allowed' || mpSettings.fpv === 'all'), onChange: (on) => socket.emit('fpv_respond', { accept: !!on }), sendPose: (y, p) => socket.emit('pose', { yaw: y, pitch: p }) });
 }
@@ -1769,7 +1775,27 @@ socket.on('rematch_start', () => {
 // ── Connection ────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => { initUI(); });
 document.addEventListener('DOMContentLoaded', () => { renderMute(); if (window.MGSkin && !MGSkin.getCharacter()) MGSkin.setCharacter('steve'); /* erster Besuch: kein Profilfenster ueber dem Formular */ });
+// Uebergabe aus der Minecraft-Oberflaeche (index.html): Raum erstellen/beitreten per sessionStorage-Absicht
+let mcIntent = null;
+try { mcIntent = JSON.parse(sessionStorage.getItem('mg_mcui_intent') || 'null'); sessionStorage.removeItem('mg_mcui_intent'); } catch (e) { mcIntent = null; }
+if (mcIntent && !(mcIntent.t && Date.now() - mcIntent.t < 60000 && (mcIntent.action === 'join' || mcIntent.action === 'create' || mcIntent.action === 'spectate' || mcIntent.action === 'class'))) mcIntent = null;
+socket.on('joined', (d) => {
+  const p = mcIntent && mcIntent.pending; if (!p || d.rejoined) return;
+  mcIntent.pending = null;
+  if (d.hostId !== d.playerId) return;
+  if (p.settings && Object.keys(p.settings).length) socket.emit('update_settings', p.settings);
+  if (p.teams) socket.emit('update_teams', p.teams);
+});
 socket.on('connect', () => {
+  if (mcIntent && !mcIntent.sent) {
+    mcIntent.sent = true;
+    const nm = (mcIntent.name || (window.MGSkin && MGSkin.getName && MGSkin.getName()) || 'Spieler').slice(0, 20);
+    if (mcIntent.action === 'class') return;   // Klassenraum: mg-mp2.js uebernimmt
+    if (mcIntent.action === 'spectate') { if (window.MGRoomTools) MGRoomTools.spectate(String(mcIntent.roomId || '').toLowerCase()); return; }
+    if (mcIntent.action === 'join') socket.emit('join_room', { roomId: String(mcIntent.roomId || '').toLowerCase(), playerName: nm, password: mcIntent.password || null, skin: mySkin(), character: myChar() });
+    else socket.emit('create_room', Object.assign({}, mcIntent.payload || {}, { playerName: nm, skin: mySkin(), character: myChar() }));
+    return;
+  }
   const s = loadSession();
   if (s && s.roomId && s.token) { socket.emit('rejoin_room', { roomId: s.roomId, token: s.token }); showToast('Verbinde mit deinem Raum …'); }
   else showToast('Verbunden');
@@ -1779,6 +1805,8 @@ socket.on('disconnect',    () => showToast('Verbindung getrennt', 5000));
 
 requestPublicRooms();
 </script>
+<script src="mg-mcui.js"></script>
+<script src="mg-mcopt.js"></script>
 <script src="mg-craft-build.js"></script>
 <script src="mg-numline.js"></script>
 <script src="mg-mp2.js"></script>

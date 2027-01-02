@@ -209,7 +209,7 @@
     var gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false }) ||
              canvas.getContext('experimental-webgl');
     if (!gl) throw new Error('no webgl');
-    this.gl = gl;
+    this.gl = gl; this.lit = [1, 1, 1];
     var p = gl.createProgram();
     gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, VS));
     gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, FS));
@@ -284,6 +284,7 @@
   };
   Renderer.prototype.wind = function (amp, t) { var gl = this.gl, L = this.loc; gl.uniform1f(L.wind, amp || 0); if (amp) gl.uniform1f(L.time, t || 0); };
   Renderer.prototype.fog = function (on, c, r) { var gl = this.gl, L = this.loc; gl.uniform1f(L.fogOn, on || 0); if (on) { gl.uniform3f(L.fogC, c[0], c[1], c[2]); gl.uniform2f(L.fogR, r[0], r[1]); } };
+  Renderer.prototype.restore = function () { var gl = this.gl, L = this.loc, i; gl.useProgram(this.prog); for (i = 0; i < 4; i++) if (i !== L.pos && i !== L.uv && i !== L.nor) gl.disableVertexAttribArray(i); [L.pos, L.uv, L.nor].forEach(function (a) { gl.enableVertexAttribArray(a); }); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); };
   Renderer.prototype.buffer = function (data, noCull) {
     var gl = this.gl, b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -296,7 +297,7 @@
     gl.vertexAttribPointer(L.uv, 2, gl.FLOAT, false, 32, 12);
     gl.vertexAttribPointer(L.nor, 3, gl.FLOAT, false, 32, 20);
     gl.uniformMatrix4fv(L.m, false, model);
-    gl.uniform3f(L.tint, tint[0], tint[1], tint[2]);
+    var li = this.lit; gl.uniform3f(L.tint, tint[0] * li[0], tint[1] * li[1], tint[2] * li[2]);
     gl.uniform1f(L.gloss, gloss || 0);
     if (geo.noCull) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(L.tex, 0);
@@ -416,6 +417,8 @@
     this.myId = opts.myId || null;
     this.preview = !!opts.preview;
     this.solo = !!opts.solo;
+    this.world = !!opts.world && !!global.MGWorld;   // Landschaft als Hintergrund der ganzen Seite
+    this.vm = { x: 0, y: 0, vx: 0, vy: 0, dip: 1, dipT: 0, kr: 0, vr: 0, kp: 0, vp: 0 };   // Karte in der Hand und Kamerastoesse
     this.bookRoll = opts.bookRoll !== undefined ? opts.bookRoll : Math.PI / 2;   // Auftraggeber: Buch um 90 Grad gedreht
     this.labelsBelow = opts.labelsBelow !== undefined ? !!opts.labelsBelow : !!opts.solo;   // Schilder unter die Fuesse: Blase kollidiert nie damit
     this.zoom = opts.zoom || 1;              // <1: Kamera naeher (Titelbild)
@@ -457,483 +460,94 @@
   Scene.prototype.initGL = function () {
     var R = this.R, self = this;
     this.geo = {
-      table: R.buffer(plainBox(20, 2, 20, { top: [0, 0, 1, 1], side: [0, 0, 1, 1] })),
-      leg: R.buffer(plainBox(2, 12, 2, { all: [0, 0, 0.125, 0.75] })),
+      leg: R.buffer(plainBox(2.5, 12, 2.5, { all: [0, 0, 0.16, 0.75] })),
+      lampBody: R.buffer(plainBox(6, 7, 6, { top: [0, 9 / 48, 6 / 16, 15 / 48], side: [0, 2 / 48, 6 / 16, 9 / 48] })), lampTop: R.buffer(plainBox(4, 2, 4, { top: [1 / 16, 10 / 48, 5 / 16, 14 / 48], side: [1 / 16, 0, 5 / 16, 2 / 48] })),
       floor: R.buffer(cylinder(1, 0.01, 40), true),
       post: R.buffer(plainBox(2, 13, 4, { all: [0, 0, 1, 1] })),
       beam: R.buffer(plainBox(12, 2, 2, { all: [0, 0, 1, 1] })),
       bellBody: R.buffer(boxVerts(6, 7, 6, 0, 0, 0, 32, 32)),
       bellLip: R.buffer(boxVerts(8, 2, 8, 0, 13, 0, 32, 32)),
-      book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] })),
-      tItemFlat: R.buffer(plainBox(5, 0.3, 5, { all: [0, 0, 1, 1] })),
-      tItemUp: R.buffer(plainBox(8, 8, 0.3, { all: [0, 0, 1, 1] }))
+      book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] }))
     };
     this.tex = { top: null, side: null };
     function img(src, key) {
       loadImage(src).then(function (i) { self.tex[key] = R.texFromCanvas(i); self.needsRender = true; }, function () {});
     }
-    img(BASE + 'block/scaffolding_top.png', 'top');
-    img(BASE + 'block/scaffolding_side.png', 'side');
+    loadImage(BASE + 'block/oak_planks.png').then(function (i) { self.tex.wood = R.texRepeat(i, true); self.needsRender = true; }, function () {});
+    img(BASE + 'block/lantern.png', 'lamp');
     img('assets/ui/buch.png', 'book');
     img(BASE + 'block/stone.png', 'stone');
     img(BASE + 'block/oak_log.png', 'log');
     img(BASE + 'entity/bell/bell_body.png', 'bell');
-    img(BASE + 'item/filled_map.png', 'tMap'); img(BASE + 'item/writable_book.png', 'tBook'); img(BASE + 'item/compass_00.png', 'tCompass'); img(BASE + 'item/totem_of_undying.png', 'tTotem');
   };
 
-  // ── Ich-Ansicht: Minecraft-Umgebung. Gelaende mit sanftem Relief, Himmelskuppel mit Sonne/Fernblick, ziehende Wolken, Baeume, Pflanzen,
-  // Wasser/Eis, weiche Bodenschatten, Schneefall. Alles zu wenigen Meshes verschmolzen; Qualitaet hoch/mittel/niedrig (mg_fpv_gfx, "auto" senkt bei niedriger FPS).
-  // Eigene Fotos: assets/env/bg-<biom>.jpg ablegen und tools/gen-sw-assets.js ausfuehren (schreibt assets/env/photos.json). horizon = Hoehe des Horizonts im Bild (0 oben, 1 unten).
-  var BIOMES = {
-    plains: { bg: 'bg-shader', photo: 'bg-plains', horizon: 0.5, ground: 'grass_block_top', gt: [0.55, 0.82, 0.33], trees: ['oak', 'birch'], n: 1, hill: 13, grass: 1, grassTint: [0.54, 0.82, 0.3], flowers: ['dandelion', 'poppy', 'oxeye_daisy', 'cornflower'], flowerN: 1, water: 'water', sky: [[0.3, 0.52, 0.9], [0.74, 0.86, 0.98]], clouds: 1 },
-    forest: { bg: 'bg-shader', photo: 'bg-forest', horizon: 0.5, ground: 'grass_block_top', gt: [0.4, 0.66, 0.26], trees: ['oak', 'birch', 'darkoak', 'oak'], n: 3, hill: 15, grass: 1, grassTint: [0.42, 0.68, 0.25], fern: 1, flowers: ['red_mushroom', 'brown_mushroom', 'lily_of_the_valley', 'poppy'], flowerN: 0.6, water: 'water', sky: [[0.28, 0.48, 0.84], [0.68, 0.82, 0.95]], clouds: 1 },
-    desert: { bg: null, photo: 'bg-desert', horizon: 0.5, ground: 'sand', gt: [1, 0.95, 0.8], trees: ['cactus'], n: 1.6, hill: 22, dune: true, grass: 0, dead: 1, rocks: 'sandstone', water: null, sky: [[0.3, 0.56, 0.93], [0.97, 0.87, 0.68]], clouds: 0.25, far: [{ c: [0.86, 0.66, 0.47], h: 0.085, mesa: true }, { c: [0.9, 0.74, 0.5], h: 0.045 }] },
-    snow: { bg: null, photo: 'bg-snow', horizon: 0.5, ground: 'snow', gt: [0.9, 0.93, 0.99], trees: ['spruce'], n: 2.4, hill: 24, grass: 0.07, grassTint: [0.92, 1, 0.95], dead: 0.25, rocks: 'snow', water: 'ice', snowfall: true, sky: [[0.36, 0.5, 0.74], [0.82, 0.87, 0.94]], clouds: 1.5, far: [{ c: [0.58, 0.68, 0.83], h: 0.2, cap: true }, { c: [0.7, 0.78, 0.89], h: 0.09, cap: true }] }
-  };
-  var LEAF = { oak: [0.5, 0.78, 0.3], birch: [0.66, 0.84, 0.42], darkoak: [0.32, 0.6, 0.22], spruce: [0.46, 0.68, 0.56] };
-  var POOL = { x: -120, z: -135, r: 48 };   // Teich bzw. Eisflaeche
-  var SUN_N = (function () { var l = Math.sqrt(0.25 * 0.25 + 0.9 * 0.9 + 0.5 * 0.5); return [0.25 / l, 0.9 / l, 0.5 / l]; })();   // Normale = Lichtrichtung -> volle Helligkeit
-  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function smooth(a, b, v) { var k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); }
-  function rgb(c, a) { return 'rgba(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' + Math.round(c[2] * 255) + ',' + (a == null ? 1 : a) + ')'; }
-  function mix3(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-  function canvasOf(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
-  // Gelaendehoehe: um den Tisch flach, ab 120 sanfte Huegel bzw. Duenen
-  function heightFn(cfg) {
-    return function (x, z) {
-      var r = Math.sqrt(x * x + z * z), k = smooth(120, 250, r); if (!k) return 0;
-      var v = Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) * 0.6 + Math.sin((x + z) * 0.011 + 4) * 0.5 + Math.sin(x * 0.047 - z * 0.039) * 0.18;
-      if (cfg.dune) v = 1 - Math.abs(Math.sin(x * 0.019 + Math.sin(z * 0.012) * 1.8)) * 1.5 + Math.sin(z * 0.008) * 0.3;
-      var pool = cfg.water ? smooth(POOL.r + 6, POOL.r + 40, Math.sqrt((x - POOL.x) * (x - POOL.x) + (z - POOL.z) * (z - POOL.z))) : 1;
-      return Math.max(-0.2, (v + 0.45) * cfg.hill) * k * pool;
-    };
-  }
-  function terrain(H, radius) {   // Polargitter mit Normalen aus der Hoehe, 16 Einheiten = 1 Block
-    var radii = [0, 8, 16, 26, 38, 52, 68, 86, 104, 122], r = 122, out = [], SEG = 96, i, j;
-    while (r < radius) { r = Math.min(radius, r + (r < 300 ? 14 : 30)); radii.push(r); }
-    function v(rr, s) {
-      var a = s / SEG * Math.PI * 2, x = Math.sin(a) * rr, z = -Math.cos(a) * rr, y = H(x, z), e = 4;
-      var nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), ny = 2 * e, l = Math.sqrt(nx * nx + ny * ny + nz * nz);
-      return [x, y, z, x / 16, z / 16, nx / l, ny / l, nz / l];
-    }
-    for (i = 0; i < radii.length - 1; i++) for (j = 0; j < SEG; j++) {
-      var a = v(radii[i], j), b = v(radii[i + 1], j), c = v(radii[i + 1], j + 1), d = v(radii[i], j + 1);
-      [a, b, c, a, c, d].forEach(function (p) { Array.prototype.push.apply(out, p); });
-    }
-    return new Float32Array(out);
-  }
-  function mergeBoxes(list) {   // Quader {x,y,z (Mitte), w,h,d, rx,ry (UV-Wiederholung)} -> ein Vertex-Puffer
-    var out = [];
-    list.forEach(function (b) { var v = plainBox(b.w, b.h, b.d, { top: [0, 0, b.rx, b.rx], side: [0, 0, b.rx, b.ry] }); for (var i = 0; i < v.length; i += 8) out.push(v[i] + b.x, v[i + 1] + b.y, v[i + 2] + b.z, v[i + 3], v[i + 4], v[i + 5], v[i + 6], v[i + 7]); });
-    return new Float32Array(out);
-  }
-  function box(x, y, z, w, h, d) { return { x: x, y: y, z: z, w: w, h: h, d: d, rx: Math.max(w, d) / 16, ry: h / 16 }; }
-  function crossQuads(list) {   // zwei gekreuzte Quads je Buschel (Alpha-Cutout), Normale nach oben (weiches Licht)
-    var out = [];
-    list.forEach(function (t) {
-      [Math.PI / 4, -Math.PI / 4].forEach(function (an) {
-        var dx = Math.cos(an) * t.s / 2, dz = Math.sin(an) * t.s / 2, y = t.y || 0, c = [[t.x - dx, y, t.z - dz, 0, 1], [t.x + dx, y, t.z + dz, 1, 1], [t.x + dx, y + t.h, t.z + dz, 1, 0], [t.x - dx, y + t.h, t.z - dz, 0, 0]];
-        [0, 1, 2, 0, 2, 3].forEach(function (i) { out.push(c[i][0], c[i][1], c[i][2], c[i][3], c[i][4], 0, 1, 0); });
-      });
-    });
-    return new Float32Array(out);
-  }
-  function flatQuads(list) {   // waagrechte Quads (Schatten)
-    var out = [];
-    list.forEach(function (t) {
-      var s = t.s / 2, y = t.y, c = [[t.x - s, y, t.z - s, 0, 0], [t.x - s, y, t.z + s, 0, 1], [t.x + s, y, t.z + s, 1, 1], [t.x + s, y, t.z - s, 1, 0]];
-      [0, 1, 2, 0, 2, 3].forEach(function (i) { out.push(c[i][0], c[i][1], c[i][2], c[i][3], c[i][4], 0, 1, 0); });
-    });
-    return new Float32Array(out);
-  }
-  function disc(x, z, r, y, seg) {
-    var out = [], i;
-    for (i = 0; i < seg; i++) {
-      var a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
-      [[x, z], [x + Math.sin(a1) * r, z + Math.cos(a1) * r], [x + Math.sin(a0) * r, z + Math.cos(a0) * r]].forEach(function (p) { out.push(p[0], y, p[1], p[0] / 16, p[1] / 16, SUN_N[0], SUN_N[1], SUN_N[2]); });
-    }
-    return new Float32Array(out);
-  }
-  // Himmelskuppel: u = Rundumwinkel (0 = Winkel a0), v = Hoehe von Zenit (0) bis -6 Grad (1)
-  var ELOW = -6;
-  function dome(R, rad, a0) {
-    var out = [], N = 48, M2 = 12, i, j;
-    function v(s, t) {
-      var a = a0 + s / N * Math.PI * 2, el = (90 - t / M2 * (90 - ELOW)) * Math.PI / 180;
-      return [Math.sin(a) * Math.cos(el) * rad, Math.sin(el) * rad + 36, -Math.cos(a) * Math.cos(el) * rad, s / N, t / M2, SUN_N[0], SUN_N[1], SUN_N[2]];
-    }
-    for (i = 0; i < N; i++) for (j = 0; j < M2; j++) { var a = v(i, j), b = v(i, j + 1), c = v(i + 1, j + 1), d = v(i + 1, j); [a, b, c, a, c, d].forEach(function (p) { Array.prototype.push.apply(out, p); }); }
-    return R.buffer(new Float32Array(out), true);
-  }
-  function vOf(elDeg) { return (90 - elDeg) / (90 - ELOW); }
-  function skyCanvas(cfg, w, top, hor, rnd) {
-    return canvasOf(w, w / 4, function (x, W, H) {
-      var g = x.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, rgb(top)); g.addColorStop(vOf(32), rgb(mix3(top, hor, 0.38))); g.addColorStop(vOf(9), rgb(mix3(top, hor, 0.86))); g.addColorStop(vOf(0), rgb(hor)); g.addColorStop(1, rgb(hor));
-      x.fillStyle = g; x.fillRect(0, 0, W, H);
-      // Sonne (eckig wie im Spiel) mit weichem Hof, leicht rechts der Blickrichtung. Die Kuppel ist rund (360 Grad = W, 96 Grad = H),
-      // deshalb wird die Hoehe in Grad gerechnet, damit die Sonne quadratisch bleibt.
-      var sx = W * 0.56, sy = H * vOf(19), sw = W * 4.2 / 360, sh = H * 4.2 / (90 - ELOW);
-      x.save(); x.translate(sx, sy); x.scale(sw, sh);
-      var halo = x.createRadialGradient(0, 0, 0, 0, 0, 6); halo.addColorStop(0, 'rgba(255,246,205,0.85)'); halo.addColorStop(0.3, 'rgba(255,236,180,0.28)'); halo.addColorStop(1, 'rgba(255,230,170,0)');
-      x.fillStyle = halo; x.fillRect(-6, -6, 12, 12);
-      x.fillStyle = '#fff3b8'; x.fillRect(-1, -1, 2, 2); x.fillStyle = '#fffdf0'; x.fillRect(-0.65, -0.65, 1.3, 1.3);
-      x.restore();
-      // Fernblick: Bergketten bzw. Tafelberge in Dunstfarbe, nahtlos ueber 360 Grad
-      var deg = H / (90 - ELOW), base = H * vOf(0) + 2;
-      (cfg.far || []).forEach(function (L, li) {
-        var n = 180, step = W / n, k, p1 = rnd() * 6, p2 = rnd() * 6, p3 = rnd() * 6, hmax = L.h * 90 * deg;
-        var gr = x.createLinearGradient(0, base - hmax, 0, base);
-        gr.addColorStop(0, rgb(L.c)); gr.addColorStop(1, rgb(mix3(L.c, hor, 0.85)));
-        for (k = 0; k < n; k++) {
-          var a = k / n * Math.PI * 2, v = 0.5 + 0.28 * Math.sin(a * 3 + p1) + 0.2 * Math.sin(a * 7 + p2) + 0.12 * Math.sin(a * 17 + p3);
-          if (L.mesa) v = v > 0.62 ? 0.85 + li * 0.05 : v > 0.52 ? 0.45 : 0.2 + v * 0.15;
-          var top2 = base - Math.max(0.08, v) * hmax, left = Math.floor(k * step), wid = Math.ceil(step) + 1;
-          x.fillStyle = gr; x.fillRect(left, Math.round(top2), wid, base - top2);   // Stufen: blockig wie im Spiel
-          var line = base - hmax * 0.55;
-          if (L.cap && top2 < line) { x.fillStyle = 'rgba(248,251,255,0.92)'; x.fillRect(left, Math.round(top2), wid, (line - top2) * 0.75 + 2); }
-        }
-      });
-      x.fillStyle = rgb(hor); x.fillRect(0, base - 1, W, H);
-    });
-  }
-  // Wolkenschicht: weiche, blockige Haufen mit Schattenkante unten
-  function cloudCanvas(amount, w, rnd) {
-    return canvasOf(w, w / 4, function (x, W, H) {
-      var n = Math.round(24 * amount), du = W / 360, dv = H / (90 - ELOW), i;
-      for (i = 0; i < n; i++) {
-        var el = 11 + rnd() * 36, cx = rnd() * W, cy = H * vOf(el), cw = (9 + rnd() * 20) * du, th = (1.4 + rnd() * 1.2) * dv, al = 0.45 + rnd() * 0.3;
-        var parts = [[0, 0, cw, th], [cw * 0.14, -th * 0.8, cw * 0.55, th * 0.8], [cw * 0.46, -th * 1.4, cw * 0.28, th * 0.6]];
-        [0, -W, W].forEach(function (off) {   // nahtlos: ueberstehende Teile auf der anderen Seite fortsetzen
-          x.fillStyle = 'rgba(255,255,255,' + al + ')';
-          parts.forEach(function (p) { x.fillRect(Math.round(cx + p[0] + off), Math.round(cy + p[1]), Math.round(p[2]), Math.round(p[3])); });
-          x.fillStyle = 'rgba(150,170,200,' + al * 0.55 + ')'; x.fillRect(Math.round(cx + off), Math.round(cy + th), Math.round(cw), Math.max(1, Math.round(th * 0.35)));
-        });
-      }
-    });
-  }
-  function shadowCanvas() { return canvasOf(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); }
-  function flakeCanvas() { return canvasOf(8, 8, function (x) { x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillRect(2, 2, 4, 4); x.fillStyle = 'rgba(255,255,255,0.45)'; x.fillRect(1, 3, 6, 2); x.fillRect(3, 1, 2, 6); }); }
-  function deadBushCanvas() {   // eigener 16x16-Busch (duerre Zweige)
-    return canvasOf(16, 16, function (x) {
-      x.fillStyle = '#8a6a3c';
-      [[7, 11, 2, 5], [6, 9, 1, 3], [9, 8, 1, 4], [4, 7, 2, 2], [3, 5, 1, 3], [10, 6, 2, 2], [12, 4, 1, 3], [7, 6, 1, 4], [8, 3, 1, 4], [2, 8, 2, 1], [12, 8, 2, 1], [5, 3, 1, 2], [10, 2, 1, 2]].forEach(function (r) { x.fillRect(r[0], r[1], r[2], r[3]); });
-    });
-  }
-  // Hintergrund-Ring: 4 gespiegelte Kopien des Bildes (je 90 Grad), nahtlos; Mitte der ersten Kopie zeigt in Blickrichtung
-  function bgRing(R, rad, y0, y1, fwd) {
-    var out = [], N = 64, per = N / 4, i, a0 = fwd - Math.PI / 4;
-    for (i = 0; i < N; i++) {
-      var k = Math.floor(i / per), lj = i % per, u0 = lj / per, u1 = (lj + 1) / per;
-      if (k % 2 === 1) { u0 = 1 - u0; u1 = 1 - u1; }
-      var A0 = a0 + i / N * Math.PI * 2, A1 = a0 + (i + 1) / N * Math.PI * 2;
-      var x0 = Math.sin(A0) * rad, z0 = -Math.cos(A0) * rad, x1 = Math.sin(A1) * rad, z1 = -Math.cos(A1) * rad;
-      var q = [[x0, y0, z0, u0, 1], [x1, y0, z1, u1, 1], [x1, y1, z1, u1, 0], [x0, y1, z0, u0, 0]];
-      [0, 1, 2, 0, 2, 3].forEach(function (t) { out.push(q[t][0], q[t][1], q[t][2], q[t][3], q[t][4], SUN_N[0], SUN_N[1], SUN_N[2]); });
-    }
-    return R.buffer(new Float32Array(out), true);
-  }
-  // Bild mit weich auslaufender Oberkante (keine harte Linie zum Himmel); liefert auch die Farben oben und am Horizont
-  function prepareBg(im, maxW, horizon) {
-    var w = Math.min(maxW, im.width), h = Math.round(im.height * w / im.width), top = null, hor = null;
-    var c = canvasOf(w, h, function (x) {
-      x.drawImage(im, 0, 0, w, h);
-      function avg(row) { try { var d = x.getImageData(0, Math.max(0, Math.min(h - 3, row)), w, 3).data, r = 0, g = 0, b = 0, n = d.length / 4; for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } return [r / n / 255, g / n / 255, b / n / 255]; } catch (e) { return null; } }
-      top = avg(Math.round(h * 0.06)); hor = avg(Math.round(h * horizon));
-      var gr = x.createLinearGradient(0, 0, 0, h * 0.2); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      x.globalCompositeOperation = 'destination-out'; x.fillStyle = gr; x.fillRect(0, 0, w, h * 0.2);
-    });
-    return { canvas: c, top: top, hor: hor, w: w, h: h };
-  }
-  // Blatt-Textur: Loecher werden deckend in dunklem Blattton, damit die Kronen dicht und ruhig (nicht koernig) wirken
-  function denseLeaves(im) {
-    try {
-      return canvasOf(im.width, im.height, function (x, w, h) {
-        x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, w, h), p = d.data, i, r = 0, g = 0, b = 0, n = 0;
-        for (i = 0; i < p.length; i += 4) if (p[i + 3] >= 128) { r += p[i]; g += p[i + 1]; b += p[i + 2]; n++; }
-        for (i = 0; i < p.length; i += 4) { if (p[i + 3] < 128) { p[i] = r / n * 0.68; p[i + 1] = g / n * 0.68; p[i + 2] = b / n * 0.68; } p[i + 3] = 255; }
-        x.putImageData(d, 0, 0);
-      });
-    } catch (e) { return im; }
-  }
-  // Baeume in Blockmassen (1 Block = 16); Rueckgabe = Kronenbreite fuer den Schatten
-  function addTree(T, type, x, y, z, rnd) {
-    var h, i;
-    if (type === 'cactus') {
-      h = 24 + Math.floor(rnd() * 3) * 10; T.trunk.push(box(x, y + h / 2, z, 12, h, 12));
-      if (rnd() < 0.55) { var d = rnd() < 0.5 ? -1 : 1; T.trunk.push(box(x + d * 10, y + h * 0.45, z, 9, 7, 8), box(x + d * 13, y + h * 0.64, z, 8, h * 0.42, 8)); }
-      return 22;
-    }
-    if (type === 'spruce') {
-      h = 40 + Math.floor(rnd() * 3) * 10; T.trunk.push(box(x, y + h / 2, z, 11, h, 11));
-      var widths = [64, 42, 52, 30, 40, 18, 26], yy = y + 18;
-      for (i = 0; i < widths.length; i++) { T.crown.push(box(x, yy + 5, z, widths[i], 10, widths[i])); yy += 10; }
-      T.crown.push(box(x, yy + 6, z, 10, 12, 10));
-      return 66;
-    }
-    h = (type === 'birch' ? 50 : type === 'darkoak' ? 32 : 38) + Math.floor(rnd() * 2) * 10;
-    var tw = type === 'darkoak' ? 20 : 12, cw = type === 'darkoak' ? 76 : type === 'birch' ? 48 : 62;
-    T.trunk.push(box(x, y + h / 2 + 4, z, tw, h + 8, tw));
-    T.crown.push(box(x, y + h + 8, z, cw, 24, cw), box(x, y + h + 25, z, cw * 0.66, 11, cw * 0.66), box(x, y + h + 35, z, cw * 0.34, 9, cw * 0.34));
-    if (rnd() < 0.7) T.crown.push(box(x + (rnd() < 0.5 ? -1 : 1) * cw * 0.45, y + h + 4, z + (rnd() - 0.5) * 20, cw * 0.36, 15, cw * 0.4));
-    return cw;
-  }
-  // Umgebung verwerfen: Standbild der alten Szene blendet weich aus, dann Puffer und Texturen freigeben
+  // ── Landschaft (mg-world.js): echte Blockwelt hinter Tisch und Figuren, fuer die normale Ansicht und die Ich-Ansicht ──
+  function pref(k, dflt) { try { var v = localStorage.getItem(k); return v === null ? dflt : v; } catch (e) { return dflt; } }
   Scene.prototype.dropEnv = function () {
     var E = this.env; if (!E) return;
-    if (!REDUCED && !this.preview && (this.fpvK || 0) > 0.9 && this.canvas.width > 2) {
-      try {
-        this.draw();
-        var old = this.box.querySelector('.mg-env-fade'); if (old) old.remove();
-        var img = new Image(); img.className = 'mg-env-fade'; img.alt = ''; img.src = this.canvas.toDataURL('image/jpeg', 0.85);
-        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:1;transition:opacity .7s ease';
-        this.box.insertBefore(img, this.canvas.nextSibling);
-        setTimeout(function () { img.style.opacity = '0'; setTimeout(function () { img.remove(); }, 800); }, 350);
-      } catch (e) {}
+    if (!REDUCED && this.canvas.width > 2 && E.on) {   // Standbild der alten Landschaft blendet weich aus
+      try { this.draw(); var old = this.box.querySelector('.mg-env-fade'); if (old) old.remove(); var img = new Image(); img.className = 'mg-env-fade'; img.alt = ''; img.src = this.canvas.toDataURL('image/jpeg', 0.85); this.box.insertBefore(img, this.canvas.nextSibling); E.fade = img; setTimeout(function () { img.style.opacity = '0'; setTimeout(function () { img.remove(); }, 900); }, 900); } catch (e) {}
     }
-    var gl = this.R && this.R.gl;
-    if (gl) { E.bufs.forEach(function (b) { gl.deleteBuffer(b.buf); }); E.texs.forEach(function (t) { gl.deleteTexture(t); }); }
-    this.env = null; this._skyKey = null;
+    E.dispose(); this.R.restore(); this.env = null; this.needsRender = true;
   };
-  Scene.prototype.setBiome = function (name) { if (!name) { this.dropEnv(); this.biomeName = null; return; } if (!BIOMES[name]) name = 'plains'; if (this.biomeName !== name) { this.dropEnv(); this.biomeName = name; } };
-  Scene.prototype.setGfx = function (q) { var m = { high: 0, mid: 1, low: 2 }; if (m[q] != null) { this._gfxFix = m[q]; } else { this._gfxFix = null; this._gfxAuto = null; } this.dropEnv(); };
+  Scene.prototype.setBiome = function (name) { var b = this.pickBiome(name); if (this.env && this.env.biome !== b) this.dropEnv(); this.biomeName = b; this.needsRender = true; if (this.wake) this.wake(); };
+  Scene.prototype.pickBiome = function (name) { var L = global.MGWorld ? MGWorld.biomes : []; return L.indexOf(name) >= 0 ? name : 'plains'; };
+  Scene.prototype.setGfx = function (q) { var m = { high: 0, mid: 1, low: 2 }; this._gfxFix = m[q] != null ? m[q] : null; this._gfxAuto = null; this.dropEnv(); this.resize(); };
   Scene.prototype.gfxLevel = function () {
     if (this._gfxFix != null) return this._gfxFix;
-    var saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {}
-    var m = { high: 0, mid: 1, low: 2 };
-    if (m[saved] != null) return m[saved];
-    return this._gfxAuto != null ? this._gfxAuto : (global.innerWidth < 700 ? 1 : 0);
+    var m = { high: 0, mid: 1, low: 2 }, v = pref('mg_fpv_gfx', ''); if (m[v] != null) return m[v];
+    return this._gfxAuto != null ? this._gfxAuto : (Math.min(global.innerWidth, global.innerHeight) < 600 ? 1 : 0);
   };
-  var photoList = null;
-  function photos() {
-    if (!photoList) photoList = fetch(BASE.replace(/mc[/]$/, '') + 'env/photos.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
-    return photoList;
-  }
   Scene.prototype.ensureEnv = function () {
-    if (this.env || !this.R || this.preview) return;
-    var R = this.R, self = this, q = this.gfxLevel(), qf = [1, 0.55, 0.22][q];
-    var pref = ''; try { pref = localStorage.getItem('mg_fpv_biome') || ''; } catch (x) {}
-    var pool = ['plains', 'forest', 'plains', 'forest', 'snow', 'desert'], name = this.biomeName || (BIOMES[pref] ? pref : '') || pool[Math.floor(Math.random() * pool.length)], cfg = BIOMES[name] || BIOMES.plains;
-    this.biomeName = name; this._envQ = q;
-    var E = { name: name, cfg: cfg, tex: {}, g: {}, trees: {}, flowers: [], q: q, bufs: [], texs: [], fog: cfg.sky[1].slice() }, rnd = rng(name.length * 7919 + (this.biomeSeed || 12345));
-    var H = heightFn(cfg), bgOn = true; try { bgOn = localStorage.getItem('mg_fpv_bg') !== '0'; } catch (x) {}
-    var useRing = bgOn && !!cfg.bg, fwd = Math.PI - (this._camYaw || 0), i;
-    function buf(data, noCull) { var b = R.buffer(data, noCull); E.bufs.push(b); return b; }
-    function keep(t) { if (t) E.texs.push(t); return t; }
-    function inPool(x, z, pad) { return cfg.water && (x - POOL.x) * (x - POOL.x) + (z - POOL.z) * (z - POOL.z) < (POOL.r + pad) * (POOL.r + pad); }
-    E.g.ground = buf(terrain(H, useRing ? 372 : 560), true);
-    function scatter(n, rmin, rmax, fn) {
-      var l = [];
-      for (var k = 0; k < n; k++) {
-        var an = rnd() * Math.PI * 2, rr = rmin + Math.sqrt(rnd()) * (rmax - rmin), x = Math.sin(an) * rr, z = -Math.cos(an) * rr;
-        if (!inPool(x, z, 6)) l.push(fn(x, z, H(x, z)));
-      }
-      return l;
-    }
-    if (cfg.grass) E.g.grass = buf(crossQuads(scatter(Math.round(620 * qf * cfg.grass), 20, 170, function (x, z, y) { var s = 7 + rnd() * 8; return { x: x, y: y - 0.5, z: z, s: s, h: s * (0.7 + rnd() * 0.5) }; })), true);
-    if (cfg.fern) E.g.fern = buf(crossQuads(scatter(Math.round(90 * qf), 30, 200, function (x, z, y) { return { x: x, y: y - 0.5, z: z, s: 14, h: 12 + rnd() * 6 }; })), true);
-    if (cfg.flowers && q < 2) cfg.flowers.forEach(function (f) {   // Blumen in kleinen Flecken je Sorte
-      var list = [];
-      scatter(Math.round(7 * qf * cfg.flowerN) + 1, 26, 120, function (x, z) { for (var k = 0; k < 6; k++) { var px = x + (rnd() - 0.5) * 26, pz = z + (rnd() - 0.5) * 26; list.push({ x: px, y: H(px, pz) - 0.5, z: pz, s: 7, h: 7.5 + rnd() * 2 }); } return 0; });
-      if (list.length) E.flowers.push({ key: f, geo: buf(crossQuads(list), true) });
-    });
-    if (cfg.dead && q < 2) E.g.dead = buf(crossQuads(scatter(Math.round(80 * qf * cfg.dead), 30, 190, function (x, z, y) { return { x: x, y: y - 0.5, z: z, s: 11, h: 9 + rnd() * 5 }; })), true);
-    if (cfg.rocks) E.g.rocks = buf(mergeBoxes(scatter(Math.round(26 * (0.4 + qf * 0.6)), 60, 260, function (x, z, y) { var s = 6 + rnd() * 11; return box(x, y + s * 0.18, z, s * (1 + rnd()), s * 0.7, s); })));
-    // Baeume: rundum verteilt mit Mindestabstand, mit Schatten
-    var nTrees = Math.round(20 * (0.35 + qf * 0.65) * cfg.n), byType = {}, shadows = [], placed = [];
-    cfg.trees.forEach(function (t) { byType[t] = { trunk: [], crown: [] }; });
-    var minD = cfg.n > 2 ? 54 : 70;
-    for (i = 0; i < nTrees * 4 && placed.length < nTrees; i++) {
-      var a = rnd() * Math.PI * 2, r = (cfg.dune ? 110 : 165) + Math.pow(rnd(), 0.8) * 180, x = Math.sin(a) * r, z = -Math.cos(a) * r;
-      // mit Hintergrundbild: Sichtschneise nach vorn und zu den Seiten, damit die Berge des Bildes zu sehen bleiben
-      if (useRing && Math.abs(((a - fwd) % (Math.PI / 2) + Math.PI * 2.25) % (Math.PI / 2) - Math.PI / 4) < 0.2) continue;
-      if (inPool(x, z, 36) || placed.some(function (p) { return (p[0] - x) * (p[0] - x) + (p[1] - z) * (p[1] - z) < minD * minD; })) continue;
-      var tp = cfg.trees[Math.floor(rnd() * cfg.trees.length)], y = H(x, z) - 1;
-      var cw = addTree(byType[tp], tp, x, y, z, rnd);
-      placed.push([x, z]); shadows.push({ x: x - 6, z: z - 10, y: y + 2.2, s: cw * 1.5 });
-    }
-    Object.keys(byType).forEach(function (t) { var T = byType[t]; E.trees[t] = { trunk: T.trunk.length ? buf(mergeBoxes(T.trunk)) : null, crown: T.crown.length ? buf(mergeBoxes(T.crown)) : null }; });
-    if (q < 2) {
-      if (shadows.length) E.g.shadows = buf(flatQuads(shadows), true);
-      E.g.blob = buf(flatQuads([{ x: 0, z: 0, y: 0, s: 1 }]), true); E.tex.blob = keep(R.texLinear(shadowCanvas()));
-    }
-    if (cfg.water) { E.g.shore = buf(disc(POOL.x, POOL.z, POOL.r + 7, 0.25, 28), true); E.g.water = buf(disc(POOL.x, POOL.z, POOL.r, 0.5, 28), true); }
-    if (cfg.snowfall && q < 2 && !REDUCED) {
-      var flakes = [];
-      for (i = 0; i < (q === 0 ? 650 : 300); i++) flakes.push({ x: (rnd() - 0.5) * 300, y: rnd() * 130, z: (rnd() - 0.5) * 300, s: 0.7 + rnd() * 0.7, h: 0.9 });
-      E.g.snow = buf(crossQuads(flakes), true); E.tex.flake = keep(R.texLinear(flakeCanvas()));
-    }
-    if (cfg.dead) E.tex.dead = keep(R.texRepeat(deadBushCanvas()));
-    // Himmel: Kuppel mit Sonne und Fernblick, Wolken als eigene, langsam ziehende Schicht
-    E.sky = { w: q === 0 ? 2048 : 1024, seed: name.length * 131 + 7 };
-    E.g.dome = dome(R, 590, fwd - Math.PI); E.bufs.push(E.g.dome);
-    this.env = E;
-    this.paintSky(E, cfg.sky[0], cfg.sky[1]);
-    if (!useRing && q < 2 && cfg.clouds) { E.g.cloudDome = dome(R, 560, 0); E.bufs.push(E.g.cloudDome); E.tex.clouds = keep(R.texSky(cloudCanvas(cfg.clouds, 1024, rng(E.sky.seed)))); }
-    var files = { ground: cfg.ground };
-    if (cfg.grass) files.grass = 'short_grass';
-    cfg.trees.forEach(function (t) { if (t === 'cactus') files.cactus = 'cactus_side'; else { files[t + '_log'] = (t === 'darkoak' ? 'dark_oak' : t) + '_log'; files[t + '_leaves'] = (t === 'darkoak' ? 'dark_oak' : t) + '_leaves'; } });
-    if (cfg.fern) files.fern = 'fern_dyed';
-    if (cfg.rocks) files.rocks = cfg.rocks;
-    if (cfg.water) { files.water = cfg.water === 'ice' ? 'ice' : 'water_still'; files.shore = cfg.water === 'ice' ? 'packed_ice' : 'sand'; }
-    (cfg.flowers || []).forEach(function (f) { files['f_' + f] = f; });
-    Object.keys(files).forEach(function (k) {
-      loadImage(BASE + 'block/' + files[k] + '.png').then(function (im) {
-        if (self.env !== E) return;
-        if (k === 'water' && im.height > im.width) { var f0 = im; im = canvasOf(f0.width, f0.width, function (c) { c.drawImage(f0, 0, 0); }); }   // erstes Bild der Wasser-Animation
-        E.tex[k] = keep(R.texRepeat(/_leaves$/.test(k) ? denseLeaves(im) : im, q < 2)); self.needsRender = true;
-      }, function () {});
-    });
-    if (!bgOn) return;
-    // Hintergrundbild: eigenes Foto des Bioms, sonst das Standardbild (falls das Biom eines hat), sonst nur der gezeichnete Himmel
-    photos().then(function (list) {
-      var own = list && list[name], file = own || (cfg.bg ? cfg.bg + (q === 0 ? '' : '-1024') + '.jpg' : null);
-      if (!file || self.env !== E) return;
-      loadImage(BASE.replace(/mc[/]$/, '') + 'env/' + file).then(function (im) {
-        if (self.env !== E) return;
-        var horizon = own ? cfg.horizon : 0.82, p = prepareBg(im, q === 0 ? 2048 : 1024, horizon), tx = keep(R.texLinear(p.canvas)); if (!tx) return;
-        // Eigenes Foto: 90 Grad je Kopie, Hoehe folgt dem Seitenverhaeltnis, der Horizont des Bildes liegt auf Augenhoehe
-        var y0 = -6, y1 = 260;
-        if (own) { var hgt = 2 * Math.PI * 380 / 4 * p.h / p.w; y1 = 36 + hgt * horizon; y0 = y1 - hgt; }
-        var ring = bgRing(R, 380, y0, y1, fwd); E.bufs.push(ring);
-        E.bg = { tex: tx, geo: ring, own: !!own, t0: performance.now() / 1000 };
-        if (p.hor) E.fog = mix3(p.hor, cfg.sky[1], 0.25);
-        self.paintSky(E, cfg.sky[0], E.fog, own ? p.top : null);
-        if (own) E.g.cloudDome = null;   // eigenes Foto bringt seinen Himmel mit
-        self.needsRender = true;
-      }, function () {});
-    });
-  };
-  Scene.prototype.paintSky = function (E, top, hor, upper) {
-    var R = this.R;
-    var t = R.texSky(skyCanvas(E.cfg, E.sky.w, upper ? mix3(top, upper, 0.6) : top, hor, rng(E.sky.seed + 3))); if (!t) return;
-    if (E.tex.sky) { R.gl.deleteTexture(E.tex.sky); E.texs.splice(E.texs.indexOf(E.tex.sky), 1); }
-    E.tex.sky = t; E.texs.push(t);
-  };
-  Scene.prototype.drawEnv = function (fk, now) {
-    var R = this.R, E = this.env, cfg, white = R.white, self = this; if (!E) return; cfg = E.cfg;
-    var T = E.tex, I = M.t(0, 0, 0), ex = this.eye ? this.eye[0] : 0, ez = this.eye ? this.eye[2] : 0;
-    var wind = !REDUCED; try { wind = wind && localStorage.getItem('mg_fpv_wind') !== '0'; } catch (e) {}
-    var fogC = E.fog, fogR = cfg.snowfall ? [170, 520] : E.bg ? [230, 440] : [250, 600];
-    R.fog(fk, fogC, fogR);
-    R.shade(0, E.q < 2 ? 1 : 0);   // Boden: leichte Farbflecken
-    R.draw(E.g.ground, I, T.ground || white, T.ground ? cfg.gt : [0.45, 0.62, 0.3]);
-    R.shade(0, 0);
-    if (E.g.water) {
-      var ice = cfg.water === 'ice', sh = REDUCED || ice ? 1 : 1 + Math.sin(now * 1.3) * 0.04;
-      R.draw(E.g.shore, I, T.shore || white, ice ? [0.88, 0.94, 1] : [0.92, 0.88, 0.7]);
-      R.draw(E.g.water, I, T.water || white, ice ? [1.12, 1.17, 1.2] : [0.24 * sh, 0.47 * sh, 0.9 * sh], ice ? 0.35 : 0.5);
-    }
-    R.shade(E.q < 2 ? 1 : 0, 0);   // nach unten dunkler (einfache Umgebungsverdeckung)
-    R.wind(wind ? 1.1 : 0, now);
-    if (E.g.grass && T.grass) R.draw(E.g.grass, I, T.grass, cfg.grassTint);
-    if (E.g.fern && T.fern) R.draw(E.g.fern, I, T.fern, [0.92, 1, 0.9]);
-    E.flowers.forEach(function (f) { if (T['f_' + f.key]) R.draw(f.geo, I, T['f_' + f.key], [1.05, 1.05, 1.05]); });
-    R.wind(0);
-    if (E.g.dead && T.dead) R.draw(E.g.dead, I, T.dead, cfg.snowfall ? [0.8, 0.78, 0.8] : [1, 1, 1]);
-    if (E.g.rocks) R.draw(E.g.rocks, I, T.rocks || white, T.rocks ? [1, 0.98, 0.95] : [0.7, 0.65, 0.55]);
-    Object.keys(E.trees).forEach(function (t) {
-      var G = E.trees[t], lg = T[t === 'cactus' ? 'cactus' : t + '_log'];
-      if (G.trunk) R.draw(G.trunk, I, lg || white, lg ? (t === 'cactus' ? [0.86, 1, 0.82] : [1, 1, 1]) : [0.4, 0.28, 0.16]);
-      if (G.crown) R.draw(G.crown, I, T[t + '_leaves'] || white, LEAF[t] || [0.4, 0.7, 0.2]);
-    });
-    R.shade(0, 0); R.fog(0);
-    // Himmel hinter allem, darueber (weich ueberblendet) Wolken, Bild, Schatten, Schnee
-    if (T.sky) R.draw(E.g.dome, M.t(ex, 0, ez), T.sky, [1, 1, 1]);
-    var cl = true; try { cl = localStorage.getItem('mg_fpv_clouds') !== '0'; } catch (x) {}
-    R.blend(true);
-    if (cl && E.g.cloudDome && T.clouds) R.draw(E.g.cloudDome, M.mul(M.t(ex, 0, ez), M.ry(REDUCED ? 0 : now * 0.006)), T.clouds, cfg.snowfall ? [0.95, 0.96, 1] : [1, 1, 1]);
-    if (E.bg) {
-      var bk = REDUCED ? 1 : Math.min(1, (now - E.bg.t0) / 0.9);
-      if (bk < 1) { R.fog(1 - bk, fogC, [0, 1]); this.needsRender = true; }
-      R.draw(E.bg.geo, M.t(ex, 0, ez), E.bg.tex, E.bg.own ? [1, 1, 1] : [0.9, 0.92, 0.95]);
-      R.fog(0);
-    }
-    if (E.g.blob && T.blob) {
-      if (E.g.shadows) R.draw(E.g.shadows, I, T.blob, [1, 1, 1]);
-      var ts = (this.tableScale || 1) * 32;   // Tisch und Figuren stehen auf weichen Schatten
-      R.draw(E.g.blob, M.mul(M.t(0, 0.4, 0), M.s(ts, 1, ts)), T.blob, [1, 1, 1]);
-      Object.keys(this.figs).forEach(function (id) { var f = self.figs[id]; if (!f.lift) R.draw(E.g.blob, M.mul(M.t(f.x, 0.5, f.z), M.s(17, 1, 17)), T.blob, [1, 1, 1]); });
-    }
-    if (E.g.snow && T.flake) {
-      var fall = (now * 11) % 130;
-      R.wind(1.6, now * 0.7);
-      R.draw(E.g.snow, M.t(0, -fall, 0), T.flake, [1, 1, 1]);
-      R.draw(E.g.snow, M.t(0, 130 - fall, 0), T.flake, [1, 1, 1]);
-      R.wind(0);
-    }
-    R.blend(false);
-  };
-  Scene.prototype.updateSky = function (fk, pitchTot, fovRad) {
-    var E = this.env, b = this.box; if (!b) return;
-    if (!E || fk < 0.5) { if (this._skyOn) { b.style.background = ''; this._skyOn = false; } return; }
-    var hy = this.h / 2 - Math.tan(-pitchTot) / Math.tan(fovRad / 2) * this.h / 2, key = Math.round(hy) + E.cfg.sky[0].join();
-    if (this._skyKey === key && this._skyOn) return; this._skyKey = key; this._skyOn = true;
-    var y = Math.max(0, Math.round(hy));
-    b.style.background = 'linear-gradient(to bottom,' + rgb(E.cfg.sky[0]) + ' 0,' + rgb(E.cfg.sky[1]) + ' ' + y + 'px,' + rgb(E.cfg.sky[1]) + ' 100%)';
+    if (this.env || !this.R || this.preview || !global.MGWorld || this._envBad) return;
+    var self = this;
+    try { this.env = MGWorld.create(this.R.gl, { biome: this.biomeName || this.pickBiome(pref('mg_fpv_biome', '')), q: this.gfxLevel(), reduced: REDUCED, onReady: function () { self.R.restore(); self.needsRender = true; self.wake(); if (self.onWorld) self.onWorld(true); }, onFail: function () { self._envBad = true; self.env = null; if (self.onWorld) self.onWorld(false); } }); }
+    catch (e) { this._envBad = true; try { console.warn('mg-world:', e.message); } catch (x) {} if (this.onWorld) this.onWorld(false); }
+    this.R.restore();
   };
   Scene.prototype.resize = function () {
     var r = this.box.getBoundingClientRect();
     this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
-    var dpr = Math.min(global.devicePixelRatio || 1, [2, 1.5, 1][this.gfxLevel()] || 2);
+    var dpr = Math.min(global.devicePixelRatio || 1, (this.world ? [1.5, 1.5, 1] : [2, 1.5, 1])[this.gfxLevel()] || 2);
     this.canvas.width = Math.round(this.w * dpr); this.canvas.height = Math.round(this.h * dpr);
     this.needsRender = true;
     if (this.players.length) this.layout();
   };
 
+  // Aufstellung: 1 Spieler mit Reporter gegenueber; Multiplayer 2 bis 8 Figuren um einen Tisch, der mit der Anzahl waechst.
+  // Alle stehen hinten und an den Enden (nie mit dem Ruecken zur Kamera) und schauen zur Glocke.
   Scene.prototype.layout = function () {
-    var n = this.players.length, A, R, rows = n > 4 ? 2 : 1, perRow = Math.ceil(n / rows);
+    var n = this.players.length, self = this, spots = [], a, b, i, k;
     if (this.preview) { this.ring = { R: 0, A: 0 }; return; }
-    if (this.solo) {
-      // Spieler links vom Tisch, Reporter gegenüber (keine Glocke)
-      var pi, pf;
-      for (pi = 0; pi < n; pi++) {
-        pf = this.figs[this.players[pi].id]; if (!pf) continue;
-        var rep = this.players[pi].id === 'reporter';
-        pf.x = rep ? 15 : -15; pf.z = 0; pf.yaw = rep ? -Math.PI / 2 : Math.PI / 2; pf.reach = 0; pf.lift = 0; pf.reporter = rep;
-      }
-      this.tableScale = 1; this.ring = { R: 15, A: 0 };
-      var el0 = this.elev = 0.62, ce0 = Math.cos(el0), se0 = Math.sin(el0), th0 = Math.tan(16 * Math.PI / 180), asp0 = this.w / this.h;
-      var uMax0 = 41 * ce0 + 12 * se0, uMin0 = -12 * se0, Hh0 = (uMax0 - uMin0) / 2 + 2;
-      this.camDist = Math.max(Hh0 / th0, 24 / (th0 * asp0));
-      this.camTargetY = ((uMax0 + uMin0) / 2) / ce0;
-      this.needsRender = true;
-      return;
+    this.box.classList.toggle('many', !this.solo && n > 5);
+    if (this.solo) { a = 13; b = 7.5; this.players.forEach(function (p) { spots.push(p.id === 'reporter' ? [20, 0] : [-20 - (self.back ? 13 : 0), 0]); }); }
+    else {
+      var end = n < 2 ? 0 : n < 7 ? 1 : 2, far = Math.max(0, n - end * 2); a = Math.max(13, far * 8 + 3); b = n > 6 ? 15 : n > 4 ? 12 : 10;
+      for (i = 0; i < far; i++) spots.push([(i - (far - 1) / 2) * 16, -b - 6.5]);
+      for (i = 0; i < end; i++) { k = end === 1 ? 0 : i ? 9 : -6; spots.unshift([-a - 7, k]); spots.push([a + 7, k]); }
     }
-    this.box.classList.toggle('many', n > 5);
-    A = n <= 1 ? 0 : n === 2 ? 0.95 : rows === 2 ? 1.3 : Math.min(1.5, 0.7 + 0.19 * perRow);
-    var ts = this.tableScale = n <= 2 ? 1 : Math.min(2.2, 1 + 0.25 * (n - 2));
-    var Rt = 10 * ts + 7;   // Platz zwischen Tischkante und Figuren
-    R = n <= 1 ? 13.5 : Math.max(Rt, 11 * (perRow - 1) / (2 * A));
-    var R2 = rows === 2 ? R + 11 : R;
-    this.ring = { R: R2, A: A };
-    var i, f, a, row, rr, k, idxInRow, maxX = 12, maxZnear = 10, maxZfar = 10;
+    this.half = [a, b]; this.ring = { R: Math.max(a, b) + 7, A: 0 }; this.groupW = a + 7 + (this.solo ? 14 : 12); this.groupZ = b + 6;
     for (i = 0; i < n; i++) {
-      f = this.figs[this.players[i].id]; if (!f) continue;
-      row = rows === 2 ? i % 2 : 0;
-      idxInRow = rows === 2 ? Math.floor(i / 2) : i;
-      k = rows === 2 ? (row === 0 ? Math.ceil(n / 2) : Math.floor(n / 2)) : n;
-      a = k === 1 ? 0 : -A + (2 * A) * idxInRow / (k - 1);
-      if (rows === 2 && row === 1) a = -A + (2 * A) * (idxInRow + 0.5) / Math.max(1, Math.ceil(n / 2) - 1);
-      rr = row === 1 ? R2 : R;
-      f.x = Math.sin(a) * rr; f.z = -Math.cos(a) * rr;
-      f.yaw = -a;
-      f.reach = Math.max(0, rr - 11.5);   // Körper bis 11,5 an die Glocke heran
-      f.lift = (10 * ts + 1.5 > 11.5) ? 14 : 0;   // bei großem Tisch steigt die Figur auf die Platte
-      maxX = Math.max(maxX, Math.abs(f.x) + 6);
-      maxZnear = Math.max(maxZnear, f.z + 5);
-      maxZfar = Math.max(maxZfar, -f.z + 5);
+      var f = this.figs[this.players[i].id], s = spots[i]; if (!f || !s) continue;
+      var rr = Math.hypot(s[0], s[1]); f.tx = s[0]; f.tz = s[1]; f.tyaw = this.solo ? (s[0] > 0 ? -Math.PI / 2 : Math.PI / 2) : Math.atan2(-s[0], -s[1]);
+      f.reporter = this.solo && this.players[i].id === 'reporter'; f.reach = this.solo ? 0 : Math.max(0, rr - 11.5); f.lift = !this.solo && rr - 11.5 > (Math.abs(s[1]) > b ? 9 : 8) ? 14 : 0;   // weiter Weg zur Glocke: die Figur steigt auf die Platte
+      if (!this.world || REDUCED || !this.R) { f.x = f.tx; f.z = f.tz; f.yaw = f.tyaw; f.placed = true; }
+      else if (!f.placed) {   // kommt zu Fuss aus der Wiese an den Tisch
+        f.placed = true; if (f.reporter) { f.x = f.tx; f.z = f.tz; f.yaw = f.tyaw; } else { var side = s[0] > 0.1 ? 1 : -1; f.x = s[0] + side * (this.solo ? 120 : 70 + i * 16); f.z = s[1] + (this.solo ? 14 : -20 - i * 6); f.yaw = Math.atan2(f.tx - f.x, f.tz - f.z); }
+      }
     }
-    maxX = Math.max(maxX, 10 * ts + 3); maxZnear = Math.max(maxZnear, 10 * ts + 6);   // Tisch bleibt im Bild
-    // Kamera so wählen, dass alles knapp den Rahmen füllt (Tisch + Buzzer frei)
-    var el = this.elev = n > 5 ? 0.78 : 0.7, ce = Math.cos(el), se = Math.sin(el);
-    var uMax = 41 * ce + maxZfar * se, uMin = -maxZnear * se;      // Bildschirm-oben/-unten (inkl. Blase über dem Kopf)
-    var fov = 32 * Math.PI / 180, th = Math.tan(fov / 2), asp = this.w / this.h;
-    var Hh = (uMax - uMin) / 2 + 2, uC = (uMax + uMin) / 2;
-    var D = Math.max(Hh / th, (maxX + 1) / (th * asp));
-    this.camDist = D * (this.zoom || 1);
-    this.camTargetY = uC / ce;
+    // Kleine Szene ohne Landschaft (Ersatz): Kamera so waehlen, dass alles den Rahmen fuellt
+    var el = this.elev = this.solo ? 0.62 : 0.6, ce = Math.cos(el), se = Math.sin(el), th = Math.tan(16 * Math.PI / 180), asp = this.w / this.h, uMax = 41 * ce + (b + 9) * se, uMin = -(b + 5) * se, Hh = (uMax - uMin) / 2 + 2;
+    this.camDist = Math.max(Hh / th, (this.groupW + 2) / (th * asp)) * (this.zoom || 1); this.camTargetY = (uMax + uMin) / 2 / ce;
     this.needsRender = true;
+  };
+  // Schritt zurueck nach der Antwort, mit der naechsten Frage geht es wieder an den Tisch
+  Scene.prototype.stepBack = function (on) { if (!this.solo || !this.world || this.back === on) return; this.back = on; this.layout(); };
+  // Laufen: Ziel (tx, tz), Beine und Arme schwingen, am Ziel dreht sich die Figur zum Tisch
+  Scene.prototype.walk = function (f, dt) {
+    f.going = 0; if (f.tx === undefined || !this.world) return; var dx = f.tx - f.x, dz = f.tz - f.z, l = Math.hypot(dx, dz), want = f.tyaw, turn;
+    if (l > 0.05) { var v = Math.min(l, (l > 40 ? 66 : 20 + l * 1.15) * (f.state === 'buzz' ? 3 : 1) * dt); f.x += dx / l * v; f.z += dz / l * v; f.step = (f.step || 0) + v * 0.17; f.going = Math.min(1, l / 6); var back = this.back && this.solo; if (!back && l > 5) want = Math.atan2(dx, dz); this.needsRender = true; }
+    turn = Math.atan2(Math.sin(want - f.yaw), Math.cos(want - f.yaw)); if (Math.abs(turn) > 0.001) { f.yaw += turn * (1 - Math.exp(-dt * 9)); this.needsRender = true; }
   };
 
     Scene.prototype.setPlayers = function (list) {
@@ -992,8 +606,29 @@
     if (f.emote) { if (f.emote.keys && f.emote.keys.yaw) { f.pose.yaw = 0; if (f.vel) f.vel.yaw = 0; } f.emote = null; }   // Antwort/Glocke/neue Frage bricht ein Emote ab
   };
   // Ich-Ansicht: Kamera auf Augenhoehe der Figur id; Umsehen relativ zur Tischrichtung
-  Scene.prototype.setFpv = function (on, id) { this.fpvOn = !!on; if (id) this.fpvId = id; if (on) { this.fpvYaw = 0; this.fpvPitch = -0.36; } this.needsRender = true; if (this.wake) this.wake(); };
-  Scene.prototype.fpvLook = function (dyaw, dpitch) { this.fpvYaw = Math.max(-1.745, Math.min(1.745, (this.fpvYaw || 0) + dyaw)); this.fpvPitch = Math.max(-1.15, Math.min(0.35, (this.fpvPitch == null ? -0.36 : this.fpvPitch) + dpitch)); this.needsRender = true; if (this.wake) this.wake(); };
+  var PITCH0 = -0.15;
+  Scene.prototype.setFpv = function (on, id) { this.fpvOn = !!on; if (id) this.fpvId = id; if (on) { this.fpvYaw = this.yawT = 0; this.fpvPitch = this.pitchT = PITCH0; this.vm.dip = 1.25; this.vm.dipT = 0; this.lookAt = 0; } this.needsRender = true; if (this.wake) this.wake(); };
+  Scene.prototype.fpvLook = function (dyaw, dpitch) { this.yawT = Math.max(-1.745, Math.min(1.745, (this.yawT || 0) + dyaw)); this.pitchT = Math.max(-1.0, Math.min(0.6, (this.pitchT == null ? PITCH0 : this.pitchT) + dpitch)); if (dyaw || dpitch) this.lookAt = performance.now(); if (REDUCED) { this.fpvYaw = this.yawT; this.fpvPitch = this.pitchT; } this.needsRender = true; if (this.wake) this.wake(); };
+  Scene.prototype.recenter = function () { this.yawT = 0; this.pitchT = PITCH0; this.lookAt = 0; this.needsRender = true; if (this.wake) this.wake(); };
+  // Blick von selbst zu einer Figur drehen, wenn man gerade nicht selbst umschaut
+  Scene.prototype.glance = function (id) {
+    if (!this.fpvOn || REDUCED || performance.now() - (this.lookAt || 0) < 2500) return; var me = this.figs[this.fpvId], f = id && this.figs[id]; if (!me) return;
+    if (!f || f === me) { this.yawT = 0; this.pitchT = PITCH0; return; } var a = Math.atan2(f.tx - me.tx, f.tz - me.tz) - me.tyaw; this.yawT = Math.max(-0.5, Math.min(0.5, Math.atan2(Math.sin(a), Math.cos(a)) * 0.6)); this.pitchT = PITCH0;
+  };
+  // Federn je Bild: Umsehen mit Nachlauf, Karte schwingt mit, Stoss bei richtig/falsch
+  Scene.prototype.stepView = function (dt) {
+    var v = this.vm, py = this.fpvYaw || 0, pp = this.fpvPitch == null ? PITCH0 : this.fpvPitch, k = 1 - Math.exp(-dt * 16), H = this.h;
+    this.fpvYaw = py + ((this.yawT || 0) - py) * k; this.fpvPitch = pp + ((this.pitchT == null ? PITCH0 : this.pitchT) - pp) * k; if (!dt || REDUCED) { v.dip = 0; return; }
+    var sx = Math.max(-26, Math.min(26, (this.fpvYaw - py) / dt * 11)), sy = Math.max(-14, Math.min(14, (this.fpvPitch - pp) / dt * 9));
+    v.vx += (110 * (sx - v.x) - 17 * v.vx) * dt; v.x += v.vx * dt; v.vy += (110 * (sy - v.y) - 17 * v.vy) * dt; v.y += v.vy * dt;
+    if (v.dipT > 0) { v.dipT -= dt; v.dip += (0.62 - v.dip) * (1 - Math.exp(-dt * 20)); } else v.dip *= Math.exp(-dt * (this.env && !this.env.on ? 5 : 8)); if (v.dip < 0.002) v.dip = 0;
+    v.vr += (-150 * v.kr - 9 * v.vr) * dt; v.kr += v.vr * dt; v.vp += (-130 * v.kp - 8 * v.vp) * dt; v.kp += v.vp * dt;
+    if (this.onView) this.onView(v.x, v.y + v.dip * H * 0.75, v.kr);
+  };
+  Scene.prototype.setCard = function (c) { this.card = c; this.needsRender = true; };
+  Scene.prototype.setFree = function (r) { this.free = r; this.needsRender = true; if (this.wake) this.wake(); };
+  // Tipp in die Landschaft: Sonne oder Mond schaltet Tag und Nacht um
+  Scene.prototype.tap = function (px, py) { var c = this.cam, E = this.env; if (!c || !E || !E.on) return false; var x = px / this.w * 2 - 1, y = 1 - py / this.h * 2, v = [0, 1, 2].map(function (i) { return c.Z[i] + c.X[i] * x + c.Y[i] * y; }); if (!E.hitSky(v)) return false; E.setNight(E.night < 0.5); this.needsRender = true; this.wake(); return true; };
   // Fremde Blickrichtung (Multiplayer): yaw/pitch in Grad relativ zum Tisch -> Kopf der Figur (nur Optik)
   Scene.prototype.setLook = function (id, yawDeg, pitchDeg) { var f = this.figs[id]; if (!f) return; f.look = { y: Math.max(-100, Math.min(100, +yawDeg || 0)) * Math.PI / 180, p: Math.max(-66, Math.min(20, +pitchDeg || 0)) * Math.PI / 180, t: performance.now() / 1000 }; this.needsRender = true; if (this.wake) this.wake(); };
   // Emote abspielen (nur Transform); bei reduzierter Bewegung 2 s Symbol-Popup statt Animation
@@ -1006,7 +641,7 @@
   Scene.prototype.buzz = function (id) {
     this.activeId = id;
     this.setState(id, 'buzz');
-    this.bellT0 = performance.now();
+    this.bellT0 = performance.now(); this.glance(id);
     var self = this;
     clearTimeout(this._holdT);
     this._holdT = setTimeout(function () { var f = self.figs[id]; if (f && f.state === 'buzz') self.setState(id, 'hold'); }, 420);
@@ -1033,6 +668,9 @@
     var b = this.bubbles[id]; if (b) { b.remove(); delete this.bubbles[id]; }
   };
   Scene.prototype.react = function (id, kind) {
+    var v = this.vm, self = this, mine = id === (this.solo ? 'player' : this.myId);
+    if (mine && kind === 'correct') { v.vp += 0.55; if (this.env) this.env.burst(true); if (this.solo) this.bellT0 = performance.now(); } else if (mine && (kind === 'wrong' || kind === 'timeout')) { v.vr += 1.5; v.vp -= 0.3; if (this.env && this.solo) this.env.burst(false); }
+    if (this.solo && mine) { clearTimeout(this._backT); this._backT = setTimeout(function () { if (!self.destroyed) self.stepBack(true); }, 1500); }
     if (kind === 'correct') this.setState(id, 'cheer');
     else if (kind === 'wrong') this.setState(id, 'wrong');
     else if (kind === 'timeout') this.setState(id, 'timeout');
@@ -1040,27 +678,10 @@
   Scene.prototype.setLocked = function (ids) {
     var m = {}; (ids || []).forEach(function (i) { m[i] = 1; }); this.locked = m; this.needsRender = true;
   };
-  // Items auf dem Tisch (4 Draw-Calls): Karte, Buch (blaettert bei neuer Frage), Kompass (dreht sich kurz), Totem (leuchtet bei Totem-Event). Niedrige Grafikstufe: aus; reduzierte Animation: statisch.
   Scene.prototype.totemGlow = function () { this.totemT0 = performance.now(); this.needsRender = true; if (this.wake) this.wake(); };
-  Scene.prototype.drawTableItems = function (tsc) {
-    if (this.gfxLevel() >= 2 || this.preview) return;
-    var R = this.R;
-    var now = performance.now(), T = (this.tex), k = 8 * tsc, kz = 7 * tsc, y = 14.2;
-    var bookA = REDUCED ? 0 : Math.max(0, 1 - (now - (this.bookT0 || -1e9)) / 700), spin = REDUCED ? 0.6 : Math.max(0, 1 - (now - (this.bookT0 || -1e9)) / 3500);
-    var glow = REDUCED ? 0 : Math.max(0, 1 - (now - (this.totemT0 || -1e9)) / 2000);
-    if (bookA > 0 || spin > 0 || glow > 0) this.needsRender = true;
-    var by = y + 4.6, bz = -kz * 0.15, X = [-9, -3, 3, 9].map(function (v) { return v * 0.85 * tsc; });   // aufrecht in einer Reihe an der Tisch-Rueckkante: von vorn und aus der Ich-Ansicht sichtbar
-    var sway = REDUCED ? 0 : Math.sin(now / 700) * 0.12;
-    var th = this.eye ? Math.atan2(this.eye[0], this.eye[2]) : 0, ct = Math.cos(th), st = Math.sin(th);   // immer zur Kamera gedreht
-    function at(k, extra) { return M.mul(M.t(X[k] * ct + bz * st, by + (extra || 0), -X[k] * st + bz * ct), M.ry(th)); }
-    if (T.tMap) R.draw(this.geo.tItemUp, at(0), T.tMap, [1, 1, 1]);
-    if (T.tBook) R.draw(this.geo.tItemUp, M.mul(at(1, -bookA * 0.8), M.rx(-bookA * 0.7)), T.tBook, [1, 1, 1]);
-    if (T.tCompass) R.draw(this.geo.tItemUp, M.mul(at(2), M.mul(M.ry(spin * Math.sin(now / 180) * 0.9), M.rz(sway))), T.tCompass, [1, 1, 1]);
-    if (T.tTotem) { var g = 1 + glow * 0.9; R.draw(this.geo.tItemUp, at(3), T.tTotem, [g, g, 1 + glow * 0.2]); }
-  };
   Scene.prototype.resetRound = function () {
     var self = this;
-    this.bookT0 = performance.now();
+    this.bookT0 = performance.now(); clearTimeout(this._backT); this.stepBack(false); this.glance(null); if (this.fpvOn) this.vm.dipT = 0.16;   // neue Frage: Karte kurz runter und wieder hoch
     Object.keys(this.figs).forEach(function (id) { self.setState(id, 'idle'); self.clearBubble(id); });
     this.activeId = null; this.locked = {};
     this.needsRender = true;
@@ -1086,6 +707,8 @@
       self._raf = 0;
       if (self.destroyed) return;
       if (document.hidden) return;
+      if (self.world && now - self.last < 10.5) { self.loop(); return; }   // schnelle Bildschirme: etwa 72 Bilder/s genuegen
+      if (self.world && self.paused) { self.last = now; return; }
       self.frame(now);
       var animating = !REDUCED || self.needsRender || self.anyTransient();
       if (animating) self.loop();
@@ -1101,11 +724,12 @@
     var self = this;
     // Ich-Ansicht: Mischwert 0..1 (Kamerafahrt 0,25 s, bei reduzierter Bewegung sofort)
     var fT = this.fpvOn ? 1 : 0, fK = this.fpvK || 0;
-    if (fK !== fT) { fK = REDUCED ? fT : (fT > fK ? Math.min(fT, fK + dt / 0.25) : Math.max(fT, fK - dt / 0.25)); this.fpvK = fK; this.needsRender = true; }
+    if (fK !== fT) { fK = REDUCED ? fT : (fT > fK ? Math.min(fT, fK + dt / 0.65) : Math.max(fT, fK - dt / 0.5)); this.fpvK = fK; this.needsRender = true; }
     if (fK > 0 && fK < 1) this.needsRender = true;
+    this._dt = dt; if (fK > 0) this.stepView(dt);
     if (!REDUCED && !this.preview && dt < 0.25) {   // automatische Qualitaetsstufe fuer ALLE Szenen: 2-s-Fenster, nur senken (Hysterese: nie wieder erhoehen)
       this._ft = (this._ft || 0) + dt; this._fn = (this._fn || 0) + 1;
-      if (this._ft >= 2.0 && this._fn >= 20) { var avg = this._ft / this._fn; this._ft = 0; this._fn = 0; this._fpsAvg = Math.round(1 / avg); MGScene.lastFps = this._fpsAvg; var lvl = this.gfxLevel(), saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {} if ((saved == null || saved === 'auto') && avg > (fK > 0.99 ? 0.024 : 0.034) && lvl < 2) { this._gfxAuto = lvl + 1; this.dropEnv(); this.resize(); this.needsRender = true; } }
+      if (this._ft >= 2.0 && this._fn >= 20) { var avg = this._ft / this._fn; this._ft = 0; this._fn = 0; this._fpsAvg = Math.round(1 / avg); MGScene.lastFps = this._fpsAvg; var lvl = this.gfxLevel(), saved = null; try { saved = localStorage.getItem('mg_fpv_gfx'); } catch (e) {} if ((saved == null || saved === 'auto') && avg > (fK > 0.99 || this.world ? 0.024 : 0.034) && lvl < 2 && !(this.env && !this.env.on)) { this._gfxAuto = lvl + 1; this.dropEnv(); this.resize(); this.needsRender = true; } }
     }
 
     // Glockenrahmen dreht sich weich zum aktiven Spieler (offene Seite zeigt zur Figur)
@@ -1116,10 +740,11 @@
       this.bellYawCur = (this.bellYawCur || 0) + dyaw * Math.min(1, REDUCED ? 1 : (dt || 0.016) * 8);
     }
     Object.keys(this.figs).forEach(function (id) {
-      var f = self.figs[id], t = performance.now() / 1000 - f.stateT;
+      var f = self.figs[id], t = performance.now() / 1000 - f.stateT; self.walk(f, dt);
       var tp = targetPose(f, t, now), om = f.state === 'buzz' ? 30 : (f.state === 'cheer' ? 16 : 11), key, d = dt || 0.016;
       if (f.look && id !== self.fpvId && performance.now() / 1000 - f.look.t < 4) { tp.headY = Math.max(-1, Math.min(1, f.look.y * 0.8)); tp.headX = Math.max(-0.2, Math.min(0.7, -f.look.p * 0.9)); }
       f.vel = f.vel || newPose();
+      if (f.going) { var sw = Math.sin(f.step) * 0.95 * f.going; f.pose.legRx = sw; f.pose.legLx = -sw; f.pose.armRx = -sw * 0.8; f.pose.armLx = sw * 0.8; tp.legRx = sw; tp.legLx = -sw; tp.armRx = -sw * 0.8; tp.armLx = sw * 0.8; tp.hop = Math.abs(Math.sin(f.step)) * 0.5 * f.going; tp.headX = 0; }
       // Emote: Zielwerte ueberlagern die Grundpose (direkt gesetzt, 60 fps, Ein-/Ausblenden 0,25 s); Ende: zurueck zur Grundpose
       var direct = null, em = f.emote;
       if (em && !REDUCED && global.MGEmote) {
@@ -1147,72 +772,69 @@
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    var fov = 32 * Math.PI / 180, asp = this.w / this.h, el = this.preview ? 0.18 : (this.elev || 0.7);
-    var D = this.preview ? 78 : (this.camDist || 70);
-    var target = this.preview ? [0, 16, 0] : [0, this.camTargetY || 17, 0];
-    var vy = this.viewYaw || 0;   // sanfte Kamerafahrt/Parallax (Titelbild)
+    var asp = this.w / this.h, near = 5, far = 400, fov = 32 * Math.PI / 180, el = this.preview ? 0.18 : (this.elev || 0.7), dt = this._dt || 0; this._dt = 0;
+    var D = this.preview ? 78 : (this.camDist || 70), target = this.preview ? [0, 16, 0] : [0, this.camTargetY || 17, 0], vy = this.viewYaw || 0;   // sanfte Kamerafahrt/Parallax (Titelbild)
     var eye = [target[0] + D * Math.cos(el) * Math.sin(vy), target[1] + D * Math.sin(el), target[2] + D * Math.cos(el) * Math.cos(vy)];
-    var near = 5, fk = this.preview ? 0 : (this.fpvK || 0), fme = fk > 0 ? this.figs[this.fpvId] : null;
-    if (fme) {   // Ich-Ansicht: Augen der eigenen Figur (y=28), Yaw +-100 Grad, Pitch -66..+20 Grad, Weitwinkel
-      var e = fk * fk * (3 - 2 * fk), ay = fme.yaw + (this.fpvYaw || 0), pp = (this.fpvPitch == null ? -0.36 : this.fpvPitch), cp = Math.cos(pp);
-      var fe = [fme.x - Math.sin(fme.yaw) * 14, 36, fme.z - Math.cos(fme.yaw) * 14], ft = [fe[0] + Math.sin(ay) * cp * 20, fe[1] + Math.sin(pp) * 20, fe[2] + Math.cos(ay) * cp * 20];
-      this._camYaw = ay; var lp = function (a, b) { return a + (b - a) * e; }, ffov = ((function () { var v = 84; try { v = parseFloat(localStorage.getItem('mg_fpv_fov')) || 84; } catch (x) {} v = Math.max(60, Math.min(100, v)); return asp < 1 ? v + 4 : v; })()) * Math.PI / 180;
-      eye = [lp(eye[0], fe[0]), lp(eye[1], fe[1]), lp(eye[2], fe[2])]; target = [lp(target[0], ft[0]), lp(target[1], ft[1]), lp(target[2], ft[2])]; fov = lp(fov, ffov); near = lp(5, 0.5);
+    var fk = this.preview ? 0 : (this.fpvK || 0), fme = fk > 0 ? this.figs[this.fpvId] : null, roll = 0, sx = 0, sy = 0, lp = function (a, b, k) { return a + (b - a) * k; };
+    if (this.world) {   // Ansicht von vorn: der Tisch sitzt in der freien Flaeche neben oder unter den Fragen
+      near = 1; far = 3400; fov = 50 * Math.PI / 180; var ty = Math.tan(fov / 2), tx = ty * asp, f0 = this.free || { l: 0, t: this.h * 0.4, r: this.w, b: this.h }, lbl = this.solo ? 24 : 0, fr = { l: f0.l + lbl, r: f0.r - lbl, t: f0.t + (this.solo ? 0 : 26), b: f0.b - lbl }, P0 = -0.06, cP = Math.cos(P0), sP = Math.sin(P0);
+      var ncx = (fr.l + fr.r) / this.w - 1, ncy = 1 - (fr.t + fr.b) / this.h, want = Math.max(50 / ((fr.b - fr.t) / this.h * 2 * ty), (this.groupW || 29) * 2 / ((fr.r - fr.l) / this.w * 2 * tx)) + (this.groupZ || 8) * 0.5; want = Math.max(74, Math.min(this.solo ? 320 : 420, want));
+      var c3 = this.cam3, kk = c3 && !REDUCED ? 1 - Math.exp(-dt * 3.2) : 1; if (!c3) c3 = this.cam3 = [want, ncx, ncy]; [want, ncx, ncy].forEach(function (v, i) { if (Math.abs(v - c3[i]) > 0.0005) { c3[i] += (v - c3[i]) * kk; self.needsRender = true; } });
+      D = c3[0]; var ox = c3[1] * tx, oy = c3[2] * ty, drift = REDUCED ? 0 : Math.sin(performance.now() / 5200) * 1.1;
+      eye = [-ox * D + drift, 18 - (oy * cP + sP) * D, (cP - oy * sP) * D]; eye[1] = Math.max(22, Math.min(260, eye[1])); target = [eye[0] - drift * 0.6, eye[1] + sP * 20, eye[2] - cP * 20];
     }
-    var P = M.persp(fov, asp, near, fk > 0 ? 640 : 400), V = M.look(eye, target, [0, 1, 0]);
+    if (fme) {   // Ich-Ansicht: Augen der eigenen Figur, Umsehen +-100 Grad; die Blickmitte liegt ueber (bzw. neben) der Karte
+      var e = fk * fk * (3 - 2 * fk), vm = this.vm, br = REDUCED ? 0 : Math.sin(performance.now() / 1500) * 0.35, bob = Math.sin(fme.step || 0) * (fme.going || 0), ay = fme.tyaw === undefined ? fme.yaw : fme.tyaw, pp = (this.fpvPitch == null ? PITCH0 : this.fpvPitch) + vm.kp * 0.35, cp = Math.cos(pp), off = this.solo ? 8 : this.players.length > 3 ? 1 : 8;
+      var fe = [fme.x - Math.sin(ay) * off, 35 + br + Math.abs(bob) * 0.9, fme.z - Math.cos(ay) * off]; ay += (this.fpvYaw || 0); var ft = [fe[0] + Math.sin(ay) * cp * 20, fe[1] + Math.sin(pp) * 20, fe[2] + Math.cos(ay) * cp * 20], v = Math.max(60, Math.min(100, parseFloat(pref('mg_fpv_fov', '70')) || 70));
+      if (asp < 1) v += 4; eye = [lp(eye[0], fe[0], e), lp(eye[1], fe[1], e) + Math.sin(e * Math.PI) * 6, lp(eye[2], fe[2], e)]; target = [lp(target[0], ft[0], e), lp(target[1], ft[1], e), lp(target[2], ft[2], e)]; fov = lp(fov, v * Math.PI / 180, e); near = lp(near, 0.6, e); far = 3400; roll = (vm.kr * 0.5 + bob * 0.006) * e;
+      if (this.card) { sx = (this.card.cx || 0) * e; sy = (this.card.cy || 0) * e; }
+      this._camYaw = ay; if (!REDUCED) this.needsRender = true;
+    }
+    var P = M.persp(fov, asp, near, far), V = M.look(eye, target, [0, 1, 0]); if (roll) V = M.mul(M.rz(roll), V); P[8] = -sx; P[9] = -sy;
     R.calls = 0; R.tris = 0;
-    this.VP = M.mul(P, V);
-    R.fog(0);
-    this.updateSky(fk, fme ? pp : 0, fov);
-    gl.uniformMatrix4fv(R.loc.vp, false, this.VP);
-    gl.uniform3f(R.loc.eye, eye[0], eye[1], eye[2]);
+    this.VP = M.mul(P, V); this.P = P;
+    R.fog(0); R.wind(0); R.shade(0, 0);
     this.eye = eye;
 
-    var white = R.white, i, f;
+    var white = R.white, i, f, useW = this.world || fk > 0.5;
     if (!this.preview) {
-      // Boden (Scheibe)
-      var fr = (this.ring ? this.ring.R : 14) + 9, fkk = this.fpvK || 0;
-      if (fkk > 0.5) { this.ensureEnv(); }
-      if (fkk > 0.5 && this.env) { this.drawEnv(fkk, performance.now() / 1000); }
-      else R.draw(this.geo.floor, M.mul(M.t(0, -0.02, 0), M.s(fr, 1, fr)), white, [0.26, 0.29, 0.3]);
-      // Tisch
-      var top = this.tex.top || white, side = this.tex.side || white;
-      var tint = this.tex.top ? [1, 1, 1] : [0.62, 0.52, 0.28];
-      var tsc = this.tableScale || 1;
-      R.draw(this.geo.table, M.mul(M.t(0, 13, 0), M.s(tsc, 1, tsc)), top, tint);
-      var lx = [-9 * tsc, 9 * tsc], lz = [-9 * tsc, 9 * tsc];
-      for (i = 0; i < 4; i++) R.draw(this.geo.leg, M.t(lx[i & 1], 6, lz[i >> 1]), side, this.tex.side ? [1, 1, 1] : [0.55, 0.45, 0.22]);
-      // Tisch-Items (Karte, Buch, Kompass, Totem) auf Wunsch des Auftraggebers entfernt: Tischplatte bleibt frei
-      if (this.solo) {
-        /* Tischplatte bleibt frei */
+      if (useW) this.ensureEnv();
+      var env = useW ? this.env : null, H2 = this.half || [13, 7.5], tl = Math.tan(fov / 2); R.lit = [1, 1, 1];
+      if (env) {
+        var ax = [V[0], V[4], V[8]], yy = [V[1], V[5], V[9]], zz = [-V[2], -V[6], -V[10]], cam = this.cam = { X: ax.map(function (v) { return v * tl * asp; }), Y: yy.map(function (v) { return v * tl; }) }; cam.Z = zz.map(function (v, i) { return v - cam.X[i] * sx - cam.Y[i] * sy; });
+        var sh = [[0, 0, H2[0] / 16 * 2.7, H2[1] / 16 * 3]]; Object.keys(this.figs).forEach(function (id) { var g = self.figs[id]; if (g.tex && !(id === self.fpvId && fk > 0.5)) sh.push([g.x / 16, g.z / 16, 1.05]); });
+        env.draw({ vp: M.mul(this.VP, M.s(16, 16, 16)), eye: [eye[0] / 16, eye[1] / 16, eye[2] / 16], X: cam.X, Y: cam.Y, Z: cam.Z, cx: ax, cy: yy, dt: dt, shadows: sh, lamp: [(H2[0] - 5) / 16, 1.1, -0.1], burst: fk > 0.5 ? [0, 1.5, 0] : this.figs[this.solo ? 'player' : this.myId] ? [this.figs[this.solo ? 'player' : this.myId].x / 16, 1.6, this.figs[this.solo ? 'player' : this.myId].z / 16] : null, wind: pref('mg_fpv_wind', '1') !== '0', clouds: pref('mg_fpv_clouds', '1') !== '0' });
+        R.restore(); R.lit = env.tint(); if (env.moving()) this.needsRender = true;
+      }
+      gl.uniformMatrix4fv(R.loc.vp, false, this.VP); gl.uniform3f(R.loc.eye, eye[0], eye[1], eye[2]);
+      if (!env) { var fr2 = this.ring.R + 9; R.draw(this.geo.floor, M.mul(M.t(0, -0.02, 0), M.s(fr2, 1, fr2)), white, [0.26, 0.29, 0.3]); }
+      // Tisch aus Eichenholz wie auf der Startseite, waechst mit der Spielerzahl
+      var tk = H2.join(), wood = this.tex.wood || white, wt = this.tex.wood ? [1, 1, 1] : [0.66, 0.52, 0.31]; if (this._tk !== tk) { if (this.geo.table) gl.deleteBuffer(this.geo.table.buf); this._tk = tk; this.geo.table = R.buffer(plainBox(H2[0] * 2, 2, H2[1] * 2, { top: [0, 0, H2[0] / 8, H2[1] / 8], side: [0, 0, H2[0] / 8, 0.125] })); }
+      R.draw(this.geo.table, M.t(0, 13, 0), wood, wt); var nl = H2[0] > 24 ? 3 : 2;
+      for (i = 0; i < nl * 2; i++) R.draw(this.geo.leg, M.t((H2[0] - 1.8) * ((i % nl) * 2 / (nl - 1) - 1), 6, (H2[1] - 1.8) * (i < nl ? -1 : 1)), wood, [wt[0] * 0.86, wt[1] * 0.86, wt[2] * 0.86]);
+      var bt = (performance.now() - (this.bellT0 || -1e9)) / 1000, sw = REDUCED ? (bt < 1.2 ? 0.25 : 0) : 0.55 * Math.exp(-bt / 1.15) * Math.sin(bt * 11.5), bellT = this.tex.bell || white, bTint = this.tex.bell ? [1, 1, 1] : [0.95, 0.78, 0.2]; if (bt < 4) this.needsRender = true;
+      if (this.solo) {   // kleine Glocke auf der Platte
+        var B1 = M.mul(M.t(-3, 14, -4), M.mul(M.rz(sw * 0.35), M.s(0.95, 0.95, 0.95))); R.draw(this.geo.bellLip, M.mul(B1, M.t(0, 1, 0)), bellT, bTint, 0.35); R.draw(this.geo.bellBody, M.mul(B1, M.t(0, 5.5, 0)), bellT, bTint, 0.35);
       } else {
         // Glocke: Steinpfosten, Balken, goldene Glocke (Pendel um die Balkenachse), Rahmen dreht sich zum Läutenden
         var G = M.mul(M.t(0, 14, 0), M.mul(M.ry(this.bellYawCur || 0), M.s(this.bellScale, this.bellScale, this.bellScale)));
-        var stoneT = this.tex.stone || white, logT = this.tex.log || white, bellT = this.tex.bell || white;
-        var stTint = this.tex.stone ? [1, 1, 1] : [0.55, 0.55, 0.58], lgTint = this.tex.log ? [0.5, 0.38, 0.27] : [0.35, 0.25, 0.15];
-        R.draw(this.geo.post, M.mul(G, M.t(-7, 6.5, 0)), stoneT, stTint);
-        R.draw(this.geo.post, M.mul(G, M.t(7, 6.5, 0)), stoneT, stTint);
-        R.draw(this.geo.beam, M.mul(G, M.t(0, 14, 0)), logT, lgTint);
-        var bt = (performance.now() - (this.bellT0 || -1e9)) / 1000;
-        var sw = REDUCED ? (bt < 1.2 ? 0.25 : 0) : 0.55 * Math.exp(-bt / 1.15) * Math.sin(bt * 11.5);
-        var BM = M.mul(G, M.mul(M.t(0, 14, 0), M.mul(M.rx(sw), M.t(0, -14, 0))));
-        var bTint = this.tex.bell ? [1, 1, 1] : [0.95, 0.78, 0.2];
-        R.draw(this.geo.bellBody, M.mul(BM, M.t(0, 9.5, 0)), bellT, bTint, 0.35);
-        R.draw(this.geo.bellLip, M.mul(BM, M.t(0, 5, 0)), bellT, bTint, 0.35);
+        var stoneT = this.tex.stone || white, logT = this.tex.log || white, stTint = this.tex.stone ? [1, 1, 1] : [0.55, 0.55, 0.58], lgTint = this.tex.log ? [0.5, 0.38, 0.27] : [0.35, 0.25, 0.15];
+        R.draw(this.geo.post, M.mul(G, M.t(-7, 6.5, 0)), stoneT, stTint); R.draw(this.geo.post, M.mul(G, M.t(7, 6.5, 0)), stoneT, stTint); R.draw(this.geo.beam, M.mul(G, M.t(0, 14, 0)), logT, lgTint);
+        var BM = M.mul(G, M.mul(M.t(0, 14, 0), M.mul(M.rx(sw), M.t(0, -14, 0)))); R.draw(this.geo.bellBody, M.mul(BM, M.t(0, 9.5, 0)), bellT, bTint, 0.35); R.draw(this.geo.bellLip, M.mul(BM, M.t(0, 5, 0)), bellT, bTint, 0.35);
       }
-    }
+      if (this.tex.lamp) { var gw = env && env.night > 0.4 ? [2.1, 1.9, 1.7] : [1.15, 1.1, 1.05], lx = H2[0] - 5, lz = this.solo ? 4 : -H2[1] + 5; R.draw(this.geo.lampBody, M.t(lx, 17.5, lz), this.tex.lamp, gw); R.draw(this.geo.lampTop, M.t(lx, 22, lz), this.tex.lamp, gw); }
+    } else { gl.uniformMatrix4fv(R.loc.vp, false, this.VP); gl.uniform3f(R.loc.eye, eye[0], eye[1], eye[2]); R.lit = [1, 1, 1]; }
 
     var ids = Object.keys(this.figs);
     ids.forEach(function (id) {
       var fg = self.figs[id];
       if (!fg.tex || !fg.geos) return;
-      var base = M.mul(M.t(fg.x, 0, fg.z), M.ry(fg.yaw + (fg.pose.yaw || 0) + (self.preview ? self.previewYaw || 0 : 0)));
+      var base = M.mul(M.t(fg.x, 0, fg.z), M.ry(fg.yaw + (self.preview ? self.previewYaw || 0 : fg.pose.yaw || 0)));
       var many = self.players.length > 5;
-      var sc = fg.id === self.activeId ? 1.12 : (many ? 0.82 : 1);
+      var sc = fg.id === self.activeId ? 1.12 : (many && !self.world ? 0.82 : 1);
       if (self.preview) sc = 1;
       base = M.mul(base, M.s(sc, sc, sc));
       var p = fg.pose, ownFp = (self.fpvK || 0) > 0.5 && fg.id === self.fpvId && !self.preview;
-      if (ownFp) { p = Object.assign({}, p, { armRx: -1.3, armLx: -1.3, armRz: -0.48, armLz: 0.3, hop: 0, bend: 0 }); }
       // Schritt zum Tisch (lean) entlang lokaler +z, Hüpfen, Neigung
       base = M.mul(base, M.t(0, p.hop + (p.lift || 0), p.lean));
       base = M.mul(base, M.rz(p.tilt));
@@ -1229,7 +851,7 @@
         R.draw(g[name].base, m, fg.tex, tintv);
         R.draw(g[name].over, m, fg.tex, tintv);
       }
-      if (ownFp) return;   // Ich-Ansicht: die Haende kommen als Skin-Haende (mg-hand.js) an die Karte, keine 3D-Arme im Bild
+      if (ownFp) return;   // eigene Figur nicht von innen zeichnen, ihre Arme folgen in drawArms
       part('legR', p.legRx || 0, 0, 0); part('legL', p.legLx || 0, 0, 0);
       if (fg.reporter && (self.fpvK || 0) < 0.5) {
         // Buch (assets/ui/buch.png) in beiden Haenden vor der Brust, zur Kamera geneigt; bewegt sich mit dem Oberkoerper
@@ -1238,8 +860,21 @@
       }
       part('body', 0, 0, 0);
       part('armR', p.armRx, 0, p.armRz); part('armL', p.armLx, 0, p.armLz);
-      part('head', p.headX, p.headY, p.headZ);
+      if (self.preview && self.previewHead) part('head', self.previewHead.x, self.previewHead.y, 0); else part('head', p.headX, p.headY, p.headZ);
     });
+    if (fk > 0.5 && this.card && this.figs[this.fpvId]) this.drawArms(this.figs[this.fpvId]);
+  };
+  // Ich-Ansicht: zwei Arme mit dem eigenen Skin halten die Karte an den unteren Ecken (Karte selbst ist HTML und liegt davor)
+  Scene.prototype.drawArms = function (me) {
+    if (!me.tex || !me.geos) return; var R = this.R, gl = R.gl, c = this.card, W = this.w, H = this.h, v = this.vm, fov = 50 * Math.PI / 180, t = Math.tan(fov / 2), asp = W / H, self = this;
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(R.loc.vp, false, M.persp(fov, asp, 0.5, 400)); gl.uniform3f(R.loc.eye, 0, 0, 0);
+    var apx = Math.max(46, Math.min(118, (c.r - c.l) * 0.17)), d = 4 * (H / 2) / t / apx, dy = v.y + v.dip * H * 0.75, dx = v.x, tapT = (performance.now() - (this.tapT0 || -1e9)) / 1000, tap = tapT < 0.3 ? Math.sin(tapT / 0.3 * Math.PI) : 0;
+    [['armL', -1, c.l], ['armR', 1, c.r]].forEach(function (a) {
+      var s = a[1], g = me.geos[a[0]], w = g.def.w, k = s > 0 ? tap : 0, px = a[2] + s * apx * 0.06 + dx - k * apx * 0.9, py = c.b - apx * (0.55 + k * 1.1) + dy, hx = (px / W * 2 - 1) * t * asp * d, hy = (1 - py / H * 2) * t * d;
+      var y = [s * 0.46, -0.80, 0.38], l = Math.hypot(y[0], y[1], y[2]); y = y.map(function (q) { return q / l; }); var x = [-y[1], y[0], 0]; l = Math.hypot(x[0], x[1]); x = [x[0] / l, x[1] / l, 0]; var z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+      var m = new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, hx, hy, -d, 1]); m = M.mul(M.mul(m, M.ry(s * -0.35)), M.t(0, 4.6, 0)); R.draw(g.base, m, me.tex, [1.12, 1.12, 1.12]); R.draw(g.over, m, me.tex, [1.12, 1.12, 1.12]);
+    });
+    if (tap) this.needsRender = true;
   };
 
   Scene.prototype.screenPoint = function (x, y, z) {
@@ -1259,6 +894,7 @@
       });
       return;
     }
+    var tags = [], b0 = function (id) { return !!self.bubbles[id] || self.figs[id].label.style.display === 'none'; };
     Object.keys(this.figs).forEach(function (id) {
       var f = self.figs[id], p = f.pose;
       var lean = p.lean, fx = f.x - Math.sin(f.yaw) * -lean, fz = f.z + Math.cos(f.yaw) * lean * 0; // Label bleibt am Standort
@@ -1266,15 +902,16 @@
       var lab = f.label, many = self.players.length > 5, full = !many || id === self.activeId || id === self.myId;
       var want = String(f.name || '') + (id === self.myId ? ' (' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('du') : 'du') + ')' : '');
       if (f.labelText !== want) { f.labelText = want; lab.textContent = want; lab.title = f.name; lab.setAttribute('aria-label', f.name); }
-      lab.classList.toggle('short', !full); lab.style.display = ((self.fpvK || 0) > 0.5 && id === self.fpvId) ? 'none' : '';
+      lab.classList.toggle('short', !full); lab.style.display = ((self.fpvK || 0) > 0.5 && (self.solo || id === self.fpvId)) ? 'none' : '';
       // Minecraft-Nametag: schwebt ueber dem Kopf, folgt der Figur, skaliert mit ihr (Billboard im DOM)
       var sz = Math.max(30, feet[1] - headP[1]), sc = Math.max(0.7, Math.min(1.25, sz / 95));
       f.labelTop = !self.labelsBelow; f.labelH = self.labelsBelow ? 0 : 24 * sc;
       lab.style.transformOrigin = self.labelsBelow ? '50% 0' : '50% 100%';
+      if (!self.labelsBelow && self.world && !b0(id)) tags.push({ e: lab, x: headP[0], y: headP[1] - 4, s: sc, w: (lab.offsetWidth || 60) * sc + 3, h: (lab.offsetHeight || 20) * sc + 1 });
       lab.style.transform = self.labelsBelow
         ? 'translate(' + feet[0].toFixed(1) + 'px,' + (feet[1] + 3).toFixed(1) + 'px) translate(-50%,0) scale(' + sc.toFixed(2) + ')'
         : 'translate(' + headP[0].toFixed(1) + 'px,' + (headP[1] - 4).toFixed(1) + 'px) translate(-50%,-100%) scale(' + sc.toFixed(2) + ')';
-      var b = self.bubbles[id];
+      var b = self.bubbles[id]; lab.style.visibility = b ? 'hidden' : '';   // Blase ersetzt das Namensschild, statt es zu ueberdecken
       if (b) {
         var bw = b.offsetWidth || 120, half = bw / 2 + 6;
         var bx = Math.max(half, Math.min(self.w - half, headP[0]));
@@ -1283,6 +920,11 @@
         b.style.setProperty('--tx', tail.toFixed(1) + 'px');
         b.style.transform = 'translate(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px) translate(-50%,-100%)';
       }
+    });
+    // Namensschilder weichen sich aus: vordere bleiben, hintere ruecken nach oben
+    var put = []; tags.sort(function (a, b) { return b.y - a.y || a.x - b.x; }).forEach(function (t) {
+      for (var n = 0, hit = true; hit && n < 8; n++) { hit = false; put.forEach(function (q) { if (Math.abs(q.x - t.x) < (q.w + t.w) / 2 && t.y > q.y - q.h && q.y > t.y - t.h) { t.y = q.y - q.h; hit = true; } }); }
+      put.push(t); t.e.style.transform = 'translate(' + t.x.toFixed(1) + 'px,' + t.y.toFixed(1) + 'px) translate(-50%,-100%) scale(' + t.s.toFixed(2) + ')';
     });
   };
 
@@ -1312,25 +954,54 @@
       say: function (id, t, k) { s.say(id, t, k); }, clearBubble: function (id) { s.clearBubble(id); },
       react: function (id, k) { s.react(id, k); }, setLocked: function (ids) { s.setLocked(ids); },
       resetRound: function () { s.resetRound(); }, totemGlow: function () { s.totemGlow(); }, setMyId: function (id) { s.myId = id; },
-      playEmote: function (id, e) { s.playEmote(id, e); }, setFpv: function (on, id) { s.setFpv(on, id); }, setLook: function (id, y, p) { s.setLook(id, y, p); }, setBiome: function (n) { s.setBiome(n); }, get stats() { return s.R ? { calls: s.R.calls || 0, tris: Math.round(s.R.tris || 0), gfx: s.gfxLevel() } : null; }, setGfx: function (q) { s.setGfx(q); }, get fps() { return s._fpsAvg || 0; }, get gfx() { return s.gfxLevel(); }, get fpvYaw() { return s.fpvYaw || 0; }, get fpvPitch() { return s.fpvPitch == null ? -0.36 : s.fpvPitch; }, fpvLook: function (a, b) { s.fpvLook(a, b); }, get fpvOn() { return !!s.fpvOn; }, get fpvAmount() { return s.fpvK || 0; }, get figs() { return s.figs; },
+      playEmote: function (id, e) { s.playEmote(id, e); }, setFpv: function (on, id) { s.setFpv(on, id); }, recenter: function () { s.recenter(); }, setCard: function (c) { s.setCard(c); }, setFree: function (r) { s.setFree(r); }, tap: function (x, y) { return s.tap(x, y); }, tapHand: function () { s.tapT0 = performance.now(); s.needsRender = true; s.wake(); }, setPaused: function (p) { s.paused = !!p; if (!p) s.wake(); }, set onView(f) { s.onView = f; }, set onWorld(f) { s.onWorld = f; }, get world() { return s.world; }, get worldReady() { return !!(s.env && s.env.on); }, get night() { return s.env ? s.env.night : 0; }, setNight: function (v) { if (s.env) { s.env.setNight(v); s.needsRender = true; s.wake(); } }, get info() { return s.env && s.env.info(); }, setLook: function (id, y, p) { s.setLook(id, y, p); }, setBiome: function (n) { s.setBiome(n); }, get stats() { return s.R ? { calls: s.R.calls || 0, tris: Math.round(s.R.tris || 0), gfx: s.gfxLevel() } : null; }, setGfx: function (q) { s.setGfx(q); }, get fps() { return s._fpsAvg || 0; }, get gfx() { return s.gfxLevel(); }, get fpvYaw() { return s.fpvYaw || 0; }, get fpvPitch() { return s.fpvPitch == null ? -0.36 : s.fpvPitch; }, fpvLook: function (a, b) { s.fpvLook(a, b); }, get fpvOn() { return !!s.fpvOn; }, get fpvAmount() { return s.fpvK || 0; }, get figs() { return s.figs; },
       isGL: function () { return !!s.R; }, setViewYaw: function (v) { s.viewYaw = v; s.needsRender = true; s.wake(); }, destroy: function () { s.destroy(); }
     };
   }
 
-  // Vorschau einer einzelnen Figur (Profil), langsame Drehung
+  // Vorschau einer einzelnen Figur (Titelseite, Skin, Profil)
   function createPreview(container, opts) {
     opts = opts || {};
     var s = new Scene(container, { preview: true, myId: 'preview' });
-    s.previewYaw = -0.5;
-    var spin = !REDUCED;
-    s.frameOrig = s.frame;
-    s.frame = function (n) { if (spin) this.previewYaw = -0.55 + Math.sin(n / 1800) * 0.55; this.frameOrig(n); };
+    // Wie im Inventar von Minecraft: Koerper (bis 30 Grad) und Kopf (bis 60 Grad) schauen zum Mauszeiger; gedrueckt halten und ziehen dreht die Figur
+    var base = 0, dragX = null, aim = { x: 0, y: 0 }, cur = { x: 0, y: 0 }, RAD = Math.PI / 180;
+    s.previewYaw = 0; s.previewHead = { y: 0, x: 0 };
+    function wake() { s.needsRender = true; if (s.wake) s.wake(); }
+    function wrap(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    function look(e) {
+      var r = container.getBoundingClientRect(); if (!r.width) return;
+      var k = r.height * 0.45;
+      aim.x = Math.atan((e.clientX - (r.left + r.width / 2)) / k); aim.y = Math.atan((e.clientY - (r.top + r.height * 0.24)) / k); wake();
+    }
+    function rest() { aim.x = 0; aim.y = 0; wake(); }
+    function move(e) {
+      if (dragX !== null) { base = wrap(base + (e.clientX - dragX) * 0.012); dragX = e.clientX; wake(); }
+      else look(e);
+    }
+    function end() { if (dragX === null) return; dragX = null; container.style.cursor = 'grab'; }
+    container.style.cursor = 'grab'; container.style.touchAction = 'pan-y'; container.style.userSelect = 'none';
+    container.addEventListener('pointerdown', function (e) { if (e.button) return; dragX = e.clientX; try { container.setPointerCapture(e.pointerId); } catch (x) {} container.style.cursor = 'grabbing'; e.preventDefault(); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { container.addEventListener(n, end); });
+    window.addEventListener('pointermove', move, { passive: true });
+    window.addEventListener('pointerdown', look, { passive: true });
+    document.documentElement.addEventListener('pointerleave', rest);
+    window.addEventListener('blur', rest);
+    var frame = s.frame, last = 0;
+    s.frame = function (n) {
+      var dt = Math.min(0.1, Math.max(0, (n - last) / 1000)) || 0, k = REDUCED ? 1 : 1 - Math.exp(-dt * 12); last = n;
+      cur.x += (aim.x - cur.x) * k; cur.y += (aim.y - cur.y) * k;
+      if (Math.abs(aim.x - cur.x) + Math.abs(aim.y - cur.y) > 0.001) this.needsRender = true;
+      this.previewYaw = base + cur.x * 20 * RAD;
+      var d = wrap(cur.x * 40 * RAD - this.previewYaw), lim = 50 * RAD, turned = Math.max(0, Math.min(1, (150 * RAD - Math.abs(d)) / (50 * RAD)));   // von hinten schaut der Kopf geradeaus
+      this.previewHead.y = Math.max(-lim, Math.min(lim, d)) * turned; this.previewHead.x = cur.y * 20 * RAD * turned;
+      frame.call(this, n);
+    };
     function set(o) {
       s.setPlayers([{ id: 'p', name: '', skin: o.skin, character: o.character, connected: true }]);
       var f = s.figs.p; if (f) { f.x = 0; f.z = 0; f.yaw = 0; f.label.style.display = 'none'; }
     }
     set(opts);
-    return { update: set, destroy: function () { s.destroy(); } };
+    return { update: set, destroy: function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', look); document.documentElement.removeEventListener('pointerleave', rest); window.removeEventListener('blur', rest); s.destroy(); } };
   }
 
   global.MGScene = { create: create, createPreview: createPreview, loadSkin: loadSkin, characterSrc: characterSrc, reducedMotion: REDUCED };

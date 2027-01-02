@@ -76,3 +76,34 @@ test('R61 Standard-Raumname: roomOwner + nameIsDefault in Liste/joined, eigener 
     assert.ok(list.filter(r => /^public-/.test(r.id)).every(r => !('roomOwner' in r)));
   } finally { cl.forEach(s => s.close()); S.stop(); }
 });
+
+test('MC-UI /api/news: Eintraege aus news.html, ETag/304; Schema; Serverliste-Felder; room-info', async () => {
+  const { io } = require('socket.io-client');
+  const S = await startServer({});
+  try {
+    const r = await fetch(S.url + '/api/news');
+    const j = await r.json();
+    const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'news.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    assert.strictEqual(j.count, (html.match(/<article class="news-post"/g) || []).length);
+    const n = j.news[0];
+    assert.ok(n.id && /^\d{4}-\d\d-\d\d$/.test(n.date) && n.title && n.summary && Array.isArray(n.categories) && n.sections.length);
+    assert.ok(n.sections.every(s => s.key && s.items.length && s.items.every(x => !/</.test(x))));
+    assert.strictEqual(j.news.filter(x => !x.date || !x.sections.length).length, 0);
+    const et = r.headers.get('etag'); assert.ok(et);
+    const st304 = await new Promise((res, rej) => require('http').get(S.url + '/api/news', { headers: { 'If-None-Match': et } }, (r2) => { r2.resume(); res(r2.statusCode); }).on('error', rej));   // http statt fetch: fetch haengt Cache-Control: no-cache an
+    assert.strictEqual(st304, 304);
+    assert.strictEqual((await (await fetch(S.url + '/api/news?limit=2')).json()).news.length, 2);
+    const sc = await (await fetch(S.url + '/api/room-settings-schema')).json();
+    assert.deepStrictEqual(sc.groups.map(g => g.id), ['game', 'rules', 'more']);
+    const f = Object.fromEntries(sc.groups.flatMap(g => g.fields.map(x => [x.key, x])));
+    assert.ok(f.rounds.options.includes(f.rounds.default) && f.maxPlayers.max === 8 && f.categories.options.length > 5);
+    // Serverliste (MOTD-Felder) und Direct Connection
+    const sock = io(S.url, { transports: ['websocket'] });
+    const list = await new Promise((res) => { sock.on('public_rooms_update', res); sock.emit('get_public_rooms'); setTimeout(() => res([]), 4000); });
+    const p = list.find(x => x.id === 'public-1');
+    assert.ok(p && p.permanent === true && p.status === 'lobby' && p.rounds > 0 && p.difficulty && 'hostName' in p && p.isClass === false);
+    sock.close();
+    assert.strictEqual((await (await fetch(S.url + '/api/room-info?code=public-1')).json()).state, 'ok');
+    assert.strictEqual((await (await fetch(S.url + '/api/room-info?code=nixda')).json()).state, 'not_found');
+  } finally { S.stop(); }
+});

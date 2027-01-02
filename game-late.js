@@ -1,7 +1,7 @@
 
 // ── Solo-Reporter-Szene (dekorativ, aria-hidden): Spieler links, Reporter gegenüber, keine Glocke ──
 (function () {
-  var scene = null, repChar = null;
+  var scene = null, repChar = null, WORLD = !!(window.MGStage && MGStage.mount(document.getElementById('solo-scene')));   // Landschaft als Hintergrund, in allen Modi
   window.__getSoloScene = function () { return scene; };
   if (window.MGFpv) MGFpv.init({ getScene: function () { return scene; }, id: 'player' });   // Ich-Ansicht (Taste V)
   function pickReporter() {
@@ -21,7 +21,7 @@
     var host = document.getElementById('solo-scene');
     if (!host || !window.MGScene) return null;
     repChar = pickReporter();
-    try { scene = MGScene.create(host, { solo: true }); scene.setPlayers(players()); } catch (e) { scene = null; }
+    try { scene = MGScene.create(host, { solo: true, world: WORLD }); if (window.MGStage) MGStage.attach(scene); scene.setPlayers(players()); } catch (e) { scene = null; }
     if (scene && window.MGEmote) MGEmote.init({ getScene: () => scene, selfId: () => 'player', solo: true });   // Emote-Rad (Taste B): nur die eigene Figur
     window.addEventListener('mg-skin-change', function () { if (scene) scene.setPlayers(players()); });
     return scene;
@@ -30,7 +30,7 @@
   window.loadNextQuestion = loadNextQuestion = function () {
     var r = _load.apply(this, arguments);
     var host0 = document.getElementById('solo-scene');
-    if (typeof question !== 'undefined' && question && question.type === 'crafting') {
+    if (!WORLD && typeof question !== 'undefined' && question && question.type === 'crafting') {
       // Crafting: keine Szene (kein Reporter, keine Figur, kein WebGL-Canvas); Platz gehoert dem Raster
       if (scene) { try { scene.destroy(); } catch (e) {} scene = null; if (host0) host0.innerHTML = ''; }
       if (host0) host0.style.display = 'none';
@@ -39,10 +39,11 @@
     if (host0) host0.style.display = '';
     try {
       var s = ensure();
-      if (s && typeof question !== 'undefined' && question) { s.resetRound(); s.say('reporter', MGQ.q(question), 'ask'); }
+      if (s && typeof question !== 'undefined' && question) { s.resetRound(); if (!WORLD) s.say('reporter', MGQ.q(question), 'ask'); }
     } catch (e) {}
     return r;
   };
+  if (WORLD) { ensure(); window.MGSoloReact = function (ok) { try { if (ok === null) scene.resetRound(); else { scene.react('player', ok ? 'correct' : 'wrong'); scene.react('reporter', ok ? 'correct' : 'wrong'); } } catch (e) {} }; }   // auch fuer Hoeher/Tiefer
   var _add = window.addGuessRow;
   window.addGuessRow = addGuessRow = function (value, unit, fb) {
     var r = _add.apply(this, arguments);
@@ -50,7 +51,7 @@
       if (scene && fb) {
         var ok = !!fb.correct, txt = String(unit ? value + ' ' + unit : value);
         const tmo = /Zeit abgelaufen/.test(String(fb.text || ''));   // gleiche Reaktionen wie im Multiplayer: Sprechblase sofort, Pose nach 350 ms, Timeout-Pose
-        scene.say('player', tmo ? '…' : txt, ok ? 'correct' : 'wrong');
+        if (!WORLD) scene.say('player', tmo ? '…' : txt, ok ? 'correct' : 'wrong');
         setTimeout(() => { try { scene.react('player', tmo ? 'timeout' : (ok ? 'correct' : 'wrong')); scene.react('reporter', ok ? 'correct' : 'wrong'); } catch (e) {} }, 350);
       }
     } catch (e) {}
@@ -97,7 +98,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { va
   var b = document.getElementById('scene-toggle'); if (!b) return;
   function t(s){ return (window.MGI18n && MGI18n.t) ? MGI18n.t(s) : s; }
   function apply(off){ document.body.classList.toggle('scene-off', off); b.setAttribute('aria-pressed', off ? 'true' : 'false'); b.textContent = t(off ? 'Szene einblenden' : 'Szene ausblenden'); }
-  var off = false; try { var _so = localStorage.getItem('mg_scene_off'); off = _so === null ? window.innerWidth <= 700 : _so === '1'; } catch (e) {}   // am Handy standardmaessig ohne Szene (Frage nur einmal)
+  var off = false; try { var _so = localStorage.getItem('mg_scene_off'); off = _so === null ? window.innerWidth <= 700 && !(window.MGStage && MGStage.on) : _so === '1'; } catch (e) {}   // am Handy standardmaessig ohne Szene (Frage nur einmal)
   apply(off);
   b.addEventListener('click', function(){ off = !off; try { localStorage.setItem('mg_scene_off', off ? '1' : '0'); } catch (e) {} apply(off); });
   window.addEventListener('mg-lang-change', function(){ apply(off); });

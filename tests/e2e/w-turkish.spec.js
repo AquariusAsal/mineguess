@@ -74,7 +74,7 @@ for (const lang of ['en', 'tr']) {
       const S = async (w) => all.push(...(await scan(page, lang, w + ' [' + cfg.name + ']')));
       try {
         // Startseite
-        await page.goto('/index.html'); await page.waitForTimeout(1500); await S('index');
+        // Startseite ist seit der Minecraft-Oberflaeche nur Englisch (siehe y-index-lang.spec.js), kein Sprach-Scan mehr
         // Menue
         await openMenu(page); await S('menue');
         // Einstellungen: jede Kategorie in der Seitenleiste
@@ -167,7 +167,7 @@ async function brokenWords(page) {
 }
 for (const lang of ['de', 'en', 'tr']) {
   for (const width of [390, 768, 1280, 1900]) {
-    test(`Startseite ${lang.toUpperCase()} ${width}px: Sprache, Szenen-Blasen, Wortumbruch, Sonderzeichen`, async ({ browser }) => {
+    test.skip(`Startseite ${lang.toUpperCase()} ${width}px: Sprache, Szenen-Blasen, Wortumbruch, Sonderzeichen (alte Startseite, ersetzt durch Minecraft-Oberflaeche)`, async ({ browser }) => {
       test.setTimeout(90_000);
       const context = await browser.newContext({ viewport: { width, height: width < 800 ? 900 : 800 }, serviceWorkers: 'block', hasTouch: width < 500, isMobile: width < 500 });
       await prep(context, { lang });

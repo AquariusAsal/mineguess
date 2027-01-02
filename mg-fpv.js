@@ -1,5 +1,5 @@
 /* MineGuess Ich-Ansicht (FPV), Etappe 1: Solo-Modi. Die Kamera der Szene (mg-scene.js) wechselt auf Augenhoehe der eigenen Figur
-   (Auge y=28, FOV 70 Grad, Yaw +-100 Grad, Pitch -66..+20 Grad), die eigenen Arme sind sichtbar, der Reporter steht gegenueber.
+   (Yaw +-100 Grad), zwei 3D-Arme mit dem eigenen Skin halten die Karte, der Reporter steht gegenueber, rundum die Landschaft aus mg-world.js.
    Die Frage-/Antwort-Spalte (<main>) wird zur "Karte" in der Hand (Frage oben, Antwortfeld unten). Dieselbe Szene, nur Kamera und Sichtbarkeit:
    kein Neuladen, Wechsel in 0,25 s (bei reduzierter Bewegung sofort). Crafting: Ich-Sicht auf die Werkbank (Perspektive, Skin-Hand).
    Bedienung: Knopf "Ich-Ansicht", Taste V, Zahnrad "Ansicht: Normal / Ich-Ansicht". Klick auf den Knopf aktiviert Vollbild (Fehler -> Hinweis, Fenster).
@@ -33,35 +33,27 @@
   }
   function moveSceneHome() { if (host) host.classList.remove('fpv-scene'); if (!host || !home) return; try { home.parent.insertBefore(host, home.next && home.next.parentNode === home.parent ? home.next : null); } catch (e) {} host = null; home = null; }
 
-  // Crafting-Ich-Sicht: zweite (gespiegelte) Hand links unten, rechte Hand ist die Skin-Hand von mg-hand.js
-  var leftHand = null, handIv = 0, fitMo = null;
+  var fitMo = null;
   // Fragetext auf der Karte: Schrift verkleinern statt abschneiden (11-16 px)
   function fitQuestion() {
     var q = document.getElementById('question-text'); if (!q) return; if (!on || document.body.classList.contains('fpv-craft')) { q.style.fontSize = ''; return; }
     var fs = 16; q.style.fontSize = fs + 'px';
     while (fs > 11 && q.scrollHeight > q.clientHeight + 1 || fs > 11 && q.scrollHeight > Math.max(60, innerHeight * 0.13)) { fs -= 1; q.style.fontSize = fs + 'px'; }
   }
-  function anchorEl() { return document.querySelector('.fpv-map'); }
-  // Haende greifen die untere Kartenkante: unsichtbarer Anker links/rechts neben der Karte, linke Hand = gespiegelter Klon
-  var anchorBox = null;
-  function placeLeft() {
-    if (blocked()) return;
-    var panel = anchorEl(), src = document.querySelector('.mgh:not(.mgh-left)');
-    if (!panel || !src) return;
-    var r = panel.getBoundingClientRect(), x, y;
-    {
-      if (!anchorBox) { anchorBox = document.createElement('div'); anchorBox.className = 'fpv-hand-anchor'; document.body.appendChild(anchorBox); }
-      anchorBox.style.left = (r.left - 44) + 'px'; anchorBox.style.top = r.top + 'px'; anchorBox.style.width = (r.width + 88) + 'px'; anchorBox.style.height = (r.height + 40) + 'px';
-      if (global.MGHand && MGHand.setAnchor) { try { MGHand.setAnchor(anchorBox); } catch (e) {} }
-      x = r.left - 30; y = r.bottom - 30;
-    }
-    if (!leftHand) { leftHand = src.cloneNode(true); leftHand.classList.add('mgh-left'); var it = leftHand.querySelector('.mgh-item'); if (it) it.hidden = true; document.body.appendChild(leftHand); }
-    var pos = leftHand.querySelector('.mgh-pos');
-    leftHand.hidden = src.hidden; leftHand.style.transformOrigin = '0 0'; leftHand.style.transform = 'translateX(' + innerWidth + 'px) scaleX(-1)';
-    if (pos) pos.style.transform = 'translate3d(' + (innerWidth - x).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+  // Karte in den Haenden: Lage an die Szene melden (die 3D-Arme greifen die unteren Ecken, der Blick bekommt die freie Flaeche darueber oder daneben),
+  // und die Schwingung der Szene auf die Karte uebertragen (Umsehen, neue Frage, Hereinnehmen).
+  var cardIv = 0, view = { x: 0, y: 0 };
+  function cards() { return [].filter.call(document.querySelectorAll('.fpv-map'), function (e) { return e.getClientRects().length > 0; }); }
+  function measure() {
+    var sc = scene(), c = on && cards()[0]; if (!sc || !sc.setCard) return; if (!c) { sc.setCard(null); return; }
+    var r = c.getBoundingClientRect(), W = innerWidth, H = innerHeight, q = { l: r.left - view.x, r: r.right - view.x, t: r.top - view.y, b: r.bottom - view.y };
+    if (H < 520 && W > H && q.l > W * 0.25) { q.cx = q.l / W - 1; q.cy = 0; } else { q.cx = 0; q.cy = Math.max(0, Math.min(0.55, 1 - (q.t + Math.min(70, q.t * 0.25)) / H)); }
+    sc.setCard(q);
   }
-  function startLeft() { stopLeft(); placeLeft(); handIv = setInterval(placeLeft, 400); }
-  function stopLeft() { clearInterval(handIv); handIv = 0; if (leftHand) { leftHand.remove(); leftHand = null; } if (anchorBox) { anchorBox.remove(); anchorBox = null; } }
+  function onView(x, y, rot) { view.x = x; view.y = y; var still = Math.abs(x) < 0.05 && Math.abs(y) < 0.05 && Math.abs(rot) < 0.0005; document.querySelectorAll('.fpv-map').forEach(function (e) { if (still) e.style.removeProperty('transform'); else e.style.setProperty('transform', 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + (rot * 20).toFixed(3) + 'deg)', 'important'); }); if (still) view.x = view.y = 0; }
+  // Bildschirmtastatur am Handy: Karte rutscht ueber die Tastatur
+  function keyboard() { var v = global.visualViewport, k = v && on ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0; document.documentElement.style.setProperty('--kb', (k > 90 ? Math.round(k) : 0) + 'px'); if (on) measure(); }
+  if (global.visualViewport) { visualViewport.addEventListener('resize', keyboard); visualViewport.addEventListener('scroll', keyboard); }
   function enter(gesture) {
     if (on) return;
     var sc = scene(), craft = blocked();
@@ -69,9 +61,10 @@
     if (!sc) { toast(tr('Die Ich-Ansicht ist hier nicht verfügbar.')); return; }
     if (sc && !sc.isGL()) { toast(tr('Ich-Ansicht braucht WebGL. Du bleibst in der Normalansicht.')); return; }
     on = true; document.body.classList.add('fpv-on'); tag(true);
-    if (sc) { moveSceneToBody(); sc.setFpv(true, (typeof cfg.id === 'function' ? cfg.id() : cfg.id) || 'player'); }
-    if (global.MGHand) { var an = anchorEl(); if (an) { try { MGHand.show(an); MGHand.idle(); } catch (e) {} startLeft(); } }
-    fitQuestion(); if (!fitMo && global.MutationObserver) { var qt = document.getElementById('question-text'); if (qt) { fitMo = new MutationObserver(fitQuestion); fitMo.observe(qt, { childList: true, characterData: true, subtree: true }); } }
+    if (sc) { if (!sc.world) moveSceneToBody(); else host = document.getElementById(cfg.sceneId || 'solo-scene'); sc.setFpv(true, (typeof cfg.id === 'function' ? cfg.id() : cfg.id) || 'player'); }
+if (global.MGHand) MGHand.hide();
+    sc.onView = onView; if (!document.documentElement.matches('[data-motion=reduce]') && !(global.MGScene && MGScene.reducedMotion)) onView(0, innerHeight, 0); clearInterval(cardIv); cardIv = setInterval(measure, 220);
+    fitQuestion(); measure(); if (!fitMo && global.MutationObserver) { var qt = document.getElementById('question-text'); if (qt) { fitMo = new MutationObserver(fitQuestion); fitMo.observe(qt, { childList: true, characterData: true, subtree: true }); } }
     document.body.classList.toggle('fpv-mp', cfg.mode === 'mp'); ls('mg_view', 'fpv'); update();
     if (cfg.onChange) cfg.onChange(true);
     if (cfg.sendPose) { clearInterval(poseIv); poseIv = setInterval(sendPose, 100); }
@@ -82,7 +75,8 @@
   function exit(keepPref) {
     if (!on) return; on = false;
     var sc = scene(); if (sc) sc.setFpv(false);
-    document.body.classList.remove('fpv-on', 'fpv-craft'); tag(false); moveSceneHome(); stopLeft(); var qq = document.getElementById('question-text'); if (qq) qq.style.fontSize = ''; if (fitMo) { fitMo.disconnect(); fitMo = null; } if (global.MGHand) { var cp = craftActive() && document.querySelector('#craft-host .craft-panel'); try { if (cp) MGHand.setAnchor(cp); else MGHand.hide(); } catch (e) {} }
+    clearInterval(cardIv); onView(0, 0, 0); if (sc) { sc.onView = null; sc.setCard(null); } document.body.classList.remove('fpv-on', 'fpv-craft'); tag(false); if (home) moveSceneHome(); else host = null; document.documentElement.style.removeProperty('--kb');
+    var qq = document.getElementById('question-text'); if (qq) qq.style.fontSize = ''; if (fitMo) { fitMo.disconnect(); fitMo = null; } if (global.MGStage) MGStage.refresh();
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) {} }
     if (fsOwn && document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
     fsOwn = false; if (!keepPref) ls('mg_view', 'normal'); update(); clearInterval(poseIv); document.body.classList.remove('fpv-mp');
@@ -135,14 +129,16 @@
   document.addEventListener('pointerdown', function (e) {
     if (!on || !host || !host.contains(e.target)) return;
     if (ls('mg_fpv_lock') === '1' && e.pointerType === 'mouse' && host.requestPointerLock && !document.pointerLockElement) { try { host.requestPointerLock(); } catch (x) {} }
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, x0: e.clientX, y0: e.clientY, far: false };
   });
   document.addEventListener('pointermove', function (e) {
     if (!on) return;
     if (document.pointerLockElement) { look(e.movementX || 0, e.movementY || 0); return; }
-    if (!drag || e.pointerId !== drag.id) return; look(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag || e.pointerId !== drag.id) return; look((e.clientX - drag.x) * (e.pointerType === 'touch' ? 1.5 : 1), (e.clientY - drag.y) * (e.pointerType === 'touch' ? 1.3 : 1)); drag.x = e.clientX; drag.y = e.clientY;
   });
-  document.addEventListener('pointerup', function () { drag = null; });
+  document.addEventListener('pointerup', function () { drag = null; }); document.addEventListener('pointercancel', function () { drag = null; });
+  document.addEventListener('dblclick', function (e) { var sc = scene(); if (on && host && host.contains(e.target) && sc && sc.recenter) sc.recenter(); });   // Doppeltipp: wieder geradeaus
+  document.addEventListener('pointerdown', function (e) { var sc = scene(); if (on && sc && sc.tapHand && e.target.closest && e.target.closest('.fpv-map button')) sc.tapHand(); });
   document.addEventListener('focusin', function (e) { if (document.pointerLockElement && typing(e)) { try { document.exitPointerLock(); } catch (x) {} } });
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
@@ -163,7 +159,7 @@
     if (blocked()) { exit(true); return; }   // Crafting: nie Ich-Ansicht, Auswahl bleibt fuer die naechste Frage erhalten
     tag(true);
     var sc = scene();
-    if (sc && !host) { moveSceneToBody(); sc.setFpv(true, (typeof cfg.id === 'function' ? cfg.id() : cfg.id) || 'player'); }
+    if (sc && !host && !sc.world) { moveSceneToBody(); sc.setFpv(true, (typeof cfg.id === 'function' ? cfg.id() : cfg.id) || 'player'); }
   }
   var wantFpv = false;   // Zusage gegeben, Ich-Ansicht startet sobald eine klassische Frage laeuft
   function update() {

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/brand/favicon-96.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/brand/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="mg-i18n.js"></script>
+<meta name="theme-color" content="#15171a">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MineGuess – Teste dein Minecraft-Wissen</title>
+<meta name="description" content="MineGuess ist ein inoffizielles Minecraft-Quiz: allein, ranked, täglich oder im Multiplayer mit Glocke.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MineGuess">
+<meta property="og:title" content="MineGuess – Teste dein Minecraft-Wissen">
+<meta property="og:description" content="Inoffizielles Minecraft-Quiz: allein üben, ranked aufsteigen, täglich spielen oder im Multiplayer mit Glocke. Kostenlos, ohne Anmeldung.">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MineGuess – Teste dein Minecraft-Wissen">
+<meta name="twitter:description" content="Inoffizielles Minecraft-Quiz: allein üben, ranked aufsteigen, täglich spielen oder im Multiplayer mit Glocke. Kostenlos, ohne Anmeldung.">
+<script>(function(){var o=location.origin,u=o+"/";function m(a,k,v){var e=document.createElement('meta');e.setAttribute(a,k);e.setAttribute('content',v);document.head.appendChild(e);}var l=document.createElement('link');l.rel='canonical';l.href=u;document.head.appendChild(l);m('property','og:url',u);m('property','og:image',o+'/assets/brand/og-image.png');m('property','og:image:width','1200');m('property','og:image:height','630');m('name','twitter:image',o+'/assets/brand/og-image.png');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MineGuess","alternateName":"mineguess.com","url":"https://mineguess.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MineGuess","logo":"/assets/brand/brand-512.png","image":"/assets/brand/og-image.png","alternateName":"MineGuess Minecraft-Quiz","description":"Inoffizielles Minecraft-Quiz: allein, ranked, täglich oder im Multiplayer mit Glocke.","applicationCategory":"GameApplication","genre":"Quiz","operatingSystem":"Alle (Webbrowser)","inLanguage":["de","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"disclaimer":"Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden."}</script>
+<link rel="preload" href="fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="mg.css">
+<style>
+section { padding:64px 0; }
+section + section { border-top:2px solid var(--border); }
+.eyebrow { margin-bottom:12px; }
+h2.sec { font-family:var(--font-px); font-size:clamp(1.3rem,4vw,1.9rem); line-height:1.25; margin-bottom:10px; }
+.lead { color:var(--muted); max-width:56ch; margin:0 0 28px; }
+
+/* Hero: Szene (WebGL) rechts, grosse CTA links */
+.hero { padding:48px 0 56px; position:relative; overflow:hidden; background:#8ec8f0; border-bottom:6px solid #5d9b3a; }
+.pano { position:absolute; inset:0; z-index:0; }
+.pano-canvas { width:100%; height:100%; display:block; }
+.pano.pano-fallback { background:linear-gradient(#8ec8f0 55%, #6aa84f 55%); }
+.hero .wrap { position:relative; z-index:1; }
+.hero-copy { background:rgba(21,23,26,.88); border:2px solid var(--border); padding:24px; border-radius:var(--r); }
+.hero-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:32px; align-items:center; }
+.hero-grid > * { min-width:0; }
+.hero h1 { overflow-wrap:normal; word-break:normal; hyphens:none; font-family:var(--font-px); font-size:clamp(1.5rem,7vw,3.4rem); line-height:1.12; margin:0 0 18px; }
+.hero h1 .accent { color:var(--green); }
+.hero p { color:var(--muted); font-size:1.1rem; max-width:46ch; margin:0 0 28px; }
+.hero-cta { display:flex; flex-wrap:wrap; gap:12px; }
+.btn-xl { min-height:56px; padding:14px 30px; font-size:1.1rem; }
+.hero-scene { aspect-ratio:4/3; max-height:460px; min-height:240px; }
+/* Hero-Szene: transparente Flaeche mit Blur, Video/Panorama scheint durch (Blur nur hier) */
+.hero-scene.mg-scene { background:rgba(15,17,20,.28); border:1px solid rgba(255,255,255,.14); -webkit-backdrop-filter:blur(10px) saturate(1.1); backdrop-filter:blur(10px) saturate(1.1); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .hero-scene.mg-scene { background:rgba(15,17,20,.55); } }
+.hero-scene .mg-fig-label, .hero-scene .mg-bubble { text-shadow:0 1px 2px rgba(0,0,0,.85); }
+@media (max-width:700px) { .hero-scene.mg-scene { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(15,17,20,.45); } }
+@media (prefers-reduced-motion: reduce) { .hero-scene.mg-scene { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(15,17,20,.45); } }
+[data-motion="reduce"] .hero-scene.mg-scene, .no-blur .hero-scene.mg-scene { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(15,17,20,.45); }
+.hero-note { margin-top:18px; font-size:.82rem; color:var(--muted2); }
+.hero .hero-note { margin-bottom:0; }
+.mg-latest { display:flex; flex-direction:column; gap:3px; margin-top:16px; padding:10px 12px; text-decoration:none; color:var(--text); background:var(--bg1); border:2px solid var(--border2); box-shadow:inset 0 -3px 0 rgba(0,0,0,.28); border-radius:var(--r); }
+.mg-latest[hidden] { display:none; }
+.mgl-lang { font-size:.7rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+.mg-latest:hover { border-color:var(--green); }
+.mgl-head { font-size:.75rem; color:var(--muted); }
+.mgl-head::before { content:"Latest update · "; }
+.mgl-title { color:var(--green); font-size:.95rem; line-height:1.35; }
+.mgl-excerpt { font-size:.84rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mgl-more { font-size:.82rem; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+
+/* Modi als Bildkarten (gedimmte Block-Textur als Kopfbereich) */
+.modes { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.mode { display:flex; flex-direction:column; background:var(--bg1); border:2px solid var(--border); border-radius:var(--r); overflow:hidden; text-decoration:none; color:var(--text); transition:border-color .15s, transform .15s var(--ease); }
+.mode:hover { border-color:var(--border2); transform:translateY(-2px); }
+.mode-img { height:84px; display:flex; align-items:center; justify-content:center; background-size:64px 64px; image-rendering:pixelated; border-bottom:2px solid var(--border); position:relative; }
+.mode-img::before { content:""; position:absolute; inset:0; background:rgba(21,23,26,.72); }
+.mode-img img { position:relative; width:48px; height:48px; image-rendering:pixelated; }
+.mode-body { padding:16px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.mode h3 { font-size:1.05rem; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.mode p { margin:0; color:var(--muted); font-size:.92rem; }
+.mode .go { margin-top:auto; padding-top:8px; font-weight:700; font-size:.9rem; color:var(--green); }
+
+/* Daily-Highlight */
+.daily { display:flex; align-items:center; gap:20px; padding:20px; background:var(--bg1); border:2px solid var(--gold); border-radius:var(--r); margin-top:16px; }
+.daily img { width:48px; height:48px; image-rendering:pixelated; flex:none; }
+.daily h3 { font-size:1.1rem; margin-bottom:4px; }
+.daily p { margin:0; color:var(--muted); font-size:.92rem; }
+.daily .btn { margin-left:auto; flex:none; }
+
+/* Ranked-Teaser */
+.ranks { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-top:8px; }
+.rank { background:var(--bg1); border:2px solid var(--border); border-radius:var(--r); padding:16px 8px; text-align:center; }
+.rank img { width:40px; height:40px; image-rendering:pixelated; display:block; margin:0 auto 8px; }
+.rank b { display:block; font-family:var(--font-px); font-size:.85rem; }
+.rank span { font-size:.78rem; color:var(--muted); }
+.rank-bar { height:10px; margin-top:16px; background:var(--bg1); border:2px solid var(--border); border-radius:2px; overflow:hidden; display:flex; }
+.rank-bar i { flex:1; border-right:2px solid var(--bg); }
+.rank-bar i:nth-child(1) { background:#b87333; } .rank-bar i:nth-child(2) { background:#b9c0c4; } .rank-bar i:nth-child(3) { background:var(--gold); }
+.rank-bar i:nth-child(4) { background:#5ad0d6; } .rank-bar i:nth-child(5) { background:#4a4452; border-right:0; }
+
+/* So funktioniert's */
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; counter-reset:s; }
+.step { background:var(--bg1); border:2px solid var(--border); border-radius:var(--r); padding:20px; }
+.step::before { counter-increment:s; content:counter(s); font-family:var(--font-px); font-size:1.6rem; color:var(--green); display:block; margin-bottom:8px; }
+.step h3 { font-size:1.05rem; margin-bottom:6px; }
+.step p { margin:0; color:var(--muted); font-size:.92rem; }
+
+.cta-band { text-align:center; padding:56px 0 64px; }
+.cta-band h2 { font-family:var(--font-px); font-size:clamp(1.3rem,4vw,1.8rem); margin-bottom:18px; }
+
+/* Block-Kanten zwischen Abschnitten, Himmelsblau/Grasgruen-Akzente */
+section { position:relative; }
+section + section { border-top:0; }
+section + section::before { content:""; position:absolute; top:0; left:0; right:0; height:14px; border-top:5px solid #5aa337; background:url(assets/mc/block/dirt.png); background-size:28px 28px; image-rendering:pixelated; }
+section#ranked, .steps-sec { background:#1d2a33; }
+.eyebrow { color:#7cc4f5; }
+h2.sec::after { content:""; display:block; width:56px; height:5px; background:#5aa337; margin-top:10px; }
+.stats { list-style:none; margin:0; padding:20px 0; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; text-align:center; background:#1d2a33; border:2px solid var(--border); border-radius:var(--r); margin-top:-30px; position:relative; z-index:2; }
+.stats b { display:block; font-family:var(--font-px); font-size:1.8rem; color:#7cc4f5; }
+.stats span { font-size:.85rem; color:var(--muted); }
+.hero-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.hero-bell { min-height:44px; }
+.mode:hover .mode-img img { transform:scale(1.12); }
+.mode-img img { transition:transform .2s var(--ease); }
+body.pg-in main { animation:pgIn .35s var(--ease); }
+body.pg-out main { opacity:0; transition:opacity .15s; }
+@keyframes pgIn { from { opacity:0; transform:translateY(6px); } }
+/* Reveals, Hover, Schimmer: nur transform/opacity */
+.reveal { opacity:0; transform:translateY(14px); transition:opacity .5s var(--ease), transform .5s var(--ease); }
+.reveal.in { opacity:1; transform:none; }
+.rank { position:relative; overflow:hidden; }
+.rank::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:rgba(255,255,255,.08); transform:skewX(-20deg); animation:shimmer 5s ease-in-out infinite; }
+.rank:nth-child(2)::after { animation-delay:.5s; } .rank:nth-child(3)::after { animation-delay:1s; } .rank:nth-child(4)::after { animation-delay:1.5s; } .rank:nth-child(5)::after { animation-delay:2s; }
+@keyframes shimmer { 0%,60% { transform:translateX(0) skewX(-20deg); } 100% { transform:translateX(420%) skewX(-20deg); } }
+.mini-rank { display:grid; gap:6px; }
+.mini-rank-row { display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 12px; background:var(--bg1); border:2px solid var(--border); border-radius:4px; }
+.mini-rank-row.me { border-color:var(--green); }
+.mr-pos { font-family:var(--font-px); font-size:.8rem; color:var(--muted); min-width:2.4ch; }
+.mr-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.mr-mmr { font-family:var(--font-px); font-size:.78rem; color:var(--gold); }
+.mini-rank-empty { color:var(--muted); padding:8px 0; }
+.rk-top-title { font-family:var(--font-px); font-size:1rem; margin:24px 0 10px; }
+@media (prefers-reduced-motion: reduce) { .rank::after { display:none; } .reveal { opacity:1; transform:none; } }
+@media (max-width:860px) {
+  .hero-grid { grid-template-columns:1fr; }
+  .hero-scene { order:-1; max-height:320px; }
+  .modes, .steps { grid-template-columns:1fr; }
+  .ranks { grid-template-columns:repeat(5,1fr); gap:6px; }
+  .rank { padding:10px 2px; min-width:0; } .rank img { width:28px; height:28px; } .rank span { display:none; } .rank b { font-size:.52rem; letter-spacing:-.02em; }
+  .daily { flex-direction:column; align-items:flex-start; } .daily .btn { margin-left:0; width:100%; }
+  section { padding:44px 0; }
+}
+@media (max-width:380px) { .mg-nav .mg-logo img.mg-banner { height:34px !important; } }
+@media (max-width:480px) {
+  .hero-copy { padding:16px; }
+  .mg-nav-links { gap:2px; }
+  .mg-nav-link.hide-sm { display:none; }
+  .mg-nav .mg-nav-links .mg-nav-link { padding:0 4px; }
+  .mg-nav .mg-nav-links .btn { padding:6px 8px; }
+  .hero-cta .btn { width:100%; }
+}
+</style>
+<script>try{if(localStorage.getItem('mg_theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+<header class="mg-nav">
+  <a class="mg-logo" href="index.html" aria-label="MineGuess Startseite">
+    <picture><source media="(max-width:640px)" srcset="assets/brand/banner-dark-44.png 1x, assets/brand/banner-dark-88.png 2x"><img class="mg-banner mgb-dark" src="assets/brand/banner-dark-60.png" srcset="assets/brand/banner-dark-120.png 2x" width="159" height="60" alt="MineGuess" decoding="async"></picture><picture><source media="(max-width:640px)" srcset="assets/brand/banner-light-44.png 1x, assets/brand/banner-light-88.png 2x"><img class="mg-banner mgb-light" src="assets/brand/banner-light-60.png" srcset="assets/brand/banner-light-120.png 2x" width="159" height="60" alt="" aria-hidden="true" decoding="async"></picture>
+  </a>
+  <nav class="mg-nav-links" aria-label="Hauptnavigation">
+    <span id="nav-gear"></span>
+    <span id="nav-chip"></span>
+    <a class="mg-nav-link hide-sm" href="#modi">Modi</a>
+    <a class="mg-nav-link hide-sm" href="#ranked">Ranked</a>
+    <a class="mg-nav-link" href="news.html" translate="no">News</a>
+    <a class="btn btn-primary" href="game.html">Spielen</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="pano" id="pano" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Inoffizielles Minecraft-Quiz</p>
+        <h1>Wie gut kennst du <span class="accent">Minecraft</span>?</h1>
+        <p>Mobs, Blöcke, Redstone, Enchantments und mehr. Allein üben, im Ranked aufsteigen oder mit Freunden im Multiplayer um die Glocke kämpfen.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-xl" href="game.html">Sofort spielen</a>
+          <a class="btn btn-xl" href="multiplayer.html">Multiplayer</a>
+        </div>
+        <p class="hero-note">Kostenlos, ohne Anmeldung spielbar.</p>
+        <a class="mg-latest" id="mg-latest" href="news.html" lang="en" translate="no" hidden>
+          <span class="mgl-lang">News (English)</span><span class="mgl-head mgl-date"></span>
+          <strong class="mgl-title"></strong>
+          <span class="mgl-excerpt"></span>
+          <span class="mgl-more">Click to read more</span>
+        </a>
+      </div>
+      <div class="hero-wrap"><div class="hero-scene mg-scene-host" id="hero-scene" role="img" aria-label="Spielfiguren stehen um einen Tisch mit einer Glocke"></div><button type="button" class="btn hero-bell" id="hero-bell">Glocke läuten</button></div>
+    </div>
+  </section>
+
+  <div class="wrap"><ul class="stats" aria-label="MineGuess in Zahlen">
+    <li><b data-count="10">10</b><span>Spielmodi</span></li>
+    <li><b data-count="8">8</b><span>Spieler pro Raum</span></li>
+    <li><b data-count="5">5</b><span>Ränge</span></li>
+    <li><b data-count="36">36</b><span>Advancements</span></li>
+  </ul></div>
+
+  <section id="modi">
+    <div class="wrap">
+      <p class="eyebrow">Spielmodi</p>
+      <h2 class="sec">Such dir deinen Modus aus</h2>
+      <p class="lead">Im Menü gibt es drei Bereiche: Üben, Heute (Tägliche Challenge und Crafting-Rätsel des Tages) und Gegen andere.</p>
+      <div class="modes">
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/grass_block_top.png)"><img src="assets/mc/block/grass_block_side.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Endlosmodus <span class="tag tag-green">Für alle</span></h3>
+          <p>Über 5000 Fragen aus 18 Kategorien in drei Sprachen (Deutsch, Englisch, Türkisch), ohne Ende, mit Tipps, Fun Facts und eigener Kategorien-Auswahl.</p><span class="go">Üben</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/gold_block.png)"><img src="assets/mc/item/golden_sword.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Ranked <span class="tag tag-gold">Account</span></h3>
+          <p>10 Fragen, 3 Versuche à 15 Sekunden. Schwere Fragen richtig geben mehr MMR. Steige von Copper bis Netherite auf.</p><span class="go">Rang erspielen</span></div>
+        </a>
+        <a class="mode" href="multiplayer.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/oak_planks.png)"><img src="assets/mc/item/ender_eye.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Multiplayer <span class="tag tag-blue">Echtzeit</span></h3>
+          <p>Glocken-Runden mit bis zu 8 Spielern: Wer zuerst läutet, antwortet. Wer am nächsten liegt, gewinnt. Mit Teams, Bau-Runden, Rundenübersicht, Emotes, Einladungslink für Freunde und Klassenraum für Schulen.</p><span class="go">Raum öffnen</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/redstone_block.png)"><img src="assets/mc/item/firework_rocket.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Blitz</h3>
+          <p>60 Sekunden, so viele richtige Antworten wie möglich. Schnelligkeit bringt Bonus.</p><span class="go">Los</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/stone_bricks.png)"><img src="assets/mc/item/iron_helmet.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Eigene Figur</h3>
+          <p>Wähle Steve oder Alex oder lade deinen eigenen Skin hoch. Er erscheint in Multiplayer und Solo-Szene.</p><span class="go">Profil öffnen</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/crafting_table_top.png)"><img src="assets/mc/block/crafting_table_front.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Crafting-Rätsel <span class="tag tag-green">Neu</span></h3>
+          <p>Erkenne, was aus dem Raster entsteht, oder baue das Rezept selbst ins Raster. Mit 3D-Symbolen für Treppen, Stufen, Zäune und mehr. Jeden Tag gibt es außerdem ein neues Crafting-Rätsel des Tages.</p><span class="go">Rätseln</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/red_wool.png)"><img src="assets/mc/gui/heart_full.png" width="48" height="48" alt="" style="image-rendering:pixelated"></div>
+          <div class="mode-body"><h3>Höher oder Tiefer <span class="tag tag-green">Neu</span></h3>
+          <p>Zwei Dinge, ein Wert: Ist der zweite höher oder tiefer? Drei Herzen, wie weit kommst du?</p><span class="go">Raten</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/netherrack.png)"><img src="assets/mc/gui/heart_hardcore_full.png" width="48" height="48" alt="" style="image-rendering:pixelated"></div>
+          <div class="mode-body"><h3>Hardcore <span class="tag tag-green">Neu</span></h3>
+          <p>Ein Leben, alle Frageformate, steigende Schwierigkeit. Beim ersten Fehler ist Schluss.</p><span class="go">Wagen</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/oak_planks.png)"><img src="assets/mc/item/spyglass.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Herausforderung <span class="tag tag-green">Neu</span></h3>
+          <p>10 Fragen, für alle mit demselben Link gleich. Teile dein Ergebnis ohne Spoiler.</p><span class="go">Herausfordern</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/tnt_side.png)"><img src="assets/mc/item/emerald.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Wahr oder Mythos <span class="tag tag-green">Neu</span></h3>
+          <p>Stimmt die Aussage oder ist es ein Mythos? Nach jeder Antwort gibt es die Erklärung, einen Versuch pro Aussage.</p><span class="go">Prüfen</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/crafting_table_top.png)"><img src="assets/mc/item/name_tag.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Profil und Freunde <span class="tag tag-green">Neu</span></h3>
+          <p>Freunde per Code hinzufügen, im 1-gegen-1-Duell herausfordern, in Gruppen Wochenziele schaffen. Dein Profil ist standardmäßig privat, ohne Chat und ohne Freitext.</p><span class="go">Profil öffnen</span></div>
+        </a>
+        <a class="mode" href="game.html">
+          <div class="mode-img" style="background-image:url(assets/mc/block/obsidian.png)"><img src="assets/mc/item/enchanted_book.png" width="48" height="48" alt=""></div>
+          <div class="mode-body"><h3>Fun Facts</h3>
+          <p>Nach jeder Frage lernst du etwas über die Antwort. Antworten werden auf Deutsch, Englisch und Türkisch akzeptiert.</p><p id="fact-of-day" class="fod" lang="de" hidden></p><span class="go">Entdecken</span></div>
+        </a>
+      </div>
+      <div class="daily">
+        <img src="assets/mc/item/clock_00.png" width="48" height="48" alt="">
+        <div><h3>Tägliche Challenge</h3><p>5 Fragen pro Tag, für alle gleich. Baue deine Serie auf.</p></div>
+        <a class="btn btn-gold" href="game.html">Heute spielen</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="ranked">
+    <div class="wrap">
+      <p class="eyebrow">Ranked</p>
+      <h2 class="sec">Fünf Ränge, ein Ziel: Netherite</h2>
+      <p class="lead">Jede Frage hat eine Schwierigkeit. Wer schwere Fragen löst, bekommt mehr MMR, wer leichte verpasst, verliert mehr.</p>
+      <div class="ranks">
+        <div class="rank"><img src="assets/mc/item/copper_ingot.png" width="40" height="40" alt=""><b>Copper</b><span>ab 0 MMR</span></div>
+        <div class="rank"><img src="assets/mc/item/iron_ingot.png" width="40" height="40" alt=""><b>Iron</b><span>ab 1000</span></div>
+        <div class="rank"><img src="assets/mc/item/gold_ingot.png" width="40" height="40" alt=""><b>Gold</b><span>ab 2000</span></div>
+        <div class="rank"><img src="assets/mc/item/diamond.png" width="40" height="40" alt=""><b>Diamond</b><span>ab 3000</span></div>
+        <div class="rank"><img src="assets/mc/item/netherite_ingot.png" width="40" height="40" alt=""><b>Netherite</b><span>ab 4000</span></div>
+      </div>
+      <div class="rank-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h3 class="rk-top-title">Rankliste: Top 5</h3>
+      <div id="mini-rank" style="max-width:520px"></div>
+      <p style="margin-top:20px"><a class="btn" href="game.html">Rankliste und Profil ansehen</a></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">So funktioniert's</p>
+      <h2 class="sec">In drei Schritten loslegen</h2>
+      <div class="steps" style="margin-top:24px">
+        <div class="step"><h3>Modus wählen</h3><p>Üben, Ranked, Blitz, Daily, Hardcore, Höher oder Tiefer, Wahr oder Mythos, Herausforderung oder Multiplayer. Ohne Anmeldung als Gast, mit Google für Rang und Statistik. Oder tippe auf „Sofort spielen“: ein Klick, und die erste Frage erscheint.</p></div>
+        <div class="step"><h3>Frage beantworten</h3><p>Zahl eintippen oder Mob wählen. Tipp und Joker helfen, im Multiplayer entscheidet die Glocke.</p></div>
+        <div class="step"><h3>Aufsteigen</h3><p>Sammle Punkte, Advancements und MMR. Dein Rang erscheint als Barren neben deinem Namen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap">
+      <h2>Bereit für die erste Frage?</h2>
+      <a class="btn btn-primary btn-xl" href="game.html">Sofort spielen</a>
+    </div>
+  </section>
+</main>
+
+<footer class="mg-footer">
+  <div class="mg-foot-text">
+  <p>Nicht offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden. Minecraft-Texturen und -Namen © Mojang Studios / Microsoft.</p>
+  <p class="mg-foot-en">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+  <p class="mg-foot-src">Fragen und Fakten basieren auf Inhalten des Minecraft Wikis (<a href="https://de.minecraft.wiki" target="_blank" rel="noopener">de.minecraft.wiki</a>), Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.de" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, paraphrasiert.</p>
+  <p class="mg-foot-src mg-foot-copy">© 2026 Cuma Asal (Aquarius Asal). Alle Rechte vorbehalten.</p>
+  </div>
+  <nav aria-label="Rechtliches und Seiten">
+    <a href="game.html">Spielen</a>
+    <a href="multiplayer.html">Multiplayer</a>
+    <a href="news.html">News</a>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+    <a href="barrierefreiheit.html">Barrierefreiheit</a>
+  </nav>
+</footer>
+
+<script src="mg-png.js"></script>
+<script src="mg-skin.js"></script>
+<script src="mg-icons.js"></script>
+<script src="mg-scene.js"></script>
+<script src="mg-panorama.js"></script>
+<script src="mg-video.js"></script>
+<script src="mg-ranklist.js"></script>
+<script src="mg-audio.js"></script>
+<script src="mg-consent.js"></script>
+<script src="mg-telemetry.js"></script>
+<script src="mg-spotify.js"></script>
+<script src="spotify-config.js"></script>
+<script src="mg-lang.js"></script>
+<script src="mg-settings.js"></script>
+<script src="mg-tutorial.js"></script>
+<script src="mg-report.js"></script>
+<script src="mg-latest.js"></script>
+<script>
+  try { var cn = navigator.connection; if (cn && cn.saveData) document.documentElement.classList.add('no-blur'); } catch (e) {}
+  MGSkin.mountChip(document.getElementById('nav-chip'), { className: 'compact', label: 'Profil', onClick: function () { location.href = 'game.html#profil'; } });
+  (function () {
+    var el = document.getElementById('pano');
+    function pano() { if (window.MGPanorama) MGPanorama.mount(el); }
+    if (window.MGVideo) MGVideo.mount(el, { fallback: pano }); else pano();   // Video-Hintergrund, Panorama als Fallback
+  })();
+  if (window.MGSettings) MGSettings.mount(document.getElementById('nav-gear'));
+  if (window.MGRanklist) MGRanklist.mount(document.getElementById('mini-rank'));
+  // Zähler: zählen beim Einblenden hoch
+  (function () {
+    var nums = document.querySelectorAll('[data-count]');
+    function run(el) {
+      var to = +el.getAttribute('data-count');
+      if (MGScene.reducedMotion) { el.textContent = to; return; }
+      var t0 = performance.now();
+      (function step(now) { var k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); })(t0);
+    }
+    if (!('IntersectionObserver' in window)) { nums.forEach(run); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { run(x.target); io.unobserve(x.target); } }); }, { threshold: 0.5 });
+    nums.forEach(function (n) { io.observe(n); });
+  })();
+  // Scroll-Reveals (nur transform/opacity)
+  (function () {
+    var els = document.querySelectorAll('.mode, .daily, .rank, .step');
+    if (!('IntersectionObserver' in window) || MGScene.reducedMotion) return;
+    els.forEach(function (e) { e.classList.add('reveal'); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: 0.15 });
+    els.forEach(function (e, i) { e.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(e); });
+  })();
+  // Titelbild: Figuren am Tisch mit Glocke, langsame Kamerafahrt, Parallax, alle paar Sekunden läutet jemand.
+  (function () {
+    var host = document.getElementById('hero-scene');
+    if (!host || !window.MGScene) return;
+    var s;
+    try { s = MGScene.create(host, { myId: 'hero', zoom: 0.85, bellScale: 1.35, labelsBelow: true }); } catch (e) { return; }
+    s.setPlayers([
+      { id: 'a', name: 'Steve', character: 'steve' },
+      { id: 'b', name: 'Alex', character: 'alex' },
+      { id: 'c', name: 'Du', character: 'steve' }
+    ]);
+    function ring() { s.resetRound(); s.buzz('c'); if (window.MGAudio) MGAudio.play('bell'); setTimeout(function () { s.say('c', (window.MGI18n && MGI18n.t) ? MGI18n.t('Ich läute!') : 'Ich läute!', 'neutral'); }, 500); }
+    host.style.cursor = 'pointer';
+    host.addEventListener('click', ring);
+    document.getElementById('hero-bell').addEventListener('click', ring);
+    if (MGScene.reducedMotion) { s.buzz('b'); return; }
+    var talk = ['Die Antwort ist 10!', 'Das ist ein Creeper!', 'Es sind 64 Blöcke!', 'Die Antwort ist 3!'];
+    var ids = ['a', 'b', 'c'], i = 0;
+    function round() {
+      var id = ids[i++ % ids.length];
+      s.resetRound(); s.buzz(id);
+      setTimeout(function () { s.think(id, true); }, 700);
+      setTimeout(function () { s.say(id, (window.MGI18n && MGI18n.t) ? MGI18n.t(talk[i % talk.length]) : talk[i % talk.length], 'correct'); s.react(id, 'correct'); }, 1700);
+    }
+    setTimeout(round, 800); setInterval(round, 5200);
+    var t0 = performance.now(), px = 0;
+    host.addEventListener('pointermove', function (e) { var r = host.getBoundingClientRect(); px = ((e.clientX - r.left) / r.width - 0.5) * 0.5; });
+    (function drift() {
+      if (!document.hidden) s.setViewYaw(Math.sin((performance.now() - t0) / 6000) * 0.22 + px);
+      requestAnimationFrame(drift);
+    })();
+  })();
+</script>
+<script>
+(function () {
+  var el = document.getElementById('fact-of-day'); if (!el) return;
+  fetch(document.documentElement.lang === 'tr' ? 'facts.tr.json' : 'facts.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (a) {
+    if (!a.length) return; var d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+    var lg = document.documentElement.lang;
+    el.textContent = '';
+    var b = document.createElement('b'); b.textContent = lg === 'en' ? 'Fact of the day (German): ' : lg === 'tr' ? 'Günün bilgisi: ' : 'Fakt des Tages: ';   // TR: nur mit facts.tr.json (sonst bleibt der Kasten verborgen, kein deutscher Text)
+    el.appendChild(b); el.appendChild(document.createTextNode(a[day % a.length])); el.hidden = false;
+  }).catch(function () {});
+})();
+</script>
+<script>
+// Titel: ein Wort bricht nie mitten im Wort; passt es nicht, wird die Schrift verkleinert
+(function () {
+  var h = document.querySelector('.hero h1'); if (!h) return;
+  if (document.documentElement.lang === 'tr') h.innerHTML = '<span class="accent mg-brand" lang="en" translate="no">Minecraft</span>' + String.fromCharCode(39, 305) + ' ne kadar iyi biliyorsun?';   // Wortstellung und Endung im Tuerkischen
+  function fit() {
+    h.style.fontSize = ''; var fs = parseFloat(getComputedStyle(h).fontSize), n = 0;
+    while (h.scrollWidth > h.clientWidth + 1 && fs > 14 && n++ < 24) { fs *= 0.94; h.style.fontSize = fs + 'px'; }
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit); window.addEventListener('mg-i18n-ready', function () { setTimeout(fit, 50); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 600); setTimeout(fit, 1500);
+})();
+</script>
+</body>
+</html>

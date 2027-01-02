@@ -8,7 +8,7 @@
   var ONE = { tf: 1, hardcore: 1 };
 
   var COACH = {
-    endless: 'Tippe die Antwort ein. Bei einem Fehler hast du noch weitere Versuche.',
+    endless: 'Beantworte die Frage. Bei einem Fehler hast du noch weitere Versuche.',
     blitz: 'Du hast 60 Sekunden: so viele richtige Antworten wie möglich.',
     daily: 'Fünf Fragen, für alle gleich. Jeden Tag eine neue Runde.',
     competition: 'Ranked: 10 Fragen, kein Tipp. Schnell antworten bringt Bonuspunkte.',
@@ -19,7 +19,7 @@
   };
 
   function rules() {
-    if (/multiplayer/.test(location.pathname)) return [
+    if (/multiplayer|\/room$/.test(location.pathname)) return [
       ['Timer', 'Nach der Glocke haben alle 10 Sekunden Zeit zum Antworten.'],
       ['Versuche', 'Jeder gibt pro Frage genau eine Antwort ab.'],
       ['Joker', 'Das Totem rettet dich einmal, wenn du nicht antwortest, und gibt manchmal einen Hinweis.'],

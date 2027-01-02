@@ -282,12 +282,12 @@ function showResult(won, ptsThisQuestion, speedBonus) {
   if (won) {
     const boostLabel = '';
     const _spd = (speedBonus && speedBonus > 0 && gameMode === 'competition') ? ' <span style="font-size:.75rem;color:var(--yellow)">+' + speedBonus + ' Speed</span>' : '';
-    ptsEl.innerHTML = '+' + Math.max(0, pts).toLocaleString() + ' Pkt.' + boostLabel + _spd;
+    ptsEl.innerHTML = '+' + numFmt(Math.max(0, pts)) + ' Pkt.' + boostLabel + _spd;
     { const _pw = document.createElement('span'); _pw.className = 'pts-why'; _pw.textContent = ' ' + ((window.MGI18n && MGI18n.t) ? MGI18n.t(gameMode === 'competition' ? '(Basis + Tempo + Serie)' : '(nach Schwierigkeit und Versuchen)') : ''); ptsEl.appendChild(_pw); }
     ptsEl.className = 'pts-earned';ptsEl.style.color='var(--green)';
   } else {
     ptsEl.textContent = pts + ' Pkt. diese Frage';
-    ptsEl.className = 'pts-earned';ptsEl.style.color='var(--muted)';
+    ptsEl.className = 'pts-earned';ptsEl.style.color=pts < 0 ? 'var(--red)' : 'var(--muted)';
   }
 
   let answerStr;
@@ -426,7 +426,7 @@ function showPracticeEnd() {
   document.getElementById('pr-play').addEventListener('click', keepPlaying);
   document.getElementById('pr-again').addEventListener('click', startPractice);
   document.getElementById('pr-rounds').addEventListener('click', () => MGRounds.open());
-  document.getElementById('pr-menu').addEventListener('click', () => location.reload());
+  document.getElementById('pr-menu').addEventListener('click', toMenu);
   syncPracticeBtns();
   document.getElementById('pr-play').focus();
 }
@@ -1124,7 +1124,7 @@ async function loadLeaderboard(filter) {
       return '<div class="lb-row' + (isMe ? ' me' : '') + '"><span class="lb-rank">#' + (i + 1) + '</span>' +
         rankIngots(ri, 18) + '<span class="lb-name">' + escHtml(e.name) + (isMe ? ' (Du)' : '') + '</span>' +
         '<span class="lb-meta">' + escHtml(meta) + '</span>' +
-        '<span class="lb-score">' + ri.mmr.toLocaleString() + ' MMR</span></div>';
+        '<span class="lb-score">' + numFmt(ri.mmr) + ' MMR</span></div>';
     }).join('');
   }
 
@@ -1132,7 +1132,7 @@ async function loadLeaderboard(filter) {
   const mineHtml = '<div class="lb-row me"><span class="lb-rank">Du</span>' +
     rankIngots(mine, 18) + '<span class="lb-name">Du</span>' +
     '<span class="lb-meta">' + (mine.next ? Math.round(mine.progress * 100) + '% bis ' + escHtml(mine.nextName) : 'Höchster Rang') + '</span>' +
-    '<span class="lb-score">' + mine.mmr.toLocaleString() + ' MMR</span></div>' +
+    '<span class="lb-score">' + numFmt(mine.mmr) + ' MMR</span></div>' +
     ((filter === 'today' && (rankedEnsure().lastPlayedDay || '') !== MGRanked.dayKey()) ? '<div class="lb-empty">Heute noch kein Ranked-Spiel.</div>' : '');
   list.innerHTML = (note ? '<div class="lb-empty" role="status">' + escHtml(note) + '</div>' : '') +
     mineHtml + globalHtml +
@@ -1169,10 +1169,10 @@ function renderJokerTokens() {
 function addPoints(delta) {
   sessionPoints = Math.max(0, sessionPoints + delta);
   questionPoints += delta;
-  document.getElementById('sess-points').textContent = sessionPoints.toLocaleString();
+  document.getElementById('sess-points').textContent = numFmt(sessionPoints);
   if (gameMode === 'competition') {
     compScore = Math.max(0, compScore + delta);
-    document.getElementById('comp-pts').textContent = compScore.toLocaleString();
+    document.getElementById('comp-pts').textContent = numFmt(compScore);
   }
 }
 
@@ -1295,7 +1295,7 @@ function showBlitzEnd() {
   stopBlitzTimer();
   document.getElementById('game-wrapper').style.display = 'none';
   const pct = blitzAnswered > 0 ? Math.round(blitzCorrect / blitzAnswered * 100) : 0;
-  document.getElementById('blitz-score').textContent   = blitzScore.toLocaleString();
+  document.getElementById('blitz-score').textContent   = numFmt(blitzScore);
   document.getElementById('blitz-correct').textContent = blitzCorrect;
   document.getElementById('blitz-answered').textContent = blitzAnswered;
   document.getElementById('blitz-pct').textContent     = pct + '%';
@@ -1327,6 +1327,7 @@ function getDailyKey() {
   return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 }
 
+function numFmt(n) { return Number(n || 0).toLocaleString({ en: 'en-US', tr: 'tr-TR' }[window.MGI18n && MGI18n.lang] || 'de-DE'); }   // Zahlen in der Seitensprache
 function getDailyData() {
   try { return JSON.parse(localStorage.getItem('mg_daily_' + getDailyKey()) || 'null'); } catch(e) { return null; }
 }
@@ -1360,7 +1361,7 @@ function buildDailyCalendar() {
   if (!cal) return;
   cal.innerHTML = '';
   const now = new Date();
-  const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const DAYS = [5, 6, 7, 8, 9, 10, 11].map(n => new Date(2026, 0, n).toLocaleDateString(document.documentElement.lang || 'en', { weekday: 'short' }));   // Montag bis Sonntag in der Seitensprache
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now); d.setDate(d.getDate() - i);
     const key = `mg_daily_${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
@@ -1432,9 +1433,10 @@ function showChallengeEnd() {
   document.getElementById('ch-rounds').addEventListener('click', () => MGRounds.open());
   document.getElementById('ch-practice').addEventListener('click', startPractice);
   syncPracticeBtns();
-  document.getElementById('ch-menu').addEventListener('click', () => { location.href = location.pathname; });
+  document.getElementById('ch-menu').addEventListener('click', toMenu);
   (navigator.share ? sh : document.getElementById('ch-copy')).focus();
 }
+function toMenu() { if (window.MCGame && document.documentElement.classList.contains('mcg')) MCGame.home('#sp'); else location.href = location.pathname; }   // zurueck zur Modusauswahl
 // Challenge-Link beim Laden: ?c=<seed> startet nach Anmeldung/Gast direkt die Herausforderung
 (function () {
   const m = /[?&]c=([^&#]+)/.exec(location.search); if (!m) return;
@@ -1446,16 +1448,26 @@ function showChallengeEnd() {
     else if (tries > 80) clearInterval(iv);
   }, 400);
 })();
+// Start von der Titelseite: Themen (Endlos) und Crafting-Variante wurden dort schon gewaehlt
+function startFromTitle(mode) {
+  let it = null; try { it = JSON.parse(sessionStorage.getItem('mg_mcui_solo') || 'null'); } catch (e) {}
+  if (!document.documentElement.classList.contains('mcg')) return selectMode(mode);
+  if (mode === 'endless') {
+    soloSelectedCats = new Set(it && it.mode === 'endless' && Array.isArray(it.cats) ? it.cats.filter(c => SOLO_ALL_CATEGORIES.includes(c)) : []);
+    document.getElementById('mode-screen').classList.add('hidden'); pendingMode = 'endless'; actualStartMode('endless'); return;
+  }
+  selectMode(mode, true);
+}
 // App-Verknuepfung: ?mode=daily (Tagesaufgabe) oder ?mode=riddle (Raetsel des Tages) nach Anmeldung/Gast
 (function () {
-  const m = /[?&]mode=(daily|riddle)(?:&|#|$)/.exec(location.search); if (!m) return;
+  const m = /[?&]mode=(daily|riddle|endless|blitz|crafting|hl|tf|hardcore|competition|challenge)(?:&|#|$)/.exec(location.search); if (!m) return;
   let tries = 0;
   const iv = setInterval(() => {
     tries++;
     const auth = document.getElementById('auth-modal'), ms = document.getElementById('mode-screen');
-    if ((!auth || auth.classList.contains('hidden')) && ms && !ms.classList.contains('hidden') && (m[1] === 'riddle' || allQuestions.length)) { clearInterval(iv); if (m[1] === 'riddle') { if (window.MGRiddle) MGRiddle.open(); } else selectMode('daily'); }
-    else if (tries > 80) clearInterval(iv);
-  }, 400);
+    if ((!auth || auth.classList.contains('hidden')) && ms && !ms.classList.contains('hidden') && (m[1] === 'riddle' || allQuestions.length)) { clearInterval(iv); if (m[1] === 'riddle') { if (window.MGRiddle) MGRiddle.open(); } else if (m[1] === 'hl') { if (window.MGHL) MGHL.open(); } else if (m[1] === 'challenge') playChallenge(); else startFromTitle(m[1]); }
+    else if (tries > 640) clearInterval(iv);
+  }, 50);
 })();
 function hcBest() { try { return parseInt(localStorage.getItem('mg_hc_best'), 10) || 0; } catch (e) { return 0; } }
 function updateHcBar() {
@@ -1481,7 +1493,7 @@ function showHardcoreEnd() {
     '<div class="hc-end-btns"><button type="button" class="btn" id="hc-share">Ergebnis teilen</button><button type="button" class="btn mg-practice-btn" id="hc-practice">Nur meine Fehler nochmal</button><button type="button" class="btn" id="hc-rounds">Rundenübersicht</button><button type="button" class="btn btn-primary" id="hc-again">Nochmal</button><button type="button" class="btn" id="hc-menu">Zum Menü</button></div></div>';
   document.body.appendChild(d);
   document.getElementById('hc-again').addEventListener('click', () => { d.remove(); document.getElementById('result-panel').classList.remove('show'); actualStartMode('hardcore'); });
-  document.getElementById('hc-menu').addEventListener('click', () => location.reload());
+  document.getElementById('hc-menu').addEventListener('click', toMenu);
   document.getElementById('hc-rounds').addEventListener('click', () => MGRounds.open());
   document.getElementById('hc-share').addEventListener('click', () => MGShare.result('Hardcore', [MGI18n.t('Serie') + ': ' + sm.streak]));
   document.getElementById('hc-practice').addEventListener('click', startPractice);
@@ -1538,7 +1550,7 @@ function lcgShuffle(arr, seed) {
 
 function updateCompBar() {
   document.getElementById('comp-q-num').textContent = compIndex;
-  document.getElementById('comp-pts').textContent   = compScore.toLocaleString();
+  document.getElementById('comp-pts').textContent   = numFmt(compScore);
 }
 
 function startCompSpeedTimer() {
@@ -1910,7 +1922,7 @@ function showCompEnd(score, correct, total) {
   compStreak = 0; updateStreakBadge();
 
   const pct = Math.round(correct / total * 100);
-  document.getElementById('ce-score').textContent   = score.toLocaleString();
+  document.getElementById('ce-score').textContent   = numFmt(score);
   document.getElementById('ce-correct').textContent = correct;
   document.getElementById('ce-total').textContent   = total;
   document.getElementById('ce-pct').textContent     = pct + '%';
@@ -1924,7 +1936,7 @@ function showCompEnd(score, correct, total) {
 
   // Speed bonus
   const spEl = document.getElementById('ce-speed-bonus');
-  if (spEl) spEl.textContent = compSpeedBonus > 0 ? 'Speed-Bonus gesamt: +' + compSpeedBonus.toLocaleString() + ' Pkt.' : '';
+  if (spEl) spEl.textContent = compSpeedBonus > 0 ? 'Speed-Bonus gesamt: +' + numFmt(compSpeedBonus) + ' Pkt.' : '';
 
   // Rekord nur gegenueber der bisherigen Bestmarke dieses Geraets
   const prevBest = parseInt(localStorage.getItem('mg_ranked_best'), 10) || 0;

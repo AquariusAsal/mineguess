@@ -72,7 +72,7 @@
       if (best) out.push({ it: it, s: best - Math.min(20, it.fd.length / 4) });
     });
     out.sort(function (a, b) { return b.s - a.s; });
-    return out.slice(0, 40).map(function (x) { return x.it; });
+    return out.slice(0, 120).map(function (x) { return x.it; });
   }
 
   function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
@@ -95,7 +95,8 @@
     host.className = (host.className.replace(/\bcraft-host\b/, '') + ' craft-host').trim();
     host.innerHTML =
       '<div class="craft-wrap cb-wrap">' +
-        (count ? '<div class="cb-target"><span class="cb-target-lbl">Menge</span> <b id="cb-target-name">' + count + 'x</b></div>' : '') +
+        '<div class="cb-win">' +
+        '<div class="cb-cap">Werkbank</div>' +
         '<div class="craft-panel cb-panel">' +
           '<div class="craft-grid cb-grid" role="grid" aria-label="Crafting-Raster zum Bauen, 3 mal 3. Pfeiltasten wechseln den Slot, Enter legt das Item aus der Hand, Entfernen löscht.">' +
             [0, 1, 2].map(function (r) {
@@ -108,25 +109,25 @@
           '<div class="craft-out"><div class="craft-slot out full" id="cb-out" role="img" aria-label="Ergebnis: ' + esc((count ? count + ' mal ' : '') + ((global.MGQ && MGQ.ans(q)) || q.answer || '')) + '">' +
             (global.MGIcon && MGIcon.forLabel && !MGIcon.__ok ? '' : imgP(resPath(), 'craft-big', 64, q.answer)) + (count ? '<span class="craft-count">' + count + '</span>' : '') + '</div></div>' +
         '</div>' +
-        '<div class="cb-hand" aria-live="polite"></div>' +
-        '<div class="cb-recent" aria-label="Häufige und zuletzt benutzte Zutaten"></div>' +
         '<div class="cb-search"><div class="cb-search-in">' +
-          '<div class="cb-results" id="cb-results" role="listbox" aria-label="Suchergebnisse" hidden></div>' +
-          '<label class="cb-lbl" for="cb-q">Zutat suchen</label>' +
-          '<input id="cb-q" class="cb-q" type="search" role="combobox" aria-expanded="false" aria-controls="cb-results" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="z. B. Eichenholzbretter (Taste /)">' +
+          '<div class="cb-invh"><label class="cb-cap" for="cb-q">Zutaten</label>' +
+          '<input id="cb-q" class="cb-q" type="search" role="combobox" aria-label="Zutat suchen" aria-expanded="true" aria-controls="cb-results" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Suchen…"></div>' +
+          '<div class="cb-inv" id="cb-results" role="listbox" aria-label="Zutaten"></div>' +
         '</div></div>' +
+        '</div>' +
+        '<div class="cb-hand" aria-live="polite"></div>' +
+        '<div class="cb-status" role="status" aria-live="polite"></div>' +
         '<div class="cb-actions">' +
           '<button type="button" class="btn btn-primary" id="cb-check">Prüfen</button>' +
           '<button type="button" class="btn" id="cb-clear">Leeren</button>' +
+          '<button type="button" class="btn cb-eraser" id="cb-eraser" aria-pressed="false">Radiergummi</button>' +
           '<button type="button" class="btn" id="cb-hint">Tipp</button>' +
-          '<button type="button" class="chip cb-eraser" id="cb-eraser" aria-pressed="false">Radiergummi</button>' +
         '</div>' +
-        '<div class="cb-status" role="status" aria-live="polite"></div>' +
       '</div>';
 
     var $ = function (s) { return host.querySelector(s); };
     var gridEl = $('.cb-grid'), slots = [].slice.call(host.querySelectorAll('.cb-slot'));
-    var handEl = $('.cb-hand'), qEl = $('#cb-q'), resEl = $('#cb-results'), recEl = $('.cb-recent'), statusEl = $('.cb-status');
+    var handEl = $('.cb-hand'), qEl = $('#cb-q'), resEl = $('#cb-results'), statusEl = $('.cb-status');
     var searchBox = $('.cb-search'), searchIn = $('.cb-search-in'), wrapEl = $('.cb-wrap');
     var checkBtn = $('#cb-check'), eraserBtn = $('#cb-eraser');
     function slotAt(r, c) { return slots[r * 3 + c]; }
@@ -144,7 +145,7 @@
       el.classList.toggle('mk-bad', m === 'bad');
       el.innerHTML = k ? img(k, 'craft-ico', 48) : '';
       el.setAttribute('aria-label', describe(r, c));
-      el.title = k ? nameOf(k) : 'leer';
+      
     }
     function paintAll() { for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) paintSlot(r, c); updateCheck(); }
     function filled() { var n = 0; grid.forEach(function (row) { row.forEach(function (k) { if (k) n++; }); }); return n; }
@@ -155,18 +156,40 @@
       setTimeout(function () { el.classList.remove('cb-pop'); }, 220);
     }
     function renderHand() {
-      if (eraser) handEl.innerHTML = '<span class="cb-hand-chip">Radiergummi aktiv: Slots antippen oder überstreichen</span>';
-      else if (cursor) handEl.innerHTML = '<span class="cb-hand-chip">In der Hand: ' + img(cursor, 'cb-mini', 24) + '<b>' + esc(nameOf(cursor)) + '</b><button type="button" class="mg-close cb-drop" aria-label="Item aus der Hand legen"></button></span>';
-      else handEl.innerHTML = '<span class="cb-hand-hint">Tippe eine Zutat an, dann die Felder im Raster (oder streiche darüber). Mit dem Radiergummi entfernst du sie wieder.</span>';
-      var d = handEl.querySelector('.cb-drop'); if (d) d.onclick = function () { setCursor(null); };
+      handEl.innerHTML = eraser ? '<span>Radiergummi aktiv: Slots antippen oder überstreichen</span>'
+        : cursor ? '<span class="cb-held">' + img(cursor, 'cb-mini', 24) + '<b>' + esc(nameOf(cursor)) + '</b></span>'
+        : '<span>Wähle eine Zutat und lege sie ins Raster.</span>';
+      carry();
     }
-    function renderRecent() {
-      recEl.innerHTML = recent.map(function (k) {
-        return '<button type="button" class="cb-rc' + (k === cursor ? ' on' : '') + '" data-k="' + esc(k) + '" aria-label="' + esc(nameOf(k)) + '" aria-pressed="' + (k === cursor) + '" title="' + esc(nameOf(k)) + '">' + img(k, 'cb-mini', 28) + '</button>';
-      }).join('');
+    // Markierung im Inventar (Anzeige der Auswahl, ohne neu zu zeichnen)
+    function renderRecent() { [].forEach.call(resEl.querySelectorAll('.cb-opt'), function (b) { var on = b.getAttribute('data-k') === cursor; b.classList.toggle('held', on); b.setAttribute('aria-pressed', String(on)); }); }
+    // Item am Mauszeiger tragen, wie im Spiel
+    var carryEl = null, mx = -99, my = -99, overWin = false;
+    function carry() {
+      if (!cursor || done || mx < 0) { if (carryEl) { carryEl.remove(); carryEl = null; } return; }
+      if (!carryEl) { carryEl = document.createElement('div'); carryEl.className = 'cb-carry'; carryEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(carryEl); }
+      if (carryEl.dataset.k !== cursor) { carryEl.dataset.k = cursor; carryEl.innerHTML = img(cursor, 'craft-ico', 48); }
+      carryEl.style.visibility = overWin ? '' : 'hidden';   // ueber Knoepfen nichts verdecken
+      carryEl.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0) translate(-50%,-50%)';
     }
-    recEl.addEventListener('click', function (e) { var b = e.target.closest('.cb-rc'); if (b) setCursor(b.getAttribute('data-k')); });
-    var H = global.MGHand || null;
+    // Namensfeld am Zeiger (Tooltip wie im Spiel)
+    var tipEl = null;
+    function tip(k) {
+      if (!k || mx < 0) { if (tipEl) { tipEl.remove(); tipEl = null; } return; }
+      if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'cb-tip'; tipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(tipEl); }
+      if (tipEl.dataset.k !== k) { tipEl.dataset.k = k; tipEl.textContent = nameOf(k); }
+      var w = tipEl.offsetWidth, x = mx + 18; if (x + w > global.innerWidth - 6) x = Math.max(6, mx - w - 14);
+      tipEl.style.transform = 'translate3d(' + x + 'px,' + Math.max(6, my - 34) + 'px,0)';
+    }
+    function onMouse(e) {
+      if (e.pointerType !== 'mouse') { mx = my = -99; carry(); tip(null); return; }
+      mx = e.clientX; my = e.clientY; overWin = !!(e.target.closest && e.target.closest('.cb-win')); carry();
+      var t = e.target.closest ? e.target.closest('.cb-opt, .cb-slot, #cb-out') : null, k = null;
+      if (t && host.contains(t)) k = t.id === 'cb-out' ? (byKey[resKey] ? resKey : null) : t.getAttribute('data-k') || (t.dataset.r ? grid[+t.dataset.r][+t.dataset.c] : null);
+      tip(cursor && !(t && t.classList.contains('cb-opt')) ? null : k);
+    }
+    document.addEventListener('pointermove', onMouse);
+    var H = document.documentElement.classList.contains('mcskin') ? null : (global.MGHand || null);   // Minecraft-Oberflaeche: Item haengt am Mauszeiger statt an der Hand
     function setCursor(k) {
       cursor = k || null;
       if (H) H.hold(cursor ? BASE + iconOf(cursor) + '.png' : null);
@@ -196,44 +219,51 @@
     }
 
     // ── Suche ──
-    var results = [], activeOpt = -1;
+    var results = [], activeOpt = -1, shownN = 0, PAGE = 54;
+    function optHtml(it, i) {
+      var n = dispName(it);
+      return '<button type="button" role="option" class="cb-opt cb-rc cb-inv-it' + (it.key === cursor ? ' held' : '') + '" id="cb-o' + i + '" tabindex="-1" data-k="' + esc(it.key) + '" aria-label="' + esc(n) + '" aria-selected="false">' + img(it.key, 'cb-mini', 32) + '</button>';
+    }
+    function more(n) { var part = results.slice(shownN, n); if (!part.length) return; resEl.insertAdjacentHTML('beforeend', part.map(function (it, i) { return optHtml(it, shownN + i); }).join('')); shownN += part.length; }
     function openResults(list) {
-      results = list; activeOpt = list.length ? 0 : -1;
-      resEl.hidden = !list.length && !qEl.value.trim();
-      resEl.innerHTML = list.map(function (it, i) {
-        return '<button type="button" role="option" class="cb-opt' + (i === 0 ? ' on' : '') + '" id="cb-o' + i + '" data-k="' + esc(it.key) + '" aria-selected="' + (i === 0) + '">' + img(it.key, 'cb-mini', 28) + '<span>' + esc(dispName(it)) + (lang() !== 'en' && it.en && it.en !== dispName(it) ? ' <small class="cb-en" translate="no">· ' + esc(it.en) + '</small>' : '') + '</span></button>';
-      }).join('') || (qEl.value.trim() ? '<div class="cb-none">Keine Zutat gefunden</div>' : '');
-      resEl.hidden = !resEl.innerHTML;
-      qEl.setAttribute('aria-expanded', String(!resEl.hidden));
-      if (activeOpt >= 0) qEl.setAttribute('aria-activedescendant', 'cb-o0'); else qEl.removeAttribute('aria-activedescendant');
+      results = list; shownN = 0; resEl.innerHTML = ''; resEl.scrollTop = 0; more(PAGE);
+      if (!list.length) resEl.innerHTML = '<div class="cb-none">Keine Zutat gefunden</div>';
+      activeOpt = -1; qEl.removeAttribute('aria-activedescendant'); if (qEl.value.trim() && list.length) mark(0);
     }
-    function closeResults() { resEl.hidden = true; qEl.setAttribute('aria-expanded', 'false'); qEl.removeAttribute('aria-activedescendant'); }
-    function moveOpt(d) {
-      if (!results.length) return;
-      activeOpt = (activeOpt + d + results.length) % results.length;
-      [].forEach.call(resEl.querySelectorAll('.cb-opt'), function (b, i) { b.classList.toggle('on', i === activeOpt); b.setAttribute('aria-selected', String(i === activeOpt)); });
-      var o = resEl.querySelector('#cb-o' + activeOpt); if (o) { qEl.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); }
+    resEl.addEventListener('scroll', function () { if (resEl.scrollTop + resEl.clientHeight > resEl.scrollHeight - 120) more(shownN + PAGE); });
+    function mark(i) {
+      var old = resEl.querySelector('.cb-opt.on'); if (old) { old.classList.remove('on'); old.setAttribute('aria-selected', 'false'); }
+      activeOpt = i; if (i >= shownN) more(i + PAGE);
+      var o = resEl.querySelector('#cb-o' + i); if (!o) return;
+      o.classList.add('on'); o.setAttribute('aria-selected', 'true'); qEl.setAttribute('aria-activedescendant', o.id);
+      var t = o.offsetTop - resEl.offsetTop; if (t < resEl.scrollTop) resEl.scrollTop = t; else if (t + o.offsetHeight > resEl.scrollTop + resEl.clientHeight) resEl.scrollTop = t + o.offsetHeight - resEl.clientHeight;
     }
+    function closeResults() { var o = resEl.querySelector('.cb-opt.on'); if (o) o.classList.remove('on'); activeOpt = -1; }
+    function moveOpt(d) { if (results.length) mark(Math.max(0, Math.min(results.length - 1, activeOpt + d))); }
+    function perRow() { var o = resEl.querySelector('.cb-opt'); return o ? Math.max(1, Math.floor(resEl.clientWidth / o.offsetWidth)) : 9; }
+    // Ohne Suchtext: zuletzt benutzte und haeufige Zutaten zuerst, danach alle nach Namen
+    function allItems() {
+      var first = recent.map(function (k) { return byKey[k] || { key: k, de: nameOf(k), fd: '' }; });
+      if (demo || !catalog) return first;
+      return first.concat(catalog.filter(function (it) { return recent.indexOf(it.key) < 0; }).sort(function (a, b) { return dispName(a) < dispName(b) ? -1 : 1; }));
+    }
+    function refresh() { openResults(qEl.value.trim() ? search(qEl.value) : allItems()); }
     function choose(key) {
-      setCursor(key); qEl.value = ''; closeResults();
+      var had = !!qEl.value.trim(); setCursor(key); if (had) { qEl.value = ''; refresh(); }
       setStatus(nameOf(key) + ' ' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('ausgewählt') : 'ausgewählt'));
       if (isTouch()) qEl.blur();   // Tastatur schliessen, damit das Raster frei ist
     }
     function isTouch() { return global.matchMedia && matchMedia('(pointer: coarse)').matches; }
-    qEl.addEventListener('input', function () {
-      var t = qEl.value.trim();
-      if (!t) { openResults(recent.map(function (k) { return byKey[k] || { key: k, de: nameOf(k) }; })); return; }
-      loadCatalog(function () { openResults(search(t)); });
-    });
-    qEl.addEventListener('focus', function () { loadCatalog(function () { if (!qEl.value.trim()) openResults(recent.map(function (k) { return byKey[k] || { key: k, de: nameOf(k) }; })); else openResults(search(qEl.value)); }); });
+    qEl.addEventListener('input', function () { loadCatalog(refresh); });
     qEl.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); moveOpt(1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); moveOpt(-1); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveOpt(activeOpt < 0 ? 1 : perRow()); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveOpt(-perRow()); }
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && activeOpt >= 0 && qEl.selectionStart === qEl.value.length) { e.preventDefault(); moveOpt(e.key === 'ArrowRight' ? 1 : -1); }
       else if (e.key === 'Enter') { e.preventDefault(); if (activeOpt >= 0 && results[activeOpt]) choose(results[activeOpt].key); }
-      else if (e.key === 'Escape') { e.stopPropagation(); if (qEl.value) { qEl.value = ''; } closeResults(); qEl.blur(); }
+      else if (e.key === 'Escape') { e.stopPropagation(); if (qEl.value) { qEl.value = ''; refresh(); } closeResults(); qEl.blur(); }
     });
     resEl.addEventListener('pointerdown', function (e) { e.preventDefault(); });   // Fokus bleibt im Feld, kein Tastatur-Flackern
-    resEl.addEventListener('click', function (e) { var b = e.target.closest('.cb-opt'); if (b) choose(b.getAttribute('data-k')); });
+    resEl.addEventListener('click', function (e) { var b = e.target.closest('.cb-opt'); if (!b || done || busy) return; var k = b.getAttribute('data-k'); if (k === cursor && !qEl.value.trim()) setCursor(null); else choose(k); });   // nach einer Suche bleibt die Zutat immer in der Hand
     function onDocDown(e) { if (!searchBox.contains(e.target)) closeResults(); }
     document.addEventListener('pointerdown', onDocDown, true);
 
@@ -249,7 +279,6 @@
         if (on) { var p = $('.cb-panel'); try { p.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) {} global.scrollBy(0, -8); }
       }
       searchIn.style.transform = on ? 'translateY(' + (-kb) + 'px)' : '';
-      resEl.style.maxHeight = on ? Math.max(90, Math.round(vv.height * 0.3)) + 'px' : '';
     }
     if (vv) { vv.addEventListener('resize', syncKb); vv.addEventListener('scroll', syncKb); }
     qEl.addEventListener('focus', function () { setTimeout(syncKb, 250); });
@@ -275,7 +304,7 @@
       return out;
     }
     function ensureGhost(touch) {
-      if (H) return;   // die Skin-Hand traegt das Item, keine zweite Vorschau
+      if (H || (!touch && P.mode === 'paint')) return;   // die Skin-Hand traegt das Item, keine zweite Vorschau
       if (!ghost) { ghost = document.createElement('div'); ghost.className = 'cb-ghost'; document.body.appendChild(ghost); }
       var k = P.mode === 'move' ? P.moveKey : cursor;
       ghost.innerHTML = P.mode === 'erase' ? '<span class="cb-ghost-x">&times;</span>' : (k ? img(k, 'craft-ico', 40) : '');
@@ -367,7 +396,7 @@
       var i = recent.indexOf(cursor), n = recent.length;
       var next = recent[(i + (e.deltaY > 0 ? 1 : -1) + n) % n]; recent = recent.slice(); setCursorNoReorder(next);
     }, { passive: false });
-    function setCursorNoReorder(k) { cursor = k; eraser = false; eraserBtn.setAttribute('aria-pressed', 'false'); eraserBtn.classList.remove('on'); renderHand(); renderRecent(); }
+    function setCursorNoReorder(k) { cursor = k;  eraser = false; eraserBtn.setAttribute('aria-pressed', 'false'); eraserBtn.classList.remove('on'); renderHand(); renderRecent(); }
 
     // ── Tastatur ──
     function setActive(r, c, focus) {
@@ -404,10 +433,10 @@
     $('#cb-hint').onclick = function () { if (!done && !busy && opts.onHint) opts.onHint(); };
 
     if (demo) $('#cb-hint').hidden = true;
-    paintAll(); renderHand(); if (catalog) renderRecent();
+    paintAll(); renderHand(); if (catalog) refresh();
     if (global.MGIcon && MGIcon.ready) MGIcon.ready.then(function () { MGIcon.__ok = true; fillOut(); });
     function fillOut() { var n = $('#cb-out'); if (n) n.innerHTML = imgP(resPath(), 'craft-big', 64, q.answer) + (count ? '<span class="craft-count">' + count + '</span>' : ''); }
-    loadCatalog(function () { paintAll(); renderHand(); renderRecent(); if (!global.MGIcon || MGIcon.__ok) fillOut(); });
+    loadCatalog(function () { paintAll(); renderHand(); refresh(); if (!global.MGIcon || MGIcon.__ok) fillOut(); });
 
     // ── Controller ──
     var ctl = {
@@ -427,7 +456,7 @@
         return true;
       },
       finish: function (won, qq) {
-        done = true; busy = false; updateCheck(); closeResults(); dropGhost();
+        done = true; busy = false; cursor = null; updateCheck(); closeResults(); dropGhost(); renderHand(); tip(null); wrapEl.classList.add('cb-done');
         if (H) H.reveal($('#cb-out'));
         [].forEach.call(host.querySelectorAll('button, input'), function (b) { b.disabled = true; });
         var sol = (qq || q).solution;
@@ -443,6 +472,7 @@
       destroy: function () {
         document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDocDown, true);
         if (vv) { vv.removeEventListener('resize', syncKb); vv.removeEventListener('scroll', syncKb); }
+        document.removeEventListener('pointermove', onMouse); if (carryEl) carryEl.remove(); if (tipEl) tipEl.remove();
         dropGhost(); host.innerHTML = ''; host.classList.remove('craft-host');
       }
     };

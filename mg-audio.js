@@ -9,12 +9,20 @@
     rankup:  { src: 'sounds/rare-achievement.mp3', vol: 0.6 },
     bell:    { src: 'sounds/bell.mp3', vol: 0.8 },
     click:   { src: 'sounds/button_click.mp3', vol: 0.45 },
+    bee:     { src: 'sounds/mob-bee.mp3', vol: 0.5 },   // Blumenwiese der Startseite: nur beim Anklicken
+    chicken: { src: 'sounds/mob-chicken.mp3', vol: 0.5 },
+    dog:     { src: 'sounds/mob-dog.mp3', vol: 0.45 },
+    villager: { src: 'sounds/mob-villager.mp3', vol: 0.5 },
+    villagerYes: { src: 'sounds/mob-villager-yes.mp3', vol: 0.5 },
+    rabbit:  { src: 'sounds/mob-rabbit.mp3', vol: 0.7 },
+    thunder: { src: 'sounds/thunder.mp3', vol: 0.6 },
+    leaves:  { src: 'sounds/mob-leaves.mp3', vol: 0.5 },
     lang:    { src: 'sounds/language_change.mp3', vol: 0.6 },
     place:   { src: 'sounds/craftung_place.mp3', vol: 0.55 },
     count:   { src: 'sounds/New%20countdown...3times.mp3', vol: 0.6 }   // Dateiname vom Auftraggeber
   };
   // Gruppen fuer getrennte Lautstaerken (zusaetzlich zum Gesamtregler 'mg_volume')
-  var GROUP = { correct: 'answers', wrong: 'answers', joker: 'answers', rankup: 'answers', bell: 'signals', count: 'signals', click: 'ui', lang: 'ui', place: 'ui' };
+  var GROUP = { correct: 'answers', wrong: 'answers', joker: 'answers', rankup: 'answers', bell: 'signals', count: 'signals', click: 'ui', lang: 'ui', place: 'ui', bee: 'signals', chicken: 'signals', dog: 'signals', villager: 'signals', villagerYes: 'signals', leaves: 'signals', thunder: 'signals', rabbit: 'signals' };
   var ctx = null, started = false, buffers = {}, current = {}, playing = {};
   function volKey(group) { return group ? 'mg_vol_' + group : 'mg_volume'; }
   function getVolume(group) { try { var v = parseFloat(localStorage.getItem(volKey(group))); return isFinite(v) ? Math.max(0, Math.min(1, v)) : 1; } catch (e) { return 1; } }
@@ -118,7 +126,7 @@
   });
   // Klick-Ton fuer Menue- und Bedienknoepfe. Antwort- und Spielflaechen bleiben stumm (dort kommen die Spiel-Toene).
   var CLICKABLE = 'button, summary, a.btn, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"]';
-  var SILENT = '#game-wrapper main, #game-screen, #mg-hl, .tu-body, #mg-emote, #craft-host, [data-nosound]';
+  var SILENT = '#game-wrapper main, #game-screen, #mg-hl, .tu-body, #mg-emote, #craft-host, .mcui, [data-nosound]'   /* .mcui: eigener Minecraft-Klickton (mg-mcui.js) */;
   if (global.document) global.document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest ? e.target.closest(CLICKABLE) : null;
     if (!el || el.disabled || el.closest(SILENT)) return;

@@ -48,7 +48,7 @@
       var rows = (r.answers || []).map(function (a) {
         return '<tr><td>' + E(a.name) + '</td><td>' + E(a.noAnswer ? 'keine' : (a.skipped ? 'Totem' : (a.text == null || a.text === '' ? (r.mode === 'build' ? (a.correct ? 'gebaut' : 'nicht gelöst') : '–') : a.text))) + '</td><td>' + (a.correct ? '✓ richtig' : '✕ falsch') + '</td><td>' + (a.delta >= 0 ? '+' : '') + (a.delta || 0) + '</td><td>' + fmtMs(a.ms) + (a.rank ? ' (Platz ' + a.rank + ')' : '') + '</td></tr>';
       }).join('');
-      return '<section class="mp2-round"><h3>' + r.n + '. ' + E(r.mode === 'build' ? 'Baue: ' + aText(r) : qText(r)) + '</h3><p class="mp2-sub">Richtig: <b>' + E(aText(r)) + '</b> · ' + E(modeL[r.mode] || r.mode) + '</p>' +
+      return '<section class="mp2-round"><h3>' + r.n + '. ' + E(r.mode === 'build' ? 'Baue: ' + aText(r) : qText(r)) + '</h3><p class="mp2-sub">Richtig: <b>' + E(aText(r)) + '</b> · ' + E((window.MGI18n && MGI18n.t) ? MGI18n.t(modeL[r.mode] || r.mode) : (modeL[r.mode] || r.mode)) + '</p>' +
         '<div class="mp2-scroll"><table class="mp2-table"><thead><tr><th>Spieler</th><th>Antwort</th><th>Ergebnis</th><th>Punkte</th><th>Zeit</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<button type="button" class="btn btn-ghost mp2-rep" data-n="' + r.n + '">Frage melden</button></section>';
     }).join('') : '<p class="mp2-sub">Noch keine abgeschlossene Runde.</p>';
@@ -66,7 +66,7 @@
     var d = dialog('mp2-hr', 'Host-Report'), b = d.querySelector('.mp2-body');
     if (!r) { b.innerHTML = '<p class="mp2-sub">Noch kein Report. Er erscheint nach dem Spielende.</p>'; openDlg(d); return; }
     var pl = (r.players || []).map(function (p) { return '<tr><td>' + E(p.name) + '</td><td>' + p.answered + '</td><td>' + p.correct + '</td><td>' + p.points + '</td><td>' + fmtMs(p.avgMs) + '</td><td>' + fmtMs(p.fastestMs) + '</td><td>' + (p.noAnswers || 0) + '</td></tr>'; }).join('');
-    var qs = (r.questions || []).map(function (q) { var pc = Math.round((q.hitRate || 0) * 100); return '<tr><td>' + q.n + '</td><td>' + E(q.question) + '</td><td>' + pc + ' %<span class="mp2-bar" role="img" aria-label="' + pc + ' Prozent richtig"><i style="width:' + pc + '%"></i></span></td><td>' + fmtMs(q.avgMs) + '</td><td>' + (q.fastest ? E(q.fastest.name) + ' ' + fmtMs(q.fastest.ms) : '–') + '</td></tr>'; }).join('');
+    var qs = (r.questions || []).map(function (q) { var pc = Math.round((q.hitRate || 0) * 100); return '<tr><td>' + q.n + '</td><td>' + E(qText(q)) + '</td><td>' + pc + ' %<span class="mp2-bar" role="img" aria-label="' + pc + ' Prozent richtig"><i style="width:' + pc + '%"></i></span></td><td>' + fmtMs(q.avgMs) + '</td><td>' + (q.fastest ? E(q.fastest.name) + ' ' + fmtMs(q.fastest.ms) : '–') + '</td></tr>'; }).join('');
     function qn(x) { return x ? 'Frage ' + x.n + ' (' + Math.round((x.hitRate || 0) * 100) + ' %)' : '–'; }
     b.innerHTML = '<p class="mp2-sub">' + (r.rounds || 0) + ' Runden · Trefferquote ' + Math.round(((r.totals && r.totals.avgHitRate) || 0) * 100) + ' % · Ø Antwortzeit ' + fmtMs(r.totals && r.totals.avgMs) + '</p>' +
       '<p class="mp2-sub">Schwerste: ' + qn(r.hardest) + ' · Leichteste: ' + qn(r.easiest) + (r.fastest ? ' · Schnellste Antwort: ' + E(r.fastest.name) + ' ' + fmtMs(r.fastest.ms) + ' (Frage ' + r.fastest.n + ')' : '') + '</p>' +
@@ -89,7 +89,7 @@
     var ts = data.teamScores || S.scores, box = $('mp2-podium');
     if (!box) { box = document.createElement('div'); box.id = 'mp2-podium'; box.className = 'mp2-podium'; var sc = $('gameover-scores'); sc.parentNode.insertBefore(box, sc); }
     if (data.teamScores && data.teamScores.length) {
-      box.innerHTML = '<h3>Team-Podium</h3>' + data.teamScores.map(function (t, i) { return '<div class="mp2-trow' + (t.id === data.winnerTeamId || i === 0 ? ' win' : '') + '"><span class="px">' + (i + 1) + '.</span>' + chip(t) + '<span class="mp2-tpts">' + t.score + ' Pkt.</span></div>'; }).join('');
+      box.innerHTML = '<h3>Team-Podium</h3>' + data.teamScores.map(function (t, i) { return '<div class="mp2-trow' + (t.score > 0 && t.score === data.teamScores[0].score ? ' win' : '') + '"><span class="px">' + (i + 1) + '.</span>' + chip(t) + '<span class="mp2-tpts">' + t.score + ' Pkt.</span></div>'; }).join('');
       box.hidden = false;
     } else box.hidden = true;
   }
@@ -325,7 +325,7 @@
     b.innerHTML = '<div class="mp2-codebox"><span class="mp2-sub">Code für die Klasse</span><b class="mp2-code" aria-label="Klassencode ' + E(CLS.code.split('').join(' ')) + '">' + E(CLS.code) + '</b><button type="button" class="btn" data-a="copy">Kopieren</button></div>' +
       '<p class="mp2-sub">' + CLS.players.length + ' von ' + CLS.max + ' Schülern im Raum' + (run ? ' · Runde ' + CLS.round + (CLS.rounds ? ' von ' + CLS.rounds : '') : (CLS.over ? ' · Spiel beendet' : '')) + '</p>' +
       (run && CLS.q ? '<p class="mp2-q">' + E(CLS.q) + '</p>' : '') +
-      '<ul class="mp2-flist">' + (CLS.players.length ? CLS.players.map(function (p) { return '<li><span>' + E(p.name) + '</span>' + (CLS.phase === 'waiting' || CLS.over ? '<button type="button" class="btn btn-ghost" data-k="' + E(p.id) + '" aria-label="' + E(p.name) + ' entfernen">Entfernen</button>' : '<b>' + E(p.score || 0) + ' Pkt.</b>') + '</li>'; }).join('') : '<li class="mp2-sub">Noch niemand beigetreten. Schüler öffnen diese Seite und wählen „Klassenraum öffnen“.</li>') + '</ul>' +
+      '<ul class="mp2-flist">' + (CLS.players.length ? CLS.players.map(function (p) { return '<li><span>' + E(p.name) + '</span>' + (CLS.phase === 'waiting' || CLS.over ? '<button type="button" class="btn btn-ghost" data-k="' + E(p.id) + '" aria-label="' + E(p.name) + ' entfernen">Entfernen</button>' : '<b>' + E(p.score || 0) + ' Pkt.</b>') + '</li>'; }).join('') : '<li class="mp2-sub">Noch niemand beigetreten. Schüler wählen im Multiplayer „Klassenraum“ und geben den Code ein.</li>') + '</ul>' +
       '<div class="mp2-btnrow">' + (CLS.phase === 'waiting' ? '<button type="button" class="btn btn-primary" data-a="start"' + (CLS.players.length ? '' : ' disabled') + '>Spiel starten</button>' : '') +
       '<button type="button" class="btn" data-a="export">Ergebnisse (CSV)</button><button type="button" class="btn" data-a="print">Druckansicht</button><button type="button" class="btn btn-ghost" data-a="close">Klassenraum schließen</button></div><p class="mp2-sub" id="cl-msg" role="status" aria-live="polite"></p>';
     b.onclick = function (e) {
@@ -355,7 +355,7 @@
     CLS.players.forEach(function (p) { if (m[p.id] != null) p.score = m[p.id]; });
     var dl = $('mp2-class'); if (dl && dl.classList.contains('open') && CLS.phase !== 'waiting') teacherPanel();
   });
-  socket.on('question', function (q) { if (CLS.code && CLS.token) { CLS.round = q.roundNum || 0; CLS.rounds = q.maxRounds || CLS.rounds; CLS.q = q.mode === 'build' ? 'Bau-Runde: ' + (q.answer || '') : (q.question || ''); CLS.phase = 'running'; var dl = $('mp2-class'); if (dl && dl.classList.contains('open')) teacherPanel(); } });
+  socket.on('question', function (q) { if (CLS.code && CLS.token) { CLS.round = q.roundNum || 0; CLS.rounds = q.maxRounds || CLS.rounds; CLS.q = q.mode === 'build' ? 'Bau-Runde: ' + (q.answer || '') : ((window.MGQ && MGQ.q(q)) || q.question || ''); CLS.phase = 'running'; var dl = $('mp2-class'); if (dl && dl.classList.contains('open')) teacherPanel(); } });
   socket.on('game_over', function () { if (CLS.code && CLS.token) { CLS.over = true; CLS.phase = 'waiting'; var dl = $('mp2-class'); if (dl && dl.classList.contains('open')) teacherPanel(); } });
   function csvDownload(csv) {
     var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'klassenraum-ergebnisse.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
@@ -365,7 +365,7 @@
     var p = document.createElement('div'); p.id = 'mp2-print';
     p.innerHTML = '<h1>MineGuess Klassenraum: Ergebnisse</h1><p>' + (x.rounds || 0) + ' Runden · durchschnittliche Trefferquote ' + (x.avgHitPct == null ? '–' : x.avgHitPct + ' %') + ' · ohne Personenbezug (Tiernamen)</p>' +
       '<h2>Schüler (Tiername)</h2><table><thead><tr><th>Name</th><th>Beantwortet</th><th>Richtig</th><th>Trefferquote</th><th>Punkte</th></tr></thead><tbody>' + (x.students || []).map(function (s) { return '<tr><td>' + E(s.name) + '</td><td>' + s.answered + '</td><td>' + s.correct + '</td><td>' + s.hitPct + ' %</td><td>' + s.points + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<h2>Fragen</h2><table><thead><tr><th>#</th><th>Frage</th><th>Format</th><th>Beantwortet</th><th>Richtig</th><th>Trefferquote</th></tr></thead><tbody>' + (x.questions || []).map(function (q) { return '<tr><td>' + q.n + '</td><td>' + E(q.question) + '</td><td>' + E(q.format) + '</td><td>' + q.answered + '</td><td>' + q.correct + '</td><td>' + q.hitPct + ' %</td></tr>'; }).join('') + '</tbody></table>';
+      '<h2>Fragen</h2><table><thead><tr><th>#</th><th>Frage</th><th>Format</th><th>Beantwortet</th><th>Richtig</th><th>Trefferquote</th></tr></thead><tbody>' + (x.questions || []).map(function (q) { return '<tr><td>' + q.n + '</td><td>' + E(qText(q)) + '</td><td>' + E(q.format) + '</td><td>' + q.answered + '</td><td>' + q.correct + '</td><td>' + q.hitPct + ' %</td></tr>'; }).join('') + '</tbody></table>';
     document.body.appendChild(p); document.body.classList.add('mp2-printing');
     var done = function () { document.body.classList.remove('mp2-printing'); p.remove(); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done); setTimeout(function () { window.print(); }, 50);

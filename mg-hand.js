@@ -121,6 +121,7 @@
   function center(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
   function show(a) {
+    if (document.documentElement.classList.contains('mcskin')) return;   // Minecraft-Oberflaeche: das Item haengt am Mauszeiger, keine zweite Hand
     ensure(); root.hidden = false; if (a) anchor = a;
     resolveSkin(); active = false; measure();
     cur = { x: rest.x, y: rest.y }; tgt = { x: rest.x, y: rest.y }; draw(); idle();

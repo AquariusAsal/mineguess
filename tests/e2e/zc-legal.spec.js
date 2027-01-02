@@ -18,7 +18,7 @@ for (const p of PAGES) {
     await page.evaluate(() => { window.__same = true; });
     const shape = {};
     for (const l of ['de', 'en', 'tr']) {
-      if (l !== 'de') { await page.locator('.mg-lang').click(); await page.locator(`.mg-lang-item[data-l="${l}"]`).click(); }
+      if (l !== 'de') { await page.locator(`.mcg-bar button[data-l="${l}"]`).click(); }
       await expect(page.locator('h1:visible')).toHaveText(p.h1[l]);
       await expect(page.locator('h1:visible')).toHaveCount(1);
       await expect(page).toHaveTitle(new RegExp(p.h1[l]));
@@ -37,7 +37,6 @@ for (const p of PAGES) {
         await page.evaluate(() => { window.__same = true; window.scrollTo({ top: 0, behavior: 'instant' }); });
       }
     }
-    await expect(page.locator('footer nav a').last()).toHaveText('Erişilebilirlik');
     expect(h.real(errors)).toEqual([]);
     await context.close();
   });

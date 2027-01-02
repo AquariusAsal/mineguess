@@ -11,7 +11,8 @@ for (const v of VIEWS) {
     test('index.html: Startseite sichtbar, keine Fehler', async ({ page }) => {
       const errors = watch(page);
       await page.goto('/index.html');
-      await expect(page.locator('a[href*="game.html"]').first()).toBeVisible();
+      await expect(page.locator('#b-sp')).toBeVisible();          // Minecraft-Titelbildschirm (mg-title.js)
+      await expect(page.locator('#b-mp, #b-cl, #b-set').first()).toBeVisible();
       await page.waitForTimeout(1800);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);      // kein waagerechtes Scrollen
       expect(real(errors)).toEqual([]);

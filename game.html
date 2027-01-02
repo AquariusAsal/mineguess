@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="mg-mcgame.js"></script>
 <script src="mg-i18n.js"></script>
 <script src="mg-qen.js"></script>
 <script src="mg-ac.js"></script>
@@ -1325,6 +1326,8 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 #game-wrapper main:has(.result-panel.show) .session-score { display:grid; }
 </style>
 <link rel="stylesheet" href="mg-menu-neu.css">
+<link rel="stylesheet" href="mg-mcui.css">
+<link rel="stylesheet" href="mg-mcgame.css">
   <script src="mg-consent.js"></script>
   <script src="mg-telemetry.js"></script>
   <script>if (window.MGConsent) MGConsent.writeFirebase();</script>
@@ -1333,7 +1336,9 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script defer src="mg-emote.js"></script>
 <script defer src="fpv-rules.js"></script>
 <script defer src="mg-fpv.js"></script>
+<script defer src="mg-world.js"></script>
 <script defer src="mg-scene.js"></script>
+<script defer src="mg-stage.js"></script>
   <script defer src="mg-craft.js"></script>
   <script defer src="craft-check.js"></script>
   <script defer src="mg-craft-build.js"></script>
@@ -1514,7 +1519,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <!-- ── Competition End Screen ─────────────────────────────────────────────── -->
 <div id="comp-end" class="hidden">
   <div class="comp-end-card">
-    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="location.reload()"></button>
+    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="toMenu()"></button>
     <div class="ce-title px">Ranked-Runde abgeschlossen</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
       <div class="ce-grade" id="ce-grade">–</div>
@@ -1546,7 +1551,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <!-- ── Blitz End Screen ─────────────────────────────────────────────────── -->
 <div id="blitz-end">
   <div class="blitz-card">
-    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="location.reload()"></button>
+    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="toMenu()"></button>
         <div class="blitz-title">Zeit abgelaufen</div>
     <div class="blitz-big" id="blitz-score">0</div>
     <div class="blitz-sub">PUNKTE</div>
@@ -1570,7 +1575,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <!-- ── Daily End Screen ─────────────────────────────────────────────────── -->
 <div id="daily-end">
   <div class="daily-card">
-    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="location.reload()"></button>
+    <button type="button" class="mg-close mg-close-abs" aria-label="Schließen" onclick="toMenu()"></button>
     <div class="daily-title">Tagesaufgabe erledigt</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
       <div class="daily-streak-display" id="daily-streak-num">1</div>
@@ -1588,7 +1593,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <button type="button" class="btn-ce-home mg-practice-btn" onclick="startPractice()" style="width:100%;background:var(--bg2);color:var(--text)" hidden>Nur meine Fehler nochmal</button>
     <div class="ce-btns"><button type="button" class="btn-ce-home" id="daily-share" onclick="shareDaily()" style="background:var(--bg2);color:var(--text)">Ergebnis teilen</button>
     <button class="btn-ce-home" onclick="MGRounds.open()" style="background:var(--bg2);color:var(--text)">Rundenübersicht</button></div>
-    <button class="btn-ce-home" onclick="location.reload()" style="width:100%;background:var(--bg2);color:var(--text)">Zurück</button>
+    <button class="btn-ce-home" onclick="toMenu()" style="width:100%;background:var(--bg2);color:var(--text)">Zurück</button>
   </div>
 </div>
 
@@ -1696,24 +1701,10 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <div id="blitz-secs-display">60</div>
   </div>
 
-  <div style="display:flex;align-items:center;gap:10px">
+  <div class="q-head">
     <div class="category-pill" id="category-pill" style="margin-bottom:0">Kategorie</div>
     <div id="question-icon" style="display:none;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:4px 6px"></div>
     <button type="button" class="btn btn-ghost scene-toggle" id="scene-toggle" aria-pressed="false">Szene ausblenden</button>
-  </div>
-  <div id="comp-speed-wrap">
-    <div class="comp-speed-row">
-      <span class="comp-speed-label">Tempo-Bonus</span>
-      <span id="comp-speed-secs">20s</span>
-    </div>
-    <div class="comp-speed-track"><div id="comp-speed-fill"></div></div>
-  </div>
-
-  <div id="solo-scene" aria-hidden="true"></div>
-
-  <div class="question-card" id="question-text">Lade Frage…</div>
-  <div id="craft-host" aria-live="polite"></div>
-
   <div class="atm-row">
   <div class="attempts-bar" id="attempts-bar"></div>
 
@@ -1729,6 +1720,19 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
     <div class="timer-cap" aria-hidden="true">Sekunden</div>
   </div>
   </div>
+  </div>
+  <div id="comp-speed-wrap">
+    <div class="comp-speed-row">
+      <span class="comp-speed-label">Tempo-Bonus</span>
+      <span id="comp-speed-secs">20s</span>
+    </div>
+    <div class="comp-speed-track"><div id="comp-speed-fill"></div></div>
+  </div>
+
+  <div id="solo-scene" aria-hidden="true"></div>
+
+  <div class="question-card" id="question-text">Lade Frage…</div>
+  <div id="craft-host" aria-live="polite"></div>
 
   <div class="guesses-list" id="guesses-list"></div>
 
@@ -1815,5 +1819,7 @@ body.scene-off:not(.fpv-on) #solo-scene { display:none !important; }
 <script defer src="mg-speak.js"></script>
 <script defer src="game-main.js"></script>
 <script defer src="game-late.js"></script>
+<script defer src="mg-mcui.js"></script>
+<script defer src="mg-mcopt.js"></script>
 </body>
 </html>

@@ -3,16 +3,16 @@
   "short_name": "MineGuess",
   "description": "Inoffizielles Minecraft-Quiz: allein, ranked, täglich oder im Multiplayer.",
   "lang": "de",
-  "start_url": "/game.html?source=pwa",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#2e3440",
   "theme_color": "#2e3440",
   "shortcuts": [
-    { "name": "Tagesaufgabe", "short_name": "Täglich", "description": "Die Tagesaufgabe spielen", "url": "/game.html?mode=daily&source=pwa", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Rätsel des Tages", "short_name": "Rätsel", "description": "Das Crafting-Rätsel des Tages lösen", "url": "/game.html?mode=riddle&source=pwa", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Multiplayer", "short_name": "Multiplayer", "description": "Mit Freunden spielen", "url": "/multiplayer.html?source=pwa", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Tagesaufgabe", "short_name": "Täglich", "description": "Die Tagesaufgabe spielen", "url": "/play?mode=daily&source=pwa", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Rätsel des Tages", "short_name": "Rätsel", "description": "Das Crafting-Rätsel des Tages lösen", "url": "/play?mode=riddle&source=pwa", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Multiplayer", "short_name": "Multiplayer", "description": "Mit Freunden spielen", "url": "/?source=pwa#mp", "icons": [{ "src": "/assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "categories": [
     "games",

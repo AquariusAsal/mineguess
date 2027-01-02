@@ -4,7 +4,7 @@
   'use strict';
   var LANGS = ['de', 'en', 'tr'], root = document.documentElement;
   var original = [];
-  var api = { lang: LANGS.indexOf(root.getAttribute('data-lang')) >= 0 ? root.getAttribute('data-lang') : 'de', set: set };
+  var api = { lang: LANGS.indexOf(root.getAttribute('data-lang')) >= 0 ? root.getAttribute('data-lang') : 'de', set: set, show: function (l) { if (LANGS.indexOf(l) >= 0) { api.lang = l; apply(); } } };
   global.MGLegal = api;
   function each(sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); }
   // Kopf/Fuss: Deutsch steht im HTML, die anderen Fassungen in data-Attributen desselben Elements

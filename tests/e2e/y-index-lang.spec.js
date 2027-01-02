@@ -1,30 +1,36 @@
-// (y) Startseite in TR/EN: Hero-Blasen uebersetzt, Titel bricht nicht mitten im Wort und hat das grosse Punkt-I (TR), keine deutschen Reste ausser Markennamen
+// (y) Startseite = Minecraft-Titelbildschirm (nur Englisch): keine deutschen Texte, kein waagerechtes Scrollen, alle Bildschirme der Oberflaeche oeffnen ohne Konsolenfehler
 const { test, expect } = require('@playwright/test');
 const { prep } = require('./helpers');
 
-for (const lang of ['tr', 'en']) for (const w of [390, 1900]) {
-  test('Startseite ' + lang.toUpperCase() + ' bei ' + w + ' px', async ({ page, context }) => {
+const SCREENS = ['sp', 'mp', 'cl', 'set', 'set-snd', 'set-acc', 'set-fpv', 'set-emo', 'set-priv', 'cred', 'how', 'me', 'lng', 'cr', 'dc', 'imp', 'pri', 'acc'];
+for (const lang of ['de', 'en', 'tr']) for (const w of [390, 1900]) {
+  test('Startseite (Minecraft-Oberflaeche) bei gespeicherter Sprache ' + lang.toUpperCase() + ' und ' + w + ' px', async ({ page, context }) => {
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: w, height: 900 });
-    await prep(context, { lang, extra: { mg_i18n_debug: '1' } });
+    await prep(context, { lang });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|socket\.io|WebSocket|favicon/i.test(m.text())) errors.push(m.text()); });
     await page.goto('/index.html');
-    await page.waitForTimeout(3500);
-    const r = await page.evaluate(() => {
-      const h = document.querySelector('.hero h1');
-      const cs = getComputedStyle(h);
-      const range = document.createRange();
-      // jedes Wort darf in einer Zeile stehen: scrollWidth <= clientWidth (kein Ueberlauf, kein Umbruch mitten im Wort)
-      return { over: h.scrollWidth > h.clientWidth + 1, wrap: cs.overflowWrap, tt: cs.textTransform, txt: h.textContent, nav: [...document.querySelectorAll('.mg-nav-link')].map((a) => a.textContent.trim()), miss: window.__i18nDump ? window.__i18nDump() : [], title: document.title };
-    });
-    expect(r.over).toBe(false);
-    expect(r.wrap).not.toMatch(/anywhere|break-word/);
-    if (lang === 'tr') { expect(r.tt).toBe('uppercase'); expect(r.nav.join(' ')).toMatch(/Dereceli/); expect(r.nav.join(' ')).not.toMatch(/Ranked/); }
-    const GERMAN = /\b(und|nicht|oder|für|spielen|Frage|Fragen|ohne Anmeldung|Glocke|Wähle|Antwort)\b/;
-    const bad = r.miss.filter((m) => GERMAN.test(m) && !/^Eine Kohle|Fact of the day/.test(m) && !/NOT AN OFFICIAL/.test(m));
-    expect(bad, 'deutsche Reste: ' + bad.join(' | ')).toEqual([]);
-    expect(r.title).not.toMatch(/Teste dein/);
     await page.waitForTimeout(2500);
-    const bubble = await page.evaluate(() => [...document.querySelectorAll('#hero-scene .mg-bubble')].map((e) => e.textContent.trim()));
-    for (const t of bubble) expect(t).not.toMatch(/Die Antwort|Es sind|Das ist ein|Ich läute/);
+    const r = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth - innerWidth,
+      texts: [...document.querySelectorAll('#scr-title button, #scr-title .mc-edition, #scr-title .mc-splash, #scr-title .mc-legal')].map((e) => e.textContent.trim()).filter(Boolean),
+      lang: document.documentElement.lang,
+    }));
+    expect(r.over).toBeLessThanOrEqual(2);
+    expect(r.lang).toBe('en');
+    const joined = r.texts.join(' | ');
+    expect(joined).toMatch(/Singleplayer/); expect(joined).toMatch(/How well do you know Minecraft\?/); expect(joined).toMatch(/A fan made Minecraft Quiz/);
+    expect(joined).not.toMatch(/\b(und|nicht|oder|f\u00fcr|Einzelspieler|Mehrspieler)\b/);
+    for (const s of SCREENS) {
+      await page.evaluate((n) => MCUI.show(n, true), s);
+      await page.waitForTimeout(250);
+      const vis = await page.evaluate(() => { const e = document.querySelector('.mc-screen:not([hidden])'); return e ? e.id : ''; });
+      expect(vis, 'Bildschirm ' + s).toBe('scr-' + s);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'waagerechtes Scrollen in ' + s).toBeLessThanOrEqual(2);
+    }
     await page.screenshot({ path: 'test-results/index-' + lang + '-' + w + '.png' });
+    expect(errors).toEqual([]);
   });
 }

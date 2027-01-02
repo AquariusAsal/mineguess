@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
+<script src="mg-mcpage.js"></script>
 <meta charset="UTF-8">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/brand/icon-192.png">
 <link rel="icon" type="image/png" sizes="96x96" href="assets/brand/favicon-96.png">
@@ -46,6 +47,94 @@
        one short <p> summary, then complete bullet lists (New, Changed, Fixed, Removed); the list is built from these articles. Preview picture: the first picture of the article, otherwise the
        texture named in data-tile. The line under the title is the date plus "Posted by Cuma Asal". Own pictures go into assets/news/ (figure with alt text, loading="lazy" and figcaption). -->
 
+  <article class="news-post" id="minecraft-style-interface" data-cat="updates design fixes" data-tile="assets/mc/block/crafting_table_front.png">
+    <p class="meta"><time datetime="2027-01-02">2 January 2027</time> &middot; Posted by Cuma Asal</p>
+    <h2>A completely new interface in Minecraft style</h2>
+    <p>MineGuess now looks and works like the Minecraft menus, from the title screen to the last question.</p>
+    <h3>New</h3>
+    <ul>
+      <li>New title screen with a new logo and your character</li>
+      <li>A living 3D flower meadow behind the title screen: trees, grass, flowers and wheat move in the wind, and bees fly from flower to flower</li>
+      <li>You can click almost everything in the meadow: bees, the chicken, the tamed dog, the rabbit and its baby, the trees, the bell and the two characters at the table</li>
+      <li>Herobrine is watching from the birch at the wheat field; his eyes glow at night, and if you click him, thunder rolls and he vanishes for a few seconds</li>
+      <li>Click the sun to make it night, and the moon to make it day again</li>
+      <li>The meadow stands still with Reduce Motion, and slower devices show the panorama instead</li>
+      <li>The 3D landscape is now behind the questions in every mode: your character walks to the table, rings in and answers there</li>
+      <li>In multiplayer everyone stands at one big table, which grows with up to 8 players</li>
+      <li>Five landscapes to choose from in the settings: Plains, Forest, Cherry Grove, Desert and Snow, each with its own trees, animals, houses and mountains</li>
+      <li>Day and night also work during a game: click the sun or the moon, or use the Night setting</li>
+      <li>First-person view rebuilt: you hold the question as a Minecraft map in both hands, with your own skin on your arms</li>
+      <li>In first-person view the camera flies to your eyes, the map swings when you look around, and a double tap looks straight ahead again</li>
+      <li>First-person view has its own layouts for phones in portrait and landscape</li>
+      <li>Game modes in one list with search, a rules button and a topic choice for Endless</li>
+      <li>Room list for multiplayer with Join Room, Direct Connection, Create Room and Classroom</li>
+      <li>Create Room with three tabs: Game, Rules and More</li>
+      <li>Game menu during a game (Menu button or Esc) with advancements, statistics, settings, rules and report</li>
+      <li>My Account screen and a skin screen</li>
+      <li>Hold and drag your character to turn it</li>
+      <li>Your character looks at your cursor</li>
+      <li>How to Play with pictures, in four tabs: Basics, Modes, Multiplayer and Controls</li>
+      <li>Changelogs as large cards with pictures, and a page for every update</li>
+      <li>Pictures for many older updates</li>
+      <li>Settings with their own screens for sound, accessibility, first-person view, emotes, account and privacy</li>
+      <li>GUI scale setting</li>
+      <li>A page for addresses that do not exist</li>
+      <li>Short addresses for the game and for rooms</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>Question, result and end screens, dialogs, profile, leaderboard, advancements, statistics and the report window have the new look</li>
+      <li>Attempts are shown as hearts</li>
+      <li>The crafting grid looks like the one in Minecraft</li>
+      <li>Building recipes now works in a real crafting window: all ingredients sit in an inventory with search, and the item you picked follows your cursor</li>
+      <li>Item names appear as tooltips in the crafting window</li>
+      <li>Hearts, attempts and the timer are in one line above the question</li>
+      <li>Advancements are larger and show their progress as bars</li>
+      <li>In multiplayer the bell and the answer field are right below the question, and answer choices are in a tidy grid</li>
+      <li>Phones in landscape have their own layout</li>
+      <li>Large numbers are written in the style of your language</li>
+      <li>On wide screens the multiplayer question is on the left and the table on the right</li>
+      <li>Name tags at the table move apart instead of covering each other</li>
+      <li>Hide Scene now switches back to the blurred panorama</li>
+      <li>The award ceremony uses gold, iron and copper blocks</li>
+      <li>Hearts, timer, jokers and hints are on the map in first-person view</li>
+      <li>Imprint, privacy policy and accessibility page have the new look and can still be read in German, English and Turkish</li>
+      <li>A wrong room password is shown right where you type it</li>
+      <li>If you are removed from a room you see the reason and return to the room list</li>
+      <li>The interface is available in English only for now; German and Turkish will follow</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Weekdays in the daily calendar are no longer in German</li>
+      <li>The winner line in the award ceremony is no longer in German</li>
+      <li>The word for shapeless recipes is translated</li>
+      <li>The round overview now opens in front of the final results</li>
+      <li>Animal names and questions in the classroom are no longer in German</li>
+      <li>The team podium no longer shows a winner when nobody has points</li>
+      <li>The Emotes button no longer covers the Ready button on phones</li>
+      <li>Lost points are shown in red</li>
+      <li>Single words on the title screen no longer appear in another language</li>
+      <li>Advancement messages are no longer cut off at the right edge</li>
+      <li>The line with hearts and timer fits on phones</li>
+      <li>Picking the same ingredient again through the search no longer puts it back</li>
+    </ul>
+    <h3>Removed</h3>
+    <ul>
+      <li>The old start page, the old mode menu and the old join form</li>
+      <li>The light theme</li>
+      <li>The old tutorial window, replaced by How to Play</li>
+      <li>The hand next to the crafting grid</li>
+      <li>The background photo in first-person view and its setting</li>
+    </ul>
+    <figure><img src="assets/news/2027-01-02-title-screen.webp" width="900" height="570" alt="The new title screen with logo, buttons and the player character" loading="lazy" decoding="async"><figcaption>The new title screen.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-select-game-mode.webp" width="900" height="570" alt="The list of game modes" loading="lazy" decoding="async"><figcaption>Choosing a game mode.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-question-screen.webp" width="900" height="506" alt="A question in the new look with hearts, timer and the characters at the table" loading="lazy" decoding="async"><figcaption>A question in the new look.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-first-person.webp" width="900" height="506" alt="First-person view with the question on a map held in both hands" loading="lazy" decoding="async"><figcaption>The new first-person view.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-big-table.webp" width="900" height="506" alt="Eight players at the big table in a multiplayer game" loading="lazy" decoding="async"><figcaption>Eight players at one table.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-crafting-table.webp" width="900" height="570" alt="The crafting window with grid, result and ingredient inventory" loading="lazy" decoding="async"><figcaption>Building a recipe.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-multiplayer-list.webp" width="900" height="570" alt="The list of public rooms" loading="lazy" decoding="async"><figcaption>The room list.</figcaption></figure>
+    <figure><img src="assets/news/2027-01-02-settings-screen.webp" width="900" height="570" alt="The new settings screen" loading="lazy" decoding="async"><figcaption>The settings.</figcaption></figure>
+  </article>
   <article class="news-post" id="polish-loading-icons" data-cat="updates fixes" data-tile="assets/mc/block/crafting_table_front.png">
     <p class="meta"><time datetime="2027-01-01">1 January 2027</time> &middot; Posted by Cuma Asal</p>
     <h2>Loading hints, crafting icons and small-screen fixes</h2>
@@ -88,6 +177,7 @@
     <ul>
       <li>First-person view on phones: the "Answer" button is no longer cut off on choice questions</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-endless.webp" width="900" height="570" alt="A number question with the characters at the table and the answer field" loading="lazy" decoding="async"><figcaption>The question screen. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="quick-wins-ui" data-cat="updates fixes" data-tile="assets/mc/block/crafting_table_front.png">
     <p class="meta"><time datetime="2027-01-01">1 January 2027</time> &middot; Posted by Cuma Asal</p>
@@ -105,6 +195,7 @@
       <li>"Time is up" is no longer shown twice</li>
       <li>The profile tab bar no longer runs off the right edge on small screens</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-endless-phone.webp" width="390" height="844" alt="A number question on a phone with answer field, jokers and hint" loading="lazy" decoding="async"><figcaption>The question screen on a phone. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="faster-start-result-card" data-cat="updates fixes" data-tile="assets/mc/block/crafting_table_front.png">
     <p class="meta"><time datetime="2027-01-01">1 January 2027</time> &middot; Posted by Cuma Asal</p>
@@ -123,6 +214,7 @@
     <ul>
       <li>First-time hints now appear reliably when the first question is shown and are only marked as seen after they were shown</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-tfres.webp" width="900" height="570" alt="The result card with points, correct answer, fun fact and the Next button" loading="lazy" decoding="async"><figcaption>The result card. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="compact-menu-consent" data-cat="updates fixes design" data-tile="assets/mc/block/crafting_table_front.png">
@@ -146,6 +238,7 @@
     <ul>
       <li>"Correct!" no longer appears twice after a right answer</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-menu-phone.webp" width="390" height="844" alt="The mode menu on a phone" loading="lazy" decoding="async"><figcaption>The mode menu on a phone. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="menu-doors-rules" data-cat="updates design" data-tile="assets/mc/block/crafting_table_front.png">
@@ -169,6 +262,7 @@
       <li>Lobby text now says the game starts automatically when everyone is ready</li>
       <li>Start page counters show their final numbers right away</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-rules.webp" width="900" height="570" alt="The quick rules card over the mode menu" loading="lazy" decoding="async"><figcaption>The quick rules card. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="first-visit-ui" data-cat="updates design" data-tile="assets/mc/block/crafting_table_front.png">
@@ -192,6 +286,7 @@
     <ul>
       <li>Typo in the sign-in text ("in der Rangliste")</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-menu.webp" width="900" height="570" alt="The mode menu with Play now and the mode cards" loading="lazy" decoding="async"><figcaption>The mode menu. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="lodestone-recipe" data-cat="fixes" data-tile="assets/mc/block/crafting_table_front.png">
@@ -229,6 +324,7 @@
       <li>The report window shows the question type in your language</li>
       <li>The room list shows round and "full" in your language</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-riddle.webp" width="900" height="570" alt="The crafting riddle of the day with four answers" loading="lazy" decoding="async"><figcaption>The riddle of the day. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="hl-names-fpv-size" data-cat="fixes design" data-tile="assets/mc/block/crafting_table_front.png">
@@ -245,6 +341,7 @@
       <li>Higher or Lower: item names now appear in English and Turkish</li>
       <li>First-person view: the notice about full screen no longer covers the timer on phones</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-hl.webp" width="900" height="570" alt="Two mobs compared by height in Higher or Lower" loading="lazy" decoding="async"><figcaption>Higher or Lower. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="two-translation-fixes" data-cat="fixes" data-tile="assets/mc/block/crafting_table_front.png">
@@ -275,6 +372,7 @@
     <ul>
       <li>The new background pictures, their name tags and the Nether and End biomes</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-fpv.webp" width="900" height="570" alt="A question card in first-person view in a forest" loading="lazy" decoding="async"><figcaption>The first-person view. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="search-icon-and-site-name" data-cat="fixes" data-tile="assets/mc/block/beacon.png">
@@ -297,6 +395,7 @@
       <li>The last entries in the profile, for example in the advancement list, are no longer cut off at the bottom</li>
       <li>The title bar, close button and menu on the left stay in place while scrolling</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-profile.webp" width="900" height="570" alt="The profile window with its tabs" loading="lazy" decoding="async"><figcaption>The profile window. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="advancements" data-cat="updates design" data-tile="assets/mc/block/gold_block.png">
@@ -319,6 +418,7 @@
     <ul>
       <li>Old badge progress, showcase picks and the titles and banners that were unlocked by badges</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-adv.webp" width="900" height="570" alt="The list of advancements" loading="lazy" decoding="async"><figcaption>The advancements list. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="end-of-round-upgrade" data-cat="updates fixes" data-tile="assets/mc/block/target_side.png">
@@ -340,6 +440,7 @@
     <ul>
       <li>Ranked showed "new personal record" after almost every run. It now appears only when you beat your previous best score on this device</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-rankedend.webp" width="900" height="570" alt="The end screen of a ranked round" loading="lazy" decoding="async"><figcaption>The end of a ranked round with example numbers. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="anonymous-visit-counter" data-cat="updates" data-tile="assets/mc/block/beacon.png">
@@ -397,6 +498,7 @@
     <ul>
       <li>The old address mineguess.onrender.com is no longer available</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-start.webp" width="900" height="570" alt="The start page with three characters at a table" loading="lazy" decoding="async"><figcaption>The start page. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="daily-reminder-on-discord" data-cat="updates" data-tile="assets/mc/block/note_block.png">
@@ -407,6 +509,7 @@
     <ul>
       <li>Once a day, a message on our Discord server announces the Daily Challenge with a link to the game</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-daily.webp" width="900" height="570" alt="The first question of the Daily Challenge" loading="lazy" decoding="async"><figcaption>The Daily Challenge. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="faster-report-handling"data-cat="updates" data-tile="assets/mc/block/bookshelf.png">
@@ -456,6 +559,7 @@
       <li>No more hard edge between the background picture and the sky</li>
       <li>The read aloud button no longer appears when the question is hidden</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-fpv.webp" width="900" height="570" alt="A question card in first-person view in a forest" loading="lazy" decoding="async"><figcaption>The forest biome. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="progress-and-read-aloud" data-cat="updates" data-tile="assets/mc/block/bookshelf.png">
@@ -476,6 +580,7 @@
       <li>The storage notice explains the new anonymous data; if you accepted before, you are asked once again</li>
       <li>The privacy page describes the new features</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-stats.webp" width="900" height="570" alt="The progress window with the last seven days and knowledge gaps" loading="lazy" decoding="async"><figcaption>The progress window. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="watch-join-later-qr" data-cat="updates fixes" data-tile="assets/mc/block/sea_lantern.png">
@@ -497,6 +602,7 @@
       <li>Imprint, privacy and accessibility pages now follow high contrast, readable font and text size</li>
       <li>Player names squeezed away in the waiting room on narrow phones</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-room.webp" width="900" height="570" alt="A waiting room with room code and QR code" loading="lazy" decoding="async"><figcaption>A waiting room with its QR code. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="news-in-our-style" data-cat="updates fixes design" data-tile="assets/mc/block/bookshelf.png">
@@ -521,6 +627,7 @@
     <ul>
       <li>Removed Herobrine</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-news.webp" width="900" height="570" alt="The news page with a list of updates" loading="lazy" decoding="async"><figcaption>The news page. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
 
   <article class="news-post" id="comfort-on-phones" data-cat="updates design" data-tile="assets/mc/block/note_block.png">
@@ -545,6 +652,7 @@
       <li>New public contact address on the legal pages</li>
       <li>The question and the answer field stay visible when the on-screen keyboard opens</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-endless-phone.webp" width="390" height="844" alt="A number question on a phone" loading="lazy" decoding="async"><figcaption>The game on a phone. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="tutorial-sounds-phone-fixes" data-cat="updates fixes design">
     <p class="meta"><time datetime="2026-12-07">7 December 2026</time> &middot; Posted by Cuma Asal</p>
@@ -655,6 +763,7 @@
     <ul>
       <li>“Who would rather”</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-seta.webp" width="900" height="570" alt="The accessibility settings" loading="lazy" decoding="async"><figcaption>The accessibility settings. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="new-settings-and-landscape" data-cat="updates design" data-tile="assets/mc/block/grass_block_side.png">
     <p class="meta"><time datetime="2026-11-23">23 November 2026</time> &middot; Posted by Cuma Asal</p>
@@ -681,6 +790,7 @@
     <ul>
       <li>The block-shaped mountains</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-setg.webp" width="900" height="570" alt="The settings for the first-person view and environment" loading="lazy" decoding="async"><figcaption>The settings window. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="english-questions-and-first-person" data-cat="updates fixes">
     <p class="meta"><time datetime="2026-11-22">22 November 2026</time> &middot; Posted by Cuma Asal</p>
@@ -754,6 +864,7 @@
     <ul>
       <li>The game page could stay blank</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-start.webp" width="900" height="570" alt="The start page in English" loading="lazy" decoding="async"><figcaption>The start page in English. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="new-modes-teams-friends" data-cat="updates fixes" data-tile="assets/mc/block/target_side.png">
     <p class="meta"><time datetime="2026-11-19">19 November 2026</time> &middot; Posted by Cuma Asal</p>
@@ -790,6 +901,7 @@
       <li>Wrong icon in the building slot</li>
       <li>Small errors found on the way</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-hl.webp" width="900" height="570" alt="Two mobs compared by height in Higher or Lower" loading="lazy" decoding="async"><figcaption>Higher or Lower. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="build-the-recipe" data-cat="updates">
     <p class="meta"><time datetime="2026-11-17">17 November 2026</time> &middot; Posted by Cuma Asal</p>
@@ -839,6 +951,7 @@
       <li>If the host leaves, another player takes over</li>
       <li>About 1,700 questions</li>
     </ul>
+    <figure><img src="assets/news/2027-01-01-craft.webp" width="900" height="570" alt="A crafting riddle on a crafting table" loading="lazy" decoding="async"><figcaption>A crafting riddle. Picture taken on the version of 1 January 2027.</figcaption></figure>
   </article>
   <article class="news-post" id="more-questions" data-cat="updates fixes design">
     <p class="meta"><time datetime="2026-10-14">14 to 19 October 2026</time> &middot; Posted by Cuma Asal</p>
