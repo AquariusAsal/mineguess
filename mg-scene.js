@@ -419,7 +419,6 @@
     this.solo = !!opts.solo;
     this.world = !!opts.world && !!global.MGWorld;   // Landschaft als Hintergrund der ganzen Seite
     this.vm = { x: 0, y: 0, vx: 0, vy: 0, dip: 1, dipT: 0, kr: 0, vr: 0, kp: 0, vp: 0 };   // Karte in der Hand und Kamerastoesse
-    this.bookRoll = opts.bookRoll !== undefined ? opts.bookRoll : Math.PI / 2;   // Auftraggeber: Buch um 90 Grad gedreht
     this.labelsBelow = opts.labelsBelow !== undefined ? !!opts.labelsBelow : !!opts.solo;   // Schilder unter die Fuesse: Blase kollidiert nie damit
     this.zoom = opts.zoom || 1;              // <1: Kamera naeher (Titelbild)
     this.bellScale = opts.bellScale || 0.85; // Glockengroesse
@@ -467,7 +466,7 @@
       beam: R.buffer(plainBox(12, 2, 2, { all: [0, 0, 1, 1] })),
       bellBody: R.buffer(boxVerts(6, 7, 6, 0, 0, 0, 32, 32)),
       bellLip: R.buffer(boxVerts(8, 2, 8, 0, 13, 0, 32, 32)),
-      book: R.buffer(plainBox(20, 20, 0.35, { all: [0, 0, 1, 1] }))
+      lidL: R.buffer(boxVerts(6, 10, 0.2, 0, 0, 0, 64, 32)), lidR: R.buffer(boxVerts(6, 10, 0.2, 16, 0, 0, 64, 32)), pagL: R.buffer(boxVerts(5, 8, 1, 0, 10, 0, 64, 32)), pagR: R.buffer(boxVerts(5, 8, 1, 12, 10, 0, 64, 32))
     };
     this.tex = { top: null, side: null };
     function img(src, key) {
@@ -475,7 +474,7 @@
     }
     loadImage(BASE + 'block/oak_planks.png').then(function (i) { self.tex.wood = R.texRepeat(i, true); self.needsRender = true; }, function () {});
     img(BASE + 'block/lantern.png', 'lamp');
-    img('assets/ui/buch.png', 'book');
+    img(BASE + 'entity/book/enchanting_table_book.png', 'book');
     img(BASE + 'block/stone.png', 'stone');
     img(BASE + 'block/oak_log.png', 'log');
     img(BASE + 'entity/bell/bell_body.png', 'bell');
@@ -803,7 +802,7 @@
       if (env) {
         var ax = [V[0], V[4], V[8]], yy = [V[1], V[5], V[9]], zz = [-V[2], -V[6], -V[10]], cam = this.cam = { X: ax.map(function (v) { return v * tl * asp; }), Y: yy.map(function (v) { return v * tl; }) }; cam.Z = zz.map(function (v, i) { return v - cam.X[i] * sx - cam.Y[i] * sy; });
         var sh = [[0, 0, H2[0] / 16 * 2.7, H2[1] / 16 * 3]]; Object.keys(this.figs).forEach(function (id) { var g = self.figs[id]; if (g.tex && !(id === self.fpvId && fk > 0.5)) sh.push([g.x / 16, g.z / 16, 1.05]); });
-        env.draw({ vp: M.mul(this.VP, M.s(16, 16, 16)), eye: [eye[0] / 16, eye[1] / 16, eye[2] / 16], X: cam.X, Y: cam.Y, Z: cam.Z, cx: ax, cy: yy, dt: dt, shadows: sh, lamp: [(H2[0] - 5) / 16, 1.1, -0.1], burst: fk > 0.5 ? [0, 1.5, 0] : this.figs[this.solo ? 'player' : this.myId] ? [this.figs[this.solo ? 'player' : this.myId].x / 16, 1.6, this.figs[this.solo ? 'player' : this.myId].z / 16] : null, wind: pref('mg_fpv_wind', '1') !== '0', clouds: pref('mg_fpv_clouds', '1') !== '0' });
+        env.draw({ vp: M.mul(this.VP, M.s(16, 16, 16)), eye: [eye[0] / 16, eye[1] / 16, eye[2] / 16], X: cam.X, Y: cam.Y, Z: cam.Z, cx: ax, cy: yy, dt: dt, shadows: sh, lamp: [(this.solo ? 2 : H2[0] - 5) / 16, 1.1, -0.1], burst: fk > 0.5 ? [0, 1.5, 0] : this.figs[this.solo ? 'player' : this.myId] ? [this.figs[this.solo ? 'player' : this.myId].x / 16, 1.6, this.figs[this.solo ? 'player' : this.myId].z / 16] : null, wind: pref('mg_fpv_wind', '1') !== '0', clouds: pref('mg_fpv_clouds', '1') !== '0' });
         R.restore(); R.lit = env.tint(); if (env.moving()) this.needsRender = true;
       }
       gl.uniformMatrix4fv(R.loc.vp, false, this.VP); gl.uniform3f(R.loc.eye, eye[0], eye[1], eye[2]);
@@ -822,7 +821,7 @@
         R.draw(this.geo.post, M.mul(G, M.t(-7, 6.5, 0)), stoneT, stTint); R.draw(this.geo.post, M.mul(G, M.t(7, 6.5, 0)), stoneT, stTint); R.draw(this.geo.beam, M.mul(G, M.t(0, 14, 0)), logT, lgTint);
         var BM = M.mul(G, M.mul(M.t(0, 14, 0), M.mul(M.rx(sw), M.t(0, -14, 0)))); R.draw(this.geo.bellBody, M.mul(BM, M.t(0, 9.5, 0)), bellT, bTint, 0.35); R.draw(this.geo.bellLip, M.mul(BM, M.t(0, 5, 0)), bellT, bTint, 0.35);
       }
-      if (this.tex.lamp) { var gw = env && env.night > 0.4 ? [2.1, 1.9, 1.7] : [1.15, 1.1, 1.05], lx = H2[0] - 5, lz = this.solo ? 4 : -H2[1] + 5; R.draw(this.geo.lampBody, M.t(lx, 17.5, lz), this.tex.lamp, gw); R.draw(this.geo.lampTop, M.t(lx, 22, lz), this.tex.lamp, gw); }
+      if (this.tex.lamp) { var gw = env && env.night > 0.4 ? [2.1, 1.9, 1.7] : [1.15, 1.1, 1.05], lx = this.solo ? 2 : H2[0] - 5, lz = this.solo ? 4.3 : -H2[1] + 5; R.draw(this.geo.lampBody, M.t(lx, 17.5, lz), this.tex.lamp, gw); R.draw(this.geo.lampTop, M.t(lx, 22, lz), this.tex.lamp, gw); }
     } else { gl.uniformMatrix4fv(R.loc.vp, false, this.VP); gl.uniform3f(R.loc.eye, eye[0], eye[1], eye[2]); R.lit = [1, 1, 1]; }
 
     var ids = Object.keys(this.figs);
@@ -854,9 +853,11 @@
       if (ownFp) return;   // eigene Figur nicht von innen zeichnen, ihre Arme folgen in drawArms
       part('legR', p.legRx || 0, 0, 0); part('legL', p.legLx || 0, 0, 0);
       if (fg.reporter && (self.fpvK || 0) < 0.5) {
-        // Buch (assets/ui/buch.png) in beiden Haenden vor der Brust, zur Kamera geneigt; bewegt sich mit dem Oberkoerper
-        var bookM = M.mul(up, M.mul(M.t(0, 19.5, 10), M.mul(M.ry(1.25), M.mul(M.rx(-0.28), M.rz(self.bookRoll || 0)))));
-        R.draw(self.geo.book, bookM, self.tex.book || R.white, self.tex.book ? [1, 1, 1] : [0.8, 0.6, 0.3]);
+        // Aufgeschlagenes 3D-Buch (Modell und Textur wie im Spiel) in beiden Haenden; liegt ueber der Tischkante, Seiten zum Reporter
+        var bookM = M.mul(up, M.mul(M.t(0, 20, 10), M.mul(M.rx(0.85), M.s(1.15, 1.15, 1.15)))), bkT = self.tex.book || R.white, bkC = self.tex.book ? tintv : [0.8, 0.6, 0.3];
+        [-1, 1].forEach(function (s) {
+          var hm = M.mul(bookM, M.ry(s * 0.32)); R.draw(s < 0 ? self.geo.lidL : self.geo.lidR, M.mul(hm, M.t(s * 3, 0, 0.5)), bkT, bkC); R.draw(s < 0 ? self.geo.pagL : self.geo.pagR, M.mul(hm, M.t(s * 2.5, 0, -0.1)), bkT, bkC);
+        });
       }
       part('body', 0, 0, 0);
       part('armR', p.armRx, 0, p.armRz); part('armL', p.armLx, 0, p.armLz);

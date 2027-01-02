@@ -88,8 +88,8 @@
   /** Textur-Pfad (ohne .png) zu einem Anzeigenamen: icons.json, sonst lokale Namenssuche, sonst item/barrier */
   function tr() { return !!(global.MGQ && MGQ.lang === 'tr'); }   // Tuerkisch: Wahr/Mythos-Tasten D (Dogru) / E (Efsane)
   function forLabel(name, enName) {
-    if (global.MGQ && MGQ.en) name = MGQ.deName(name);
-    var p = NAMES && NAMES[name];
+    var raw = name; if (global.MGQ && MGQ.en) name = MGQ.deName(name);
+    var p = NAMES && (NAMES[name] || NAMES[raw]);
     if (p) return String(p).replace(/\.png$/, '');   // inv/<item>: aus den Minecraft-Modellen gerendert (tools/render-inventory-icons.py)
     return forName(name, enName) || 'item/barrier';
   }

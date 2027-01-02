@@ -16,3 +16,7 @@ test('Zwei verschiedene Auswahlmoeglichkeiten einer Item-Frage sehen verschieden
   const bad = []; Q.filter((q) => q.choices && q.fmt !== 'tf' && /Blöcke|Items|Essen|Erze/.test(q.category)).forEach((q) => { const p = q.choices.map((c) => IC[c]); if (new Set(p).size < p.length) bad.push(q.id + ': ' + q.choices.join(' / ')); });
   assert.deepStrictEqual(bad, []);
 });
+test('Jeder Name der Vorschlagsliste hat ein Bild (DE und EN)', () => {
+  const bad = new Set(), cats = rd('assets/mc/names.json').categories; for (const k in cats) for (const l of ['de', 'en']) (cats[k][l] || []).forEach((n) => { if (!has(IC[n])) bad.add(n); });
+  assert.deepStrictEqual([...bad], []);
+});

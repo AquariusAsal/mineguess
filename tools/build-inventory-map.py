@@ -131,6 +131,22 @@ for x in cats:
     if cats[x]['Mobs'] * 2 > sum(cats[x].values()): c.sort(key=lambda k: not k.endswith('_spawn_egg'))
     if c: new[x] = c[0]
     else: offen.append(x)
+# Alle Namen der Vorschlagsliste (names.json, DE und EN), auch wenn sie in keiner Frage vorkommen
+NEN = {'vines': 'vine', 'disc fragment': 'disc_fragment_5', 'smithing template': 'netherite_upgrade_smithing_template', 'dark oak': 'dark_oak_log'}
+NC = rd('assets/mc/names.json')['categories']; toDe = {v.lower(): k for k, v in toEn.items()}; NAMEN = []
+for cat, L in NC.items():
+    for lg, R, L2 in (('de', RD, L.get('de', [])), ('en', RE, L.get('en', []))):
+        for x in L2:
+            if x in new or x in HAND: continue
+            y = x.lower(); c = [OLD.get(k, k) for k in R.get(y, []) + ([ck[y]] if y in ck else [])] + [NEN.get(y, '')]
+            if y.endswith(' boat with chest'): c.append(y.split(' boat')[0].replace(' ', '_') + '_chest_boat')
+            if lg == 'en' and cat == 'Mobs': c.append(y.replace(' ', '_') + '_spawn_egg')
+            c = [k for k in c if k in items]
+            if cat == 'Mobs': c.sort(key=lambda k: not k.endswith('_spawn_egg'))
+            if toDe.get(y) in new: new[x] = new[toDe[y]]
+            elif c: new[x] = c[0]
+            else: NAMEN.append(x)
+print('Vorschlagsliste ohne Bild:', NAMEN)
 used |= set(new.values()); miss = []
 for x, k in new.items(): ic[x] = 'inv/%s.png' % k
 for k, v in ing.items():
