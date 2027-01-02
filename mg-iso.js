@@ -1,12 +1,13 @@
 /* MineGuess isometrische Item-Icons (Stufen, Treppen, Zaeune, Zauntore, Mauern, Falltueren, Druckplatten, Knoepfe, Teppiche und Bloecke mit Seitenansicht).
    Aus den vorhandenen offiziellen Texturen (assets/mc/block/*.png) mit Seitenschattierung per Canvas 2D gerendert, einmal je Name, als dataURL gecacht
-   (Speicher + localStorage mg_iso_v2; Fehlschlaege werden NICHT dauerhaft gemerkt). Rendern nur bei Bedarf (kein Frame-Loop). Fallback bei jedem Fehler: das bisherige flache Icon.
+   (Speicher + localStorage mg_iso_v3; Fehlschlaege werden NICHT dauerhaft gemerkt). Rendern nur bei Bedarf (kein Frame-Loop). Fallback bei jedem Fehler: das bisherige flache Icon.
    Einbindung: <img data-iso-label="Quarzstufe"> oder MGIso.attach(img, 'Quarzstufe'). Modelltyp aus dem deutschen Namen (Muster) bzw. aus
    assets/mc/models.json ({ "Name": { "m": "slab_bottom", "t": "block/x" } }), falls vorhanden.
    Textur-Zuordnung: Pfad des flachen Icons aus MGIcon.forLabel(name). Vorhandene Texturen werden nie veraendert. */
 (function (global) {
   'use strict';
-  var BASE = 'assets/mc/', SIZE = 96, KEY = 'mg_iso_v2', cache = {}, pending = {}, imgs = {}, meta = null, metaP = null;
+  var BASE = 'assets/mc/', SIZE = 96, KEY = 'mg_iso_v3', cache = {}, pending = {}, imgs = {}, meta = null, metaP = null;
+  try { localStorage.removeItem('mg_iso_v2'); } catch (e) {}
   try { var st = JSON.parse(localStorage.getItem(KEY) || '{}'); if (st && typeof st === 'object') cache = st; } catch (e) {}
   function persist() { try { var s = JSON.stringify(cache, function (k, v) { return v === '' ? undefined : v; }); if (s.length < 450000) localStorage.setItem(KEY, s); } catch (e) {} }
 
@@ -138,8 +139,10 @@
     });
   }
 
+  // Fertiges Inventar-Bild vorhanden (assets/mc/inv/): immer dieses, nur unbekannte Namen werden noch hier gezeichnet
+  function inv(label) { var p = global.MGIcon && MGIcon.forLabel ? MGIcon.forLabel(label, '') : ''; return p && p.indexOf('inv/') === 0 ? BASE + p + '.png' : ''; }
   function build(label) {
-    return Promise.all([loadMeta(), (global.MGIcon && MGIcon.ready) ? MGIcon.ready : Promise.resolve()]).then(function () {
+    return loadMeta().then(function () {
       var sp = special(label); if (sp) return sp;
       var e = entry(label), m = modelOf(label), T = flatPath(label); if (!T) return null;
       if (e && !FLAT.test(label)) {   // models.json: auch schlichte Wuerfel (Bretter, Wolle, Glas, Keramik) als 3D-Block
@@ -169,9 +172,9 @@
   }
   function url(label) {
     label = String(label || '').trim(); if (!label) return Promise.resolve(null);
-    if (cache.hasOwnProperty(label)) return Promise.resolve(cache[label] || null);
     if (pending[label]) return pending[label];
-    pending[label] = build(label).then(function (def) {
+    pending[label] = ((global.MGIcon && MGIcon.ready) || Promise.resolve()).then(function () { var v = inv(label); return v ? { url: v } : cache[label] ? { url: cache[label] } : build(label); }).then(function (def) {
+      if (def && def.url) return def.url;
       if (!def) { if (incomplete) delete pending[label]; else cache[label] = ''; return null; }
       var cv = document.createElement('canvas'); cv.width = cv.height = SIZE; render(def.boxes, def.tex, cv);
       var u = cv.toDataURL('image/png'); cache[label] = u; persist(); return u;
@@ -180,6 +183,7 @@
   }
   function apply(img) {
     var label = img.getAttribute('data-iso-label'); if (!label || img.__isoDone === label) return;
+    if (/\/inv\//.test(img.getAttribute('src') || '')) return;   // schon das fertige Inventar-Bild
     img.__isoDone = label;
     url(label).then(function (u) { if (u && img.getAttribute('data-iso-label') === label) { img.src = u; img.style.imageRendering = 'pixelated'; } });
   }

@@ -106,6 +106,9 @@
       for (gy = 0.80; wide && !lay.group && gy > 0.69; gy -= 0.02) { gp = onGround(m.r + gap * 0.485, h * gy); gs = toScreen(gp); if (gs && gs.k * 3.5 < gap * 0.98) lay.group = gp; }   // enges Fenster: etwas weiter hinten, damit alles passt
       gp = lay.group; lay.size = 1; if (!wide) { gs = toScreen(lay.dog); lay.size = clamp((feet - mb - 3) / (gs.k * 0.98), 0.45, 1); }
       if (lay.group) L.lamp = [gp[0] + 0.55, 2.25, gp[2] - 0.15, 1]; else L.lamp[3] = 0;
+      // Herobrine: Hochformat = freie Luecke rechts neben den kleinen Symbolen, sonst bei der Birke am Feld
+      HERO[0] = 11.15; HERO[1] = 1; HERO[2] = -25.6; var ic = tall ? [].map.call(title.querySelectorAll('.mc-btn.icon'), rc) : [];
+      if (ic.length) { var last = ic[ic.length - 1]; for (i = 0; i < 9; i++) { gp = onGround(lerp(last.r, w, 0.62 + (i % 3 - 1) * 0.14), last.b - (i / 3 | 0) * 2.5); gs = toScreen(gp); if (floorAt(gp[0], gp[2]) === 1 && gs) { HERO[0] = gp[0]; HERO[2] = gp[2]; HERO[1] = clamp((gs.y - last.t + 4) / (gs.k * 1.95), 0.5, 1); break; } } }
       placeSun(); lay.air = [];
       for (var i = 0; i < 60 && lay.air.length < 7; i++) { var ax = w * (0.08 + 0.84 * ((i * 0.618) % 1)), ay = h * (0.24 + 0.56 * ((i * 0.377 + 0.2) % 1)); if (free(ax, ay, 30) && !(sunPx && Math.hypot(ax - sunPx[0], ay - sunPx[1]) < sunPx[2] + 45)) { var r = ray(ax, ay), k = tall ? 11 : 8.5, p = [EYE[0] + r[0] * k, EYE[1] + r[1] * k, EYE[2] + r[2] * k]; if (p[1] > floorAt(p[0], p[2]) + 0.5) lay.air.push(p); } }
       spots = null; if (L.hen) { L.hen.p = lay.hen.slice(); L.hen.to = null; } if (L.dog) L.dog.p = lay.dog.slice(); if (rabs) { rabs[0].p = lay.rab.slice(); rabs[1].p = [lay.rab[0] - 0.95 * lay.size, 1, lay.rab[2] + 0.2 * lay.size]; rabs[0].to = rabs[1].to = null; }
@@ -126,7 +129,7 @@
     L.clear = function (x, z) { if (Math.abs(x - HERO[0]) < 1.3 && z > HERO[2] - 1 && z < HERO[2] + 4) return true; var q = lay.group; if (lay.dog && Math.hypot(x - lay.dog[0], z - lay.dog[2] - 0.3) < 0.95 || lay.hen && Math.hypot((x - lay.hen[0]) * 0.6, z - lay.hen[2] - 0.3) < 0.8 || lay.rab && Math.hypot((x - lay.rab[0]) * 0.7, z - lay.rab[2] - 0.3) < 0.9) return true; return !!q && Math.abs(x - q[0]) < 2.6 && z - q[2] > -1.6 && z - q[2] < 1.6; };
 
     // ── Zustaende ──
-    var bees = [], leaves = [], spots = null, bell = 99, alex = { look: mkLook(), a: 99, r: 99 }, vil = { look: mkLook(), a: 99 }, still = false, HERO = [11.15, 0, -25.6], hero = { f: 1, gone: 0 };   // Herobrine neben der Birke am Feld
+    var bees = [], leaves = [], spots = null, bell = 99, alex = { look: mkLook(), a: 99, r: 99 }, vil = { look: mkLook(), a: 99 }, still = false, HERO = [11.15, 1, -25.6], hero = { f: 1, gone: 0 };   // Herobrine neben der Birke am Feld
     function mkLook() { return { y: 0, x: 0, ty: 0, tx: 0, n: rnd(0, 2) }; }
     function look(o, dt, ry, rx) { o.n -= dt; if (o.n < 0) { o.n = rnd(1.6, 4.2); o.ty = Math.random() < 0.3 ? 0 : rnd(-ry, ry); o.tx = rnd(-rx * 0.4, rx); } var k = 1 - Math.exp(-dt * 5); o.y += (o.ty - o.y) * k; o.x += (o.tx - o.x) * k; }
     var rabs = [{ big: true, s: 0.98, p: [0, 1, 0], yaw: -0.35, look: mkLook(), next: 2.5, to: null, hop: 0, jump: 99, ear: 0 }, { big: false, s: 0.92, p: [0, 1, 0], yaw: 0.5, look: mkLook(), next: 2.5, to: null, hop: 0, jump: 99, ear: 0 }];
@@ -140,7 +143,7 @@
     function addBees() { for (var i = 0; i < (C.PHONE ? 3 : 6); i++) { var s = spots[Math.floor((i + 0.5) / (C.PHONE ? 3 : 6) * spots.length)]; bees.push({ p: s.slice(0, 3), at: s, wait: rnd(0.3, 3), yaw: rnd(0, 6), ph: rnd(0, 9), spin: 99, t: 1 }); } }
 
     L.update = function (dt, isStill) {
-      still = isStill; time += dt; if (!spots) beeSpots(); if (!bees.length) addBees();
+      still = isStill; time += dt; if (!lay.hen) return; if (!spots) beeSpots(); if (!bees.length) addBees();
       // Tag und Nacht: Sonne sinkt, Mond steigt an derselben Stelle auf (und umgekehrt)
       if (L.night !== want) L.night = still ? want : want > L.night ? Math.min(want, L.night + dt / 3.2) : Math.max(want, L.night - dt / 3.2);
       var h = L.home || C.SUN, a = ease(L.night * 2), b = ease(L.night * 2 - 1); function low(k) { var v = [h[0], h[1] - k * (h[1] + 0.28), h[2]], q = Math.hypot(v[0], v[1], v[2]); return [v[0] / q, v[1] / q, v[2] / q]; }
@@ -228,7 +231,7 @@
       // Herobrine: schaut immer her; nachts leuchten die Augen
       if (hero.f > 0) {
         var hy = floorAt(HERO[0], HERO[2]), ya = Math.atan2(EYE[0] - HERO[0], EYE[2] - HERO[2]); gl.enable(gl.BLEND); gl.uniform1f(loc.fade, hero.f); gl.uniform1f(loc.cut, 0.3);
-        m = root([HERO[0], hy, HERO[2]], ya, 0.9375, 24); part(MAN.head, m, tex.hero); part(MAN.body, m, tex.hero); part(WIDE.ar, at(m, -5, 2, 0), tex.hero); part(WIDE.al, at(m, 5, 2, 0), tex.hero); part(MAN.lr, at(m, -1.9, 12, 0), tex.hero); part(MAN.ll, at(m, 1.9, 12, 0), tex.hero);
+        m = root([HERO[0], hy, HERO[2]], ya, 0.9375 * HERO[1], 24); part(MAN.head, m, tex.hero); part(MAN.body, m, tex.hero); part(WIDE.ar, at(m, -5, 2, 0), tex.hero); part(WIDE.al, at(m, 5, 2, 0), tex.hero); part(MAN.lr, at(m, -1.9, 12, 0), tex.hero); part(MAN.ll, at(m, 1.9, 12, 0), tex.hero);
         part(EYES, m, tex.white, 1); gl.uniform1f(loc.fade, 1);
         if (L.night > 0.05) {
           gl.depthMask(false); gl.uniform1f(loc.cut, 0); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.uniform1f(loc.alpha, hero.f * L.night * (0.85 + 0.15 * Math.sin(time * 1.7)));
@@ -246,6 +249,7 @@
     function pick(x, y, touch) {
       var n = touch ? 24 : 12, i, G = lay.group, c = L.hen, g0 = L.dog; if (!L.on) return null;
       if (G && near([G[0] - 0.05, G[1] + 1.15, G[2]], 0.34, 0.36, x, y, n)) return { k: 'bell' };
+      if (hero.f > 0.5 && near([HERO[0], floorAt(HERO[0], HERO[2]) + 0.95 * HERO[1], HERO[2]], 0.35, 0.95, x, y, touch ? 12 : 6)) return { k: 'hero' };
       var best = null, bd = 1e9; for (i = 0; i < bees.length; i++) { var q = bees[i].q || bees[i].p; if (near(q, 0.42, 0.38, x, y, n)) { var s = toScreen(q), e = Math.hypot(s.x - x, s.y - y); if (e < bd) { bd = e; best = bees[i]; } } } if (best) return { k: 'bee', o: best };
       for (i = 1; i >= 0; i--) { var rb = rabs[i], rs = lay.size * (rb.big ? 1 : 0.6); if (near([rb.p[0], 1 + 0.4 * rs, rb.p[2]], 0.42 * rs, 0.5 * rs, x, y, Math.min(n, lay.size < 1 ? 16 : n))) return { k: 'rabbit', o: rb }; }
       if (near([c.p[0], 1 + 0.5 * lay.size, c.p[2]], 0.42 * lay.size, 0.55 * lay.size, x, y, n)) return { k: 'hen' };
@@ -253,10 +257,11 @@
       if (G && near([G[0] - 1.3, 1.95, G[2]], 0.45, 1, x, y, n)) return { k: 'alex' };
       if (G && near([G[0] + 1.3, 1.95, G[2]], 0.45, 1, x, y, n)) return { k: 'villager' };
       if (sunPx && Math.abs(x - sunPx[0]) < Math.max(sunPx[2] * 1.15, n) && Math.abs(y - sunPx[1]) < Math.max(sunPx[2] * 1.15, n)) return { k: 'sun' };
-      if (hero.f > 0.5 && near([HERO[0], floorAt(HERO[0], HERO[2]) + 0.95, HERO[2]], 0.5, 1, x, y, n)) return { k: 'hero' };
+      if (hero.f > 0.5 && near([HERO[0], floorAt(HERO[0], HERO[2]) + 0.95 * HERO[1], HERO[2]], 0.5, 1, x, y, n)) return { k: 'hero' };
       var t = hitWorld(x, y, true); return t ? { k: 'tree', o: t } : null;
     }
     function act(h) {
+      tipDone(); if (global.MGBadges && h.k !== 'sun' && h.k !== 'bell') MGBadges.record('meadow', { hero: h.k === 'hero' });
       if (h.k === 'bell') { if (still) ring(); else if (alex.r > 0.75) { alex.r = 0; } }
       else if (h.k === 'bee') { h.o.spin = 0; snd('bee', rnd(0.94, 1.1)); }
       else if (h.k === 'hen') { if (L.hen.jump > 1.1) { L.hen.jump = 0; L.hen.to = null; L.hen.peck = 99; L.hen.next = 2; } snd('chicken', rnd(0.95, 1.1)); }
@@ -272,17 +277,48 @@
       }
       C.wake();
     }
+    // ── Einmaliger Hinweis: ein Tier bewegt sich, daneben steht kurz "try clicking me". Hoechstens bei 3 Besuchen, nach dem ersten Treffer nie wieder. ──
+    var tip = null, tipAt = null, TIP = 'mg_scene_tip', seen = 0;
+    function tipHide() { if (tip) tip.remove(); tip = tipAt = null; }
+    function tipDone() { tipHide(); seen = -1; if (ls(TIP) !== 'done') ls(TIP, 'done'); }
+    function tipWho() { var z = lay.size, a = [{ k: 'dog', p: L.dog.p, h: 1.05 * z }, { k: 'hen', p: L.hen.p, h: 1.05 * z }]; if (rabs[0].p) a.unshift({ k: 'rabbit', o: rabs[0], p: rabs[0].p, h: 0.8 * z }); return a; }
+    function noBtn(x, y) { var r = ui.getBoundingClientRect(), t = d.elementFromPoint(x + r.left, y + r.top); return !!t && ui.contains(t) && !t.closest('button,a,.skin,.mc-logo'); }   // Rechtstext darf kurz verdeckt sein, Knoepfe nie
+    function tipPlace(c, q) {   // q: [unter dem Tier?, Anteil der Breite links vom Tier]
+      var g = floorAt(c.p[0], c.p[2]), s = toScreen([c.p[0], g + (q[0] ? 0 : c.h), c.p[2]]), m = toScreen([c.p[0], g + c.h * 0.5, c.p[2]]); if (!s || !m) return null;
+      var w = tip.offsetWidth, h = tip.offsetHeight, x = clamp(s.x - w * q[1], 8, Math.max(8, W - w - 8)), y = q[0] ? s.y + 10 : s.y - h - 12;
+      tip.classList.toggle('below', !!q[0]); tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px'; tip.style.setProperty('--ax', Math.round(clamp(s.x - x, 12, w - 12)) + 'px');
+      return { x: x, y: y, w: w, h: h, mx: m.x, my: m.y };
+    }
+    function tipFits(c, q) {
+      var r = tipPlace(c, q); if (!r || r.mx < 8 || r.mx > W - 8 || r.y < 4 || r.y + r.h > H - 4 || !noBtn(r.mx, r.my)) return false;
+      for (var i = 0; i <= 6; i++) for (var j = 0; j <= 2; j++) if (!noBtn(r.x + r.w * i / 6, r.y + r.h * j / 2)) return false;
+      return true;
+    }
+    function tipShow() {
+      tip = d.createElement('div'); tip.className = 'mc-poke'; tip.setAttribute('aria-hidden', 'true'); tip.textContent = C.PHONE || (global.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'Psst\u2026 try tapping me!' : 'Psst\u2026 try clicking me!'; ui.appendChild(tip);
+      var c = null, at = null; tipWho().some(function (w) { return [[0, 0.5], [1, 0.5], [0, 0.9], [0, 0.1], [1, 0.1], [1, 0.9]].some(function (q) { if (!tipFits(w, q)) return false; c = w; at = q; return true; }); }); if (!c) { tipHide(); return false; }
+      tipAt = c; ls(TIP, String((parseInt(ls(TIP), 10) || 0) + 1));
+      if (!still) { if (c.k === 'dog') { L.dog.want = L.dog.want ? 0 : 1; L.dog.wag = 2.2; } else if (c.k === 'rabbit') { c.o.jump = 0; c.o.ear = 1; c.o.to = null; c.o.next = 9; } else { L.hen.jump = 0; L.hen.to = null; L.hen.next = 9; } }
+      var end = Date.now() + 10000;
+      (function follow() { if (!tip) return; if (!C.alive() || Date.now() > end || !global.MCUI || MCUI.cur() !== 'title' || ui.querySelector('.mc-modal')) { tipHide(); return; } tipPlace(c, at); requestAnimationFrame(follow); })();
+      return true;
+    }
+    L.ready.then(function () {
+      ls('mg_meadow_ok', '1'); var v = ls(TIP); if (v === 'done' || parseInt(v, 10) >= 3) return;
+      var iv = setInterval(function () { if (seen < 0 || !C.alive()) { clearInterval(iv); return; } if (d.hidden || !global.MCUI || MCUI.cur() !== 'title' || ui.querySelector('.mc-modal')) { seen = 0; return; } seen += 500; if (seen >= 3000 && tipShow()) clearInterval(iv); }, 500);
+    }).catch(function () {});
+    function onTip(x, y) { return tip && x >= tip.offsetLeft && x <= tip.offsetLeft + tip.offsetWidth && y >= tip.offsetTop && y <= tip.offsetTop + tip.offsetHeight ? tipAt : null; }
     function ok(e) { if (!global.MCUI || MCUI.cur() !== 'title' || ui.querySelector('.mc-modal')) return false; var t = e.target; return !(t && t.closest && t.closest('button,a,input,select,textarea,label,.skin,.mc-logo img,.mc-splash,.mc-copy p,.mc-ver')) && ui.contains(t); }
     function pos(e) { var r = ui.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-    L.pick = pick; L.debug = function () { return { rab: rabs.map(function (r) { return Object.assign({ jump: r.jump }, toScreen([r.p[0], 1 + 0.35 * lay.size * (r.big ? 1 : 0.6), r.p[2]])); }), hero: toScreen([HERO[0], floorAt(HERO[0], HERO[2]) + 0.95, HERO[2]]), heroF: hero.f, lay: lay, sun: sunPx, bees: bees.map(function (b) { return toScreen(b.q || b.p); }), hen: toScreen([L.hen.p[0], 1.4, L.hen.p[2]]), dog: toScreen([L.dog.p[0], 1.4, L.dog.p[2]]), sit: L.dog.want, jump: L.hen.jump, bell: bell, alexA: alex.a, vilA: vil.a, leaves: leaves.length, night: L.night, want: want, gp: lay.group && { bell: toScreen([lay.group[0], 2.15, lay.group[2]]), alex: toScreen([lay.group[0] - 1.3, 2, lay.group[2]]), vil: toScreen([lay.group[0] + 1.3, 2, lay.group[2]]) }, spin: Math.min.apply(null, bees.map(function (b) { return b.spin; })) }; };
-    function onClick(e) { if (!C.alive() || !ok(e)) return; var p = pos(e), h = pick(p[0], p[1], e.pointerType === 'touch' || C.PHONE); if (h) act(h); }
-    var mv = null; function onMove(e) { if (e.pointerType === 'touch') return; if (!mv) requestAnimationFrame(function () { var v = mv; mv = null; if (!C.alive()) { ui.style.cursor = ''; return; } var p = pos(v); ui.style.cursor = ok(v) && pick(p[0], p[1], false) ? 'pointer' : ''; }); mv = e; }
+    L.pick = pick; L.debug = function () { return { rab: rabs.map(function (r) { return Object.assign({ jump: r.jump }, toScreen([r.p[0], 1 + 0.35 * lay.size * (r.big ? 1 : 0.6), r.p[2]])); }), hero: toScreen([HERO[0], floorAt(HERO[0], HERO[2]) + 0.95 * HERO[1], HERO[2]]), heroF: hero.f, lay: lay, sun: sunPx, bees: bees.map(function (b) { return toScreen(b.q || b.p); }), hen: toScreen([L.hen.p[0], 1.4, L.hen.p[2]]), dog: toScreen([L.dog.p[0], 1.4, L.dog.p[2]]), sit: L.dog.want, jump: L.hen.jump, bell: bell, alexA: alex.a, vilA: vil.a, leaves: leaves.length, night: L.night, want: want, gp: lay.group && { bell: toScreen([lay.group[0], 2.15, lay.group[2]]), alex: toScreen([lay.group[0] - 1.3, 2, lay.group[2]]), vil: toScreen([lay.group[0] + 1.3, 2, lay.group[2]]) }, spin: Math.min.apply(null, bees.map(function (b) { return b.spin; })) }; };
+    function onClick(e) { if (!C.alive()) return; var p = pos(e), h = onTip(p[0], p[1]); if (!h && !ok(e)) return; h = h || pick(p[0], p[1], e.pointerType === 'touch' || C.PHONE); if (h) act(h); }
+    var mv = null; function onMove(e) { if (e.pointerType === 'touch') return; if (!mv) requestAnimationFrame(function () { var v = mv; mv = null; if (!C.alive()) { ui.style.cursor = ''; return; } var p = pos(v); ui.style.cursor = onTip(p[0], p[1]) || ok(v) && pick(p[0], p[1], false) ? 'pointer' : ''; }); mv = e; }
     // Handy: Browser lenken ungenaue Tipper auf den naechsten Knopf um. Darum zaehlt hier die echte Fingerposition; trifft sie etwas in der Szene, entfaellt der umgelenkte Klick.
     var ts = null;
     d.addEventListener('touchstart', function (e) { ts = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY, Date.now()] : null; }, { passive: true });
     d.addEventListener('touchend', function (e) {
-      var t = e.changedTouches[0], a = ts; ts = null; if (!a || !t || !C.alive() || Date.now() - a[2] > 600 || Math.hypot(t.clientX - a[0], t.clientY - a[1]) > 12 || !ok({ target: d.elementFromPoint(t.clientX, t.clientY) })) return;
-      var p = pos(t), h = pick(p[0], p[1], true); if (h) { if (e.cancelable) e.preventDefault(); act(h); }
+      var t = e.changedTouches[0], a = ts; ts = null; if (!a || !t || !C.alive() || Date.now() - a[2] > 600 || Math.hypot(t.clientX - a[0], t.clientY - a[1]) > 12) return;
+      var p = pos(t), h = onTip(p[0], p[1]); if (!h && !ok({ target: d.elementFromPoint(t.clientX, t.clientY) })) return; h = h || pick(p[0], p[1], true); if (h) { if (e.cancelable) e.preventDefault(); act(h); }
     }, { passive: false });
     d.addEventListener('click', onClick); d.addEventListener('pointermove', onMove, { passive: true });
     return L;

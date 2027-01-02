@@ -6,7 +6,7 @@
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   var LANGS = ['de', 'en', 'tr'], NAMES = { de: 'Deutsch', en: 'English', tr: 'Türkçe' }, CODE = { de: 'DE', en: 'EN', tr: 'TR' };
   var saved = ls('mg_lang');
-  function cur() { if (global.MGLegal) return MGLegal.lang; return (global.MGI18n && MGI18n.lang) || (LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(navigator.language || '') ? 'en' : /^tr/i.test(navigator.language || '') ? 'tr' : 'de')); }
+  function cur() { if (global.MGLegal) return MGLegal.lang; return (global.MGI18n && MGI18n.lang) || (LANGS.indexOf(saved) >= 0 ? saved : 'en'); }
   var FLAG = {
     de: '<svg class="mg-flag" viewBox="0 0 30 20" width="24" height="16" aria-hidden="true" focusable="false"><rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/></svg>',
     en: '<svg class="mg-flag" viewBox="0 0 60 40" width="24" height="16" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#c8102e" stroke-width="8"/></svg>',

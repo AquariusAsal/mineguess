@@ -255,7 +255,7 @@
     if (mid > 24) { if (qual > 0.6) qual -= 0.2; else if (mid > 40) fallback(); }   // erst weniger Bildpunkte, dann altes Panorama
   }
   function kick() { if (!gl) return; if (life && life.on && still()) life.update(0, true); if (!document.hidden && !still()) { if (!raf) { last = 0; gaps = []; raf = requestAnimationFrame(tick); } } else draw(); }
-  function fallback() { host.classList.remove('wait'); if (raf) cancelAnimationFrame(raf); raf = 0; host.classList.remove('meadow'); if (cv) cv.remove(); gl = null; }
+  function fallback() { try { localStorage.removeItem('mg_meadow_ok'); } catch (e) {} if (global.MCTitle && MCTitle.plainSplash) MCTitle.plainSplash(); host.classList.remove('wait'); if (raf) cancelAnimationFrame(raf); raf = 0; host.classList.remove('meadow'); if (cv) cv.remove(); gl = null; }
 
   function start() {
     cv = document.createElement('canvas'); cv.className = 'meadow-cv';

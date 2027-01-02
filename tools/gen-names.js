@@ -17,7 +17,7 @@ const fold = (s) => s.toLowerCase().replace(/ı/g, 'i').replace(/İ/g, 'i').repl
 // Form eines Namens: kurz, keine Zahlen/Satzzeichen, kein Satzanfang
 const shapeOk = (s) => typeof s === 'string' && s.length >= 2 && s.length <= 30 && s.trim().split(/\s+/).length <= 4 &&
   !/[0-9.,:;?!\/()+=%„“”"]/.test(s) && !/^(ein|eine|der|die|das|bir|a|an|the)\s/i.test(s) && /\p{L}/u.test(s) &&
-  !/_/.test(s) && s.trim().split(/\s+/).slice(1).every((w) => /^(ve|and|und|of|the)$/i.test(w) || /^\p{Lu}/u.test(w));   // Satzfragmente ("Anında buharlaşır") raus
+  !/_/.test(s) && s.trim().split(/\s+/).slice(1).every((w) => /^(ve|and|und|of|the|on|a|with|mit|auf|einem|einer|o['’].*)$/i.test(w) || /^\p{Lu}/u.test(w));   // Satzfragmente ("Anında buharlaşır") raus
 
 // Uebersetzungen aus gequoteten Namen in Frage/Fakt (DE „X“ <-> EN “X” <-> TR „X“, gleiche Position)
 const Q = /[„“”]([^„“”]{1,40})[“”]/g;
@@ -54,6 +54,13 @@ qs.forEach((x) => {
   if (x.category === 'Mobs' || x.type === 'number' || typeof x.answer !== 'string' || Array.isArray(x.choices)) return;
   if (/^(wahr|mythos)$/i.test(x.answer) || !shapeOk(x.answer)) return;
   put(x.category, x.answer, (en[x.id] && en[x.id].answer) || toEn[x.answer], (tr[x.id] && tr[x.id].answer) || toTr[x.answer]);
+});
+// Items: alle Zutaten/Gegenstaende und die Nicht-Mob-Antworten der Kategorie Mobs (Drops, Futter), damit jede Antwort in der Liste steht
+const craftTr = (J('assets/mc/craft-items.tr.json').names) || {};
+J('assets/mc/craft-items.json').forEach((i) => put('Items', i.de, i.en, craftTr[i.key]));
+qs.forEach((x) => {
+  if (x.category !== 'Mobs' || x.type === 'number' || Array.isArray(x.choices) || mobs.has(x.answer) || !shapeOk(x.answer)) return;
+  put('Items', x.answer, (en[x.id] && en[x.id].answer) || toEn[x.answer], (tr[x.id] && tr[x.id].answer) || toTr[x.answer]);
 });
 Object.keys(out.categories).forEach((k) => {
   const c = out.categories[k]; delete c._seen;

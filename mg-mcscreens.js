@@ -382,7 +382,7 @@
 
   /* ════════ Language ════════ */
   var lg = mk('lng', { title: 'Language', cls: 'f1', parent: 'title', role: 'listbox', foot: rows([[btn('lg-done', 'Done', 'w308')]]),
-    show: function (c) { c.inner.innerHTML = ''; [['English', 'English (US)', true], ['Deutsch', 'Coming soon', false], ['T\u00fcrk\u00e7e', 'Coming soon', false]].forEach(function (l) {
+    show: function (c) { c.inner.innerHTML = ''; [['English', 'English (US)', true]].concat([['Deutsch', 'German'], ['T\u00fcrk\u00e7e', 'Turkish'], ['Fran\u00e7ais', 'French'], ['Espa\u00f1ol', 'Spanish'], ['Italiano', 'Italian'], ['\u0420\u0443\u0441\u0441\u043a\u0438\u0439', 'Russian'], ['Svenska', 'Swedish'], ['Nederlands', 'Dutch'], ['\u4e2d\u6587', 'Chinese']].map(function (l) { return [l[0], l[1] + ' \u2013 Coming soon', false]; })).forEach(function (l) {
       var r = el('div', 'mc-row' + (l[2] ? ' sel' : ''), '<div class="tx" style="padding-right:0"><div class="nm"' + (l[2] ? '' : ' style="color:#808080"') + '>' + esc(l[0]) + '</div><div class="d">' + esc(l[1]) + '</div></div>'); r.style.minHeight = 'calc(24 * var(--u))'; r.setAttribute('role', 'option'); r.setAttribute('aria-selected', l[2] ? 'true' : 'false'); if (!l[2]) r.setAttribute('aria-disabled', 'true'); c.inner.appendChild(r); }); } });
   lg.q('#lg-done').onclick = function () { MCUI.back(); };
 

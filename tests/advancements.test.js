@@ -100,3 +100,15 @@ test('Server: alte Abzeichen, Vitrine und dadurch freigeschaltete Kosmetik werde
     assert.strictEqual(r.me.banner, 'taiga');   // ohne Abzeichen waehlbare Auswahl bleibt
   } finally { S.stop(); }
 });
+
+test('Titelbildschirm: erster Klick und geheimes Advancement (bis dahin verborgen)', () => {
+  const { B } = load();
+  const secret = () => B.album().find((a) => a.id === 'meadow_watcher');
+  assert.strictEqual(secret().name, '???');
+  assert.deepStrictEqual(ids(B.record('meadow', { hero: false })), ['meadow_alive']);
+  assert.deepStrictEqual(ids(B.record('meadow', { hero: false })), []);
+  assert.strictEqual(secret().unlocked, false);
+  assert.deepStrictEqual(ids(B.record('meadow', { hero: true })), ['meadow_watcher']);
+  assert.notStrictEqual(secret().name, '???');
+  assert.ok(B.list.length <= 40);   // Obergrenze des Servers (BADGE_MAX)
+});

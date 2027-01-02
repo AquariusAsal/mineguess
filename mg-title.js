@@ -26,10 +26,17 @@
     'Questions and facts are based on content from the Minecraft Wiki (de.minecraft.wiki), licence CC BY-NC-SA 3.0, paraphrased.',
     '\u00a9 2026\u20132027 Cuma Asal (Aquarius Asal). All rights reserved.'
   ];
+  // Gelber Spruch: beim ersten Besuch (und ohne 3D-Wiese) immer der feste Satz, danach wechselnd mit Hinweisen auf die anklickbare Wiese
+  var SPLASH = 'A fan made Minecraft Quiz';
+  function splash() {
+    try { if (localStorage.getItem('mg_meadow_ok') !== '1') return SPLASH; } catch (e) { return SPLASH; }
+    var tap = window.matchMedia && matchMedia('(pointer: coarse)').matches, a = [SPLASH, 'Pet the dog!', tap ? 'Tap the sun!' : 'Click the sun!', 'Shake the trees!', 'Who is watching you?'];
+    return a[Math.floor(Math.random() * a.length)];
+  }
   var ed = 'How well do you know Minecraft?'.split(' ').map(function (w, i) { return '<span class="g' + (i % 2 ? 2 : 1) + '">' + esc(w) + '</span>'; }).join(' ');
   var title = $('scr-title');
   title.innerHTML =
-    '<div class="mc-logo"><img src="assets/mcui/logo-mineguess.png" alt="MineGuess" width="1055" height="176"><div class="mc-edition" aria-hidden="true">' + ed + '</div><div class="mc-splash" aria-hidden="true">A fan made Minecraft Quiz</div></div>' +
+    '<div class="mc-logo"><img src="assets/mcui/logo-mineguess.png" alt="MineGuess" width="1055" height="176"><div class="mc-edition" aria-hidden="true">' + ed + '</div><div class="mc-splash" aria-hidden="true">' + splash() + '</div></div>' +
     '<div class="mc-menu" data-col role="group" aria-label="Main menu">' +
       '<button class="mc-btn" id="b-sp"><span>Singleplayer</span></button>' +
       '<button class="mc-btn" id="b-mp"><span>Multiplayer</span></button>' +
@@ -52,8 +59,9 @@
   }
   function layout() {
     var cs = getComputedStyle(ui), s = parseFloat(cs.getPropertyValue('--gs')) || 2, H = parseFloat(cs.getPropertyValue('--H')) || 270;
-    var lg = $('mc-legal'), lh = lg ? Math.ceil(lg.getBoundingClientRect().height / s) : 40;
+    var lg = $('mc-legal'); if (lg) lg.classList.remove('tight'); var lh = lg ? Math.ceil(lg.getBoundingClientRect().height / s) : 40;
     var nar = ui.classList.contains('compact'), bh = parseFloat(cs.getPropertyValue('--bh')) || 20, menuH = 5 * (bh + 4) + (nar ? bh + 4 : 0), mtop = Math.max(nar ? 92 : 86, Math.min(H / 4 + 48, H - lh - menuH - 6));
+    if (lg && nar && mtop + menuH > H - lh) { lg.classList.add('tight'); lh = Math.ceil(lg.getBoundingClientRect().height / s); mtop = Math.max(92, Math.min(H / 4 + 48, H - lh - menuH - 6)); }   // kleines Handy: Rechtstext kleiner, damit er keinen Knopf verdeckt
     title.style.setProperty('--mtop', mtop); title.style.setProperty('--legal', lh);
   }
   MCUI.onScale(function () { requestAnimationFrame(layout); });
@@ -136,7 +144,7 @@
   MCUI.onScale(function () { if (MCUI.cur() === 'sp') { var k = selIdx; render(); if (k >= 0) select(k); } });
   MCUI.wire(ui);
   skin(); layout();
-  window.MCTitle = { ready: true };
+  window.MCTitle = { ready: true, plainSplash: function () { var s = title.querySelector('.mc-splash'); if (s) s.textContent = SPLASH; } };
   MCUI.show('title', true);
   setTimeout(layout, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); });
 })();

@@ -1106,9 +1106,9 @@
     "question": "Wie hoch ist die maximale Build Height in Minecraft (Y-Level)?",
     "answer": 320,
     "unit": "Y-Level",
-    "tolerance": 0,
+    "tolerance": 1,
     "category": "Weltgenerierung",
-    "funFact": "Build Height: Y=320. Wolken befinden sich bei Y=192. Vor 1.18 war die maximale Höhe Y=255.",
+    "funFact": "Bauen geht bis Y=319, die Grenze liegt bei Y=320. Wolken befinden sich bei Y=192. Vor 1.18 war die maximale Höhe Y=255.",
     "rating": 3850,
     "tier": 4
   },
@@ -4362,11 +4362,11 @@
     "id": 462,
     "type": "number",
     "category": "Gameplay",
-    "question": "Ab welchem Hunger-Level kann man nicht mehr sprinten?",
+    "question": "Ab wie vielen Hungerpunkten (oder weniger) kann man nicht mehr sprinten?",
     "answer": 6,
     "unit": "Nahrungspunkte",
     "tolerance": 0,
-    "funFact": "Unter 6 Nahrungspunkten kann man nicht mehr sprinten.",
+    "funFact": "Mit 6 oder weniger Hungerpunkten kann man nicht mehr sprinten.",
     "rating": 3000,
     "tier": 3
   },
@@ -5327,11 +5327,11 @@
     "id": 578,
     "type": "number",
     "category": "Dimensionen",
-    "question": "Wie hoch ist der Nether (in Blöcken)?",
+    "question": "Bis zu welcher Höhe (in Blöcken) kann man im Nether insgesamt bauen, den Platz über der Grundgesteindecke mitgezählt?",
     "answer": 256,
-    "unit": "Bloecke",
+    "unit": "Blöcke",
     "tolerance": 0,
-    "funFact": "Der Nether ist 256 Blöcke hoch (Y=0 bis Y=255).",
+    "funFact": "Bauen geht im Nether von Y=0 bis Y=255. Die Decke aus Grundgestein liegt schon bei Y=127.",
     "rating": 3800,
     "tier": 4
   },
@@ -6162,11 +6162,11 @@
     "id": 671,
     "type": "number",
     "question": "Wie viele Wasserblöcke kann ein Schwamm maximal aufsaugen?",
-    "answer": 65,
+    "answer": 64,
     "unit": "Blöcke",
-    "tolerance": 0,
+    "tolerance": 1,
     "category": "Blöcke",
-    "funFact": "Er saugt Wasser in einer bestimmten Entfernung auf und lässt sich im Ofen trocknen.",
+    "funFact": "Ein Schwamm saugt höchstens 64 Wasserblöcke auf und lässt sich im Ofen trocknen.",
     "rating": 3400,
     "tier": 4
   },
@@ -10080,13 +10080,13 @@
     "id": 946,
     "type": "number",
     "question": "Wie viele Blöcke hoch ist der Mob „Biene“?",
-    "answer": 0.6,
+    "answer": 0.5,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
     "toleranceMin": 0.1,
     "category": "Mobs",
-    "funFact": "„Biene“ ist 0,6 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
+    "funFact": "„Biene“ ist 0,5 Blöcke hoch. Der Spieler misst 1,8 Blöcke.",
     "gen": "mob_height",
     "rating": 2350,
     "tier": 3
@@ -10485,13 +10485,13 @@
     "id": 973,
     "type": "number",
     "question": "Wie viele Blöcke breit ist der Mob „Biene“?",
-    "answer": 0.7,
+    "answer": 0.55,
     "unit": "Blöcke",
     "tolerance": 0,
     "tolerancePct": 10,
-    "toleranceMin": 0.1,
+    "toleranceMin": 0.15,
     "category": "Mobs",
-    "funFact": "„Biene“ ist 0,7 Blöcke breit. Der Spieler misst 0,6 Blöcke.",
+    "funFact": "„Biene“ ist 0,55 Blöcke breit. Der Spieler misst 0,6 Blöcke.",
     "gen": "mob_width",
     "rating": 2300,
     "tier": 3
@@ -18542,11 +18542,11 @@
     "id": 1437,
     "type": "number",
     "question": "Wie viele Verzauberungen gibt es?",
-    "answer": 42,
+    "answer": 43,
     "unit": "Verzauberungen",
     "tolerance": 1,
     "category": "Verzauberungen",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 42. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 43. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 3650,
     "tier": 4
@@ -18572,7 +18572,7 @@
     "unit": "Verzauberungen",
     "tolerance": 1,
     "category": "Verzauberungen",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 9. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 9. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 2150,
     "tier": 2
@@ -18581,11 +18581,11 @@
     "id": 1440,
     "type": "number",
     "question": "Wie viele Statuseffekte gibt es?",
-    "answer": 39,
+    "answer": 40,
     "unit": "Effekte",
     "tolerance": 1,
     "category": "Tränke",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 39. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 40. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 3400,
     "tier": 4
@@ -18594,11 +18594,11 @@
     "id": 1441,
     "type": "number",
     "question": "Wie viele Statuseffekte sind schädlich?",
-    "answer": 20,
+    "answer": 16,
     "unit": "Effekte",
     "tolerance": 1,
     "category": "Tränke",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 20. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 16. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 2250,
     "tier": 3
@@ -18607,11 +18607,11 @@
     "id": 1442,
     "type": "number",
     "question": "Wie viele Biome gibt es?",
-    "answer": 65,
+    "answer": 67,
     "unit": "Biome",
-    "tolerance": 1,
+    "tolerance": 2,
     "category": "Biome",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 65. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 67. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 3450,
     "tier": 4
@@ -18646,11 +18646,11 @@
     "id": 1445,
     "type": "number",
     "question": "Wie viele verschiedene Nahrungsmittel gibt es?",
-    "answer": 40,
+    "answer": 44,
     "unit": "Items",
-    "tolerance": 1,
+    "tolerance": 4,
     "category": "Essen & Nahrung",
-    "funFact": "Nach den Spieldaten von Java Edition 1.21.4 sind es 40. Neue Versionen können die Zahl ändern.",
+    "funFact": "Nach den Spieldaten von Java Edition 26.3 sind es 44. Neue Versionen können die Zahl ändern.",
     "gen": "count",
     "rating": 3350,
     "tier": 4
@@ -19276,7 +19276,7 @@
   {
     "id": 1484,
     "type": "entity",
-    "question": "Welche Blöcke generieren in antiken Stätten (neben vielen anderen) und erzeugen Töne (Hinweis: Musik)?",
+    "question": "Welche Blöcke generieren in antiken Städten (neben vielen anderen) und erzeugen Töne (Hinweis: Musik)?",
     "answer": "Notenblöcke",
     "acceptedAnswers": [
       "Notenblöcke",
@@ -19388,7 +19388,7 @@
     "question": "In welcher Höhe (Y) liegt die Netherdecke aus Grundgestein?",
     "answer": 128,
     "unit": "Y-Ebene",
-    "tolerance": 0,
+    "tolerance": 1,
     "category": "Weltgenerierung",
     "funFact": "",
     "source": "Nether",
@@ -19735,12 +19735,12 @@
   {
     "id": 1515,
     "type": "number",
-    "question": "Bis zu welcher Stufe geht der Effekt Drohender Überfall?",
-    "answer": 6,
+    "question": "Bis zu welcher Stufe geht der Effekt „Drohendes Unheil“?",
+    "answer": 5,
     "unit": "Stufe",
     "tolerance": 0,
     "category": "Dorfbewohner",
-    "funFact": "",
+    "funFact": "Unheilvolle Flaschen geben „Drohendes Unheil“ der Stufen 1 bis 5.",
     "source": "Überfall",
     "gen": "wiki",
     "rating": 2950,
@@ -19768,11 +19768,11 @@
     "id": 1517,
     "type": "number",
     "question": "Wie viele Handelsangebote hat ein fahrender Händler?",
-    "answer": 6,
+    "answer": 9,
     "unit": "Angebote",
     "tolerance": 0,
     "category": "Dorfbewohner",
-    "funFact": "",
+    "funFact": "Zwei Ankäufe, fünf gewöhnliche und zwei besondere Angebote: zusammen 9. Vor der Überarbeitung waren es 6.",
     "source": "Fahrender_Händler",
     "gen": "wiki",
     "rating": 2600,
@@ -20024,7 +20024,7 @@
   {
     "id": 1534,
     "type": "entity",
-    "question": "Welche Blöcke generieren natürlich in Dschungeltempeln und antiken Stätten (Kolben-Art)?",
+    "question": "Welche Blöcke generieren natürlich in Dschungeltempeln und antiken Städten (Kolben-Art)?",
     "answer": "Klebrige Kolben",
     "acceptedAnswers": [
       "Klebrige Kolben",
@@ -40509,7 +40509,7 @@
     "id": 3011,
     "type": "entity",
     "fmt": "tf",
-    "question": "Gleiche Seeds erzeugen in Java und Bedrock unterschiedliche Welten.",
+    "question": "Derselbe Seed setzt Dörfer und andere Bauwerke in Java und Bedrock an unterschiedliche Stellen.",
     "answer": "Wahr",
     "acceptedAnswers": [
       "Wahr"
@@ -40519,7 +40519,7 @@
       "Mythos"
     ],
     "category": "Spielmechanik",
-    "funFact": "Stimmt: Die Weltgeneratoren unterscheiden sich.",
+    "funFact": "Stimmt: Die Landschaft ist seit 1.18 fast gleich, die Bauwerke stehen aber woanders.",
     "source": "Startwert",
     "gen": "tf_spielmechanik",
     "rating": 3000,
@@ -41130,16 +41130,16 @@
     "type": "entity",
     "fmt": "tf",
     "question": "Im Nether lässt sich Weizen anbauen.",
-    "answer": "Mythos",
+    "answer": "Wahr",
     "acceptedAnswers": [
-      "Mythos"
+      "Wahr"
     ],
     "choices": [
       "Wahr",
       "Mythos"
     ],
     "category": "Dimensionen",
-    "funFact": "Mythos: Im Nether wächst Netherwarze auf Seelensand.",
+    "funFact": "Stimmt: Weizen wächst auch dort, nur langsamer, weil das Ackerland ohne Wasser trocken bleibt.",
     "source": "Nether",
     "gen": "tf_dimensionen",
     "rating": 1300,
@@ -58692,12 +58692,12 @@
   },
   {
     "type": "number",
-    "question": "Welche Lichtstärke (0 bis 15) strahlt der Block „Meeresgurke“ aus?",
+    "question": "Welche Lichtstärke (0 bis 15) strahlt eine einzelne „Meeresgurke“ unter Wasser aus?",
     "answer": 6,
     "unit": "",
     "tolerance": 0,
     "category": "Blöcke",
-    "funFact": "„Meeresgurke“ leuchtet mit Lichtstärke 6.",
+    "funFact": "Eine einzelne „Meeresgurke“ leuchtet unter Wasser mit Lichtstärke 6, vier auf einem Block mit 15.",
     "source": "Licht (minecraft-data 1.21.4)",
     "rating": 2300,
     "tier": 3,
@@ -64299,7 +64299,7 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Block leuchtet heller: „Aquisator“ oder „Meeresgurke“?",
+    "question": "Welcher Block leuchtet heller: „Aquisator“ oder eine einzelne „Meeresgurke“?",
     "answer": "Aquisator",
     "acceptedAnswers": [
       "Aquisator",
@@ -64416,7 +64416,7 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Block leuchtet heller: „Lagerfeuer“ oder „Meeresgurke“?",
+    "question": "Welcher Block leuchtet heller: „Lagerfeuer“ oder eine einzelne „Meeresgurke“?",
     "answer": "Lagerfeuer",
     "acceptedAnswers": [
       "Lagerfeuer",
@@ -71227,16 +71227,16 @@
   },
   {
     "type": "entity",
-    "question": "Gilt der Statuseffekt „Drohende Prüfung“ im Spiel als positiv oder negativ?",
-    "answer": "Negativ",
+    "question": "Wie stuft das Spiel den Statuseffekt „Drohende Prüfung“ ein: neutral oder negativ?",
+    "answer": "Neutral",
     "acceptedAnswers": [
-      "Negativ"
+      "Neutral"
     ],
     "category": "Tränke",
-    "funFact": "„Drohende Prüfung“ ist ein negativer Effekt.",
+    "funFact": "„Drohende Prüfung“ gilt im Spiel als neutraler Effekt, also weder als positiv noch als negativ.",
     "choices": [
-      "Positiv",
-      "Negativ"
+      "Negativ",
+      "Neutral"
     ],
     "source": "Effekte (minecraft-data 1.21.4)",
     "rating": 1800,
@@ -71246,15 +71246,15 @@
   },
   {
     "type": "entity",
-    "question": "Gilt der Statuseffekt „Drohender Überfall“ im Spiel als positiv oder negativ?",
-    "answer": "Negativ",
+    "question": "Wie stuft das Spiel den Statuseffekt „Drohender Überfall“ ein: neutral oder negativ?",
+    "answer": "Neutral",
     "acceptedAnswers": [
-      "Negativ"
+      "Neutral"
     ],
     "category": "Tränke",
-    "funFact": "„Drohender Überfall“ ist ein negativer Effekt.",
+    "funFact": "„Drohender Überfall“ gilt im Spiel als neutraler Effekt, also weder als positiv noch als negativ.",
     "choices": [
-      "Positiv",
+      "Neutral",
       "Negativ"
     ],
     "source": "Effekte (minecraft-data 1.21.4)",
@@ -71664,15 +71664,15 @@
   },
   {
     "type": "entity",
-    "question": "Gilt der Statuseffekt „Leuchten“ im Spiel als positiv oder negativ?",
-    "answer": "Negativ",
+    "question": "Wie stuft das Spiel den Statuseffekt „Leuchten“ ein: neutral oder negativ?",
+    "answer": "Neutral",
     "acceptedAnswers": [
-      "Negativ"
+      "Neutral"
     ],
     "category": "Tränke",
-    "funFact": "„Leuchten“ ist ein negativer Effekt.",
+    "funFact": "„Leuchten“ gilt im Spiel als neutraler Effekt, also weder als positiv noch als negativ.",
     "choices": [
-      "Positiv",
+      "Neutral",
       "Negativ"
     ],
     "source": "Effekte (minecraft-data 1.21.4)",
@@ -71683,16 +71683,16 @@
   },
   {
     "type": "entity",
-    "question": "Gilt der Statuseffekt „Drohendes Unheil“ im Spiel als positiv oder negativ?",
-    "answer": "Negativ",
+    "question": "Wie stuft das Spiel den Statuseffekt „Drohendes Unheil“ ein: neutral oder negativ?",
+    "answer": "Neutral",
     "acceptedAnswers": [
-      "Negativ"
+      "Neutral"
     ],
     "category": "Tränke",
-    "funFact": "„Drohendes Unheil“ ist ein negativer Effekt.",
+    "funFact": "„Drohendes Unheil“ gilt im Spiel als neutraler Effekt, also weder als positiv noch als negativ.",
     "choices": [
-      "Positiv",
-      "Negativ"
+      "Negativ",
+      "Neutral"
     ],
     "source": "Effekte (minecraft-data 1.21.4)",
     "rating": 1500,
@@ -87998,12 +87998,12 @@
   },
   {
     "type": "number",
-    "question": "Wie viele „Kupferbarren“ entstehen bei einem einzigen Crafting-Rezept?",
+    "question": "Wie viele „Kupferbarren“ entstehen an der Werkbank aus einem einzigen „Kupferblock“?",
     "answer": 9,
     "unit": "Stück",
     "tolerance": 0,
     "category": "Crafting",
-    "funFact": "Ein Rezept liefert 9 Stück „Kupferbarren“.",
+    "funFact": "Aus einem „Kupferblock“ werden 9 „Kupferbarren“.",
     "source": "Rezepte (minecraft-data 1.21.4)",
     "rating": 2000,
     "tier": 2,
@@ -91369,7 +91369,7 @@
   },
   {
     "type": "entity",
-    "question": "Welcher Block leuchtet heller: „Leuchtstein“ oder „Meeresgurke“?",
+    "question": "Welcher Block leuchtet heller: „Leuchtstein“ oder eine einzelne „Meeresgurke“?",
     "answer": "Leuchtstein",
     "acceptedAnswers": [
       "Leuchtstein",
@@ -101831,13 +101831,13 @@
   },
   {
     "type": "entity",
-    "question": "Welche Zutat braucht man, um aus einem Seltsamen Trank „Trank der Schwäche“ zu brauen?",
+    "question": "Welche Zutat braucht man, um direkt aus einer Wasserflasche „Trank der Schwäche“ zu brauen?",
     "answer": "Fermentiertes Spinnenauge",
     "acceptedAnswers": [
       "Fermentiertes Spinnenauge"
     ],
     "category": "Tränke",
-    "funFact": "„Trank der Schwäche“ entsteht aus dem Seltsamen Trank und Fermentiertes Spinnenauge.",
+    "funFact": "„Trank der Schwäche“ ist der einzige Wirkungstrank, der ohne Netherwarze gebraut wird.",
     "rating": 2500,
     "tier": 3,
     "gen": "w2_brew",
@@ -102210,7 +102210,7 @@
       "Schnüffler-Ei"
     ],
     "category": "Mobs",
-    "funFact": "„Schnüffler“ lässt „Schnüffler-Ei“ fallen.",
+    "funFact": "Ein „Schnüffler-Ei“ entsteht, wenn sich zwei „Schnüffler“ paaren.",
     "rating": 1900,
     "tier": 2,
     "gen": "w2_mob_drop",
@@ -102222,10 +102222,11 @@
     "question": "Welches Item lässt der Mob „Schildkröte“ als typischen Drop fallen oder liefert er?",
     "answer": "Hornschild",
     "acceptedAnswers": [
-      "Hornschild"
+      "Hornschild",
+      "Turtle Scute"
     ],
     "category": "Mobs",
-    "funFact": "„Schildkröte“ lässt „Hornschild“ fallen.",
+    "funFact": "Wird eine junge „Schildkröte“ erwachsen, hinterlässt sie ein „Hornschild“.",
     "rating": 1800,
     "tier": 2,
     "gen": "w2_mob_drop",
@@ -105961,12 +105962,12 @@
   },
   {
     "type": "number",
-    "question": "Wie viele Blöcke hoch ist der Nether?",
+    "question": "Wie viele Blöcke hoch ist der Nether vom Boden bis zur Decke aus Grundgestein?",
     "answer": 128,
     "unit": "Blöcke",
     "tolerance": 0,
     "category": "Weltgenerierung",
-    "funFact": "Der Nether ist 128 Blöcke hoch.",
+    "funFact": "Boden und Decke mitgezählt sind es 128 Blöcke (Y=0 bis Y=127).",
     "rating": 1800,
     "tier": 2,
     "gen": "w3_weltgene",

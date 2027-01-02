@@ -18,6 +18,7 @@
     var c = { right: { l: r + 14, r: W - 14, t: H * 0.34, b: H - 18 }, left: { l: 14, r: l - 14, t: H * 0.34, b: H - 18 }, bottom: { l: Math.max(10, W * 0.14), r: Math.min(W - 10, W * 0.86), t: b + 10, b: H - 12 } }, best = '', bs = 0;
     Object.keys(c).forEach(function (k) { var q = c[k], s = Math.min((q.r - q.l) / asp, q.b - q.t) * (k === kind ? 1.35 : 1) * (k === 'left' ? 0.9 : 1); if (s > bs) { bs = s; best = k; } });
     if (bs < 64) { best = ''; c[''] = { l: W * 0.1, r: W * 0.9, t: H * 0.68, b: H - 12 }; }   // kein Platz: hinter der Oberflaeche unten
+    root.classList.toggle('mcg-noroom', !best);
     kind = best; var q = c[best], h = (q.r - q.l) / asp; if (q.b - q.t > h) q = { l: q.l, r: q.r, t: q.b - h, b: q.b };   // unten im Feld stehen, nicht schweben
     sc.setFree(q);
   }

@@ -1,5 +1,5 @@
 /* MineGuess Oberflaechen-Uebersetzung DE/EN/TR.
-   - Sprache: localStorage mg_lang ('de'|'en'|'tr'), Standard nach Browsersprache; setzt <html lang>.
+   - Sprache: localStorage mg_lang ('de'|'en'|'tr'), Standard immer Englisch (egal welche Browsersprache); setzt <html lang>.
    - Deutsch ist die Quellsprache: Texte (Text-Knoten und aria-label/title/placeholder/alt) werden live ersetzt, auch wenn Module sie spaeter einfuegen.
    - Woerterbuch i18n-<sprache>.json (i18n-en.json, i18n-tr.json): { "Deutscher Text": "Uebersetzung" }. Zahlen werden als {n} normalisiert ("Frage {n}"),
      freie Teile als {} (Wert: {1}, {2}), z. B. "{} hat gewonnen": "{1} won". Unbekannte Texte bleiben Deutsch.
@@ -7,9 +7,9 @@
 (function (global) {
   'use strict';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-  var LANGS = ['de', 'en', 'tr'], saved = ls('mg_lang'), nav = (navigator.language || ''), lang = LANGS.indexOf(saved) >= 0 ? saved : (/^en/i.test(nav) ? 'en' : /^tr/i.test(nav) ? 'tr' : 'de');
+  var LANGS = ['de', 'en', 'tr'], saved = ls('mg_lang'), lang = LANGS.indexOf(saved) >= 0 ? saved : 'en';
   document.documentElement.setAttribute('lang', lang);
-  var api = { lang: lang, langs: LANGS, set: function (l) { ls('mg_lang', LANGS.indexOf(l) >= 0 ? l : 'de'); var go = function () { location.reload(); }; if (global.MGAudio && MGAudio.playThen) MGAudio.playThen('lang', 700).then(go); else go(); }, t: function (s) { return s; } };
+  var api = { lang: lang, langs: LANGS, set: function (l) { ls('mg_lang', LANGS.indexOf(l) >= 0 ? l : 'en'); var go = function () { location.reload(); }; if (global.MGAudio && MGAudio.playThen) MGAudio.playThen('lang', 700).then(go); else go(); }, t: function (s) { return s; } };
   global.MGI18n = api;
   var debug = ls('mg_i18n_debug') === '1', miss = global.__i18nMiss = {};
 

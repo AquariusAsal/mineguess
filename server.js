@@ -946,6 +946,7 @@ function buildCraftingOptions(q) {
   return shuffle([q.answer, ...pool]);
 }
 
+const NO_NAME = new Set(['Ja', 'Nein', 'Positiv', 'Negativ', 'Neutral', 'Wahr', 'Mythos']);
 function buildOptions(q) {
   if (q.type === 'crafting') return buildCraftingOptions(q);
   // Zwei-Optionen-Fragen: genau diese zwei Antworten, pro Runde zufaellig gemischt, nie Zusatzoptionen
@@ -955,7 +956,7 @@ function buildOptions(q) {
   own.add(MGAnswer.normText(q.answer));
   const sameCat = [], other = [];
   for (const o of allQuestions) {
-    if (o === q || o.type !== 'entity') continue;
+    if (o === q || o.type !== 'entity' || o.fmt === 'tf' || NO_NAME.has(o.answer)) continue;   // "Mythos" oder "Ja" sind keine Gegenstaende
     const n = MGAnswer.normText(o.answer);
     if (!n || own.has(n)) continue;
     (o.category === q.category ? sameCat : other).push(o.answer);
@@ -978,7 +979,7 @@ try {
   log('info', 'questions_tr_loaded', { withTr: nTr });
 } catch (e) { log('warn', 'questions_tr_missing', {}); }
 // Namensliste je Kategorie fuer die Autovervollstaendigung (Freitext-Antworten). Volle Liste der Kategorie,
-// NICHT auf eine Frage gefiltert, enthaelt keine Loesung zu einer bestimmten Frage. Der Client nutzt sie nicht in Ranked/Hardcore/Challenge.
+// NICHT auf eine Frage gefiltert, enthaelt keine Loesung zu einer bestimmten Frage. Der Client laedt immer die Liste ueber alle Kategorien.
 let NAMES_CACHE = null;
 function namesIndex() {
   if (NAMES_CACHE) return NAMES_CACHE;

@@ -491,7 +491,7 @@ function startTimer() {
     rankedNote();
         } else {
           if (gameMode !== 'practice') saveTodayState(state);
-          showToast('Nächster Versuch…');
+          if (innerWidth > 700) showToast('Nächster Versuch…');   // am Handy verdeckte die Meldung Herzen und Uhr; die Zeile "Zeit abgelaufen" sagt dasselbe
           startTimer(); // restart for next attempt
         }
       }
@@ -572,7 +572,7 @@ function buildInput() {
     }
     addNumHelp(area, inp);
   } else {
-    // Freitext-Antwort: Autovervollstaendigung (mg-ac.js) nur in Modi ohne Hilfen (nicht Ranked/Hardcore/Challenge)
+    // Freitext-Antwort: Vorschlaege und "Do you mean" (mg-ac.js) in allen Modi; die Liste enthaelt immer alle Namen und verraet nichts
     const inp = document.createElement('input');
     inp.type         = 'text';
     inp.id           = 'answer-input';
@@ -583,8 +583,6 @@ function buildInput() {
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
     area.appendChild(inp);
     if (window.MGAc) MGAc.attach(inp, {
-      cat: () => (question && question.category) || '',
-      enabled: () => !(gameMode === 'competition' || gameMode === 'hardcore' || gameMode === 'challenge'),
       onPick: () => submitGuess()
     });
   }
@@ -601,13 +599,19 @@ function buildInput() {
 
 function srvDone() { return !!(gameMode === 'competition' && rankedSrv && rankedSrv.active && rankedSrv.final); }
 
-async function submitGuess() {
+async function submitGuess(asIs) {
   if (finished || _srvBusy) return;
 
   const inp = document.getElementById('answer-input') || { value: '' };
   const val = (_buildFb || _buildSubmit) ? 'Raster' : inp.value.trim();
   // Leere/ungueltige Eingabe: nur Hinweis, Timer laeuft unveraendert weiter (kein Zeitgewinn)
   if (!val) { showToast('Bitte eine Antwort eingeben!'); return; }
+
+  // Unbekannter Name, aber etwas Aehnliches in der Liste: erst fragen, kein Versuch verbraucht (asIs === true: trotzdem so absenden)
+  if (asIs !== true && window.MGAc && !_buildFb && !_buildSubmit && question.type !== 'number') {
+    const srv = rankedSrv && rankedSrv.active && gameMode === 'competition';
+    if ((srv || !getFeedback(question, val).correct) && MGAc.guard(inp, val, v => { if (finished) return; inp.value = v; submitGuess(true); })) return;
+  }
 
   let fb;
   if (rankedSrv && rankedSrv.active && gameMode === 'competition') {
@@ -623,7 +627,7 @@ async function submitGuess() {
   addGuessRow(val, question.type === 'number' ? MGQ.unit(question) : '', fb);
   markDot(attempts, fb.correct ? 'correct' : 'used');
   attempts++;
-  inp.value = '';
+  inp.value = ''; if (inp.dispatchEvent) inp.dispatchEvent(new Event('input'));   // schliesst eine offene Vorschlagsliste
 
   if (fb.correct) {
     let base = Math.max(0, POINTS_CORRECT + questionPoints);

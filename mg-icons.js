@@ -86,19 +86,16 @@
   var NAMES = null;
   var ready = fetch(BASE + 'icons.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { NAMES = j || {}; }).catch(function () { NAMES = {}; });
   /** Textur-Pfad (ohne .png) zu einem Anzeigenamen: icons.json, sonst lokale Namenssuche, sonst item/barrier */
-  // Im Spiel flache Sprites: Tueren (Item-Sprite statt Oberseite), Glasscheiben (Glastextur), Truhe (eigener Stellvertreter, nicht das Fass)
-  var FIX = { 'Eichenholztür': 'item/oak_door', 'Eichentür': 'item/oak_door', 'Eisentür': 'item/iron_door', 'Truhe': 'block/oak_planks' };
   function tr() { return !!(global.MGQ && MGQ.lang === 'tr'); }   // Tuerkisch: Wahr/Mythos-Tasten D (Dogru) / E (Efsane)
   function forLabel(name, enName) {
     if (global.MGQ && MGQ.en) name = MGQ.deName(name);
     var p = NAMES && NAMES[name];
-    if (FIX[name]) return FIX[name];
-    if (p) { p = String(p).replace(/.png$/, ''); var m = /^block[/](.+)_door_top$/.exec(p); if (m) return 'item/' + m[1] + '_door'; m = /^block[/](.+)_pane_top$/.exec(p); if (m) return 'block/' + m[1]; return p; }
+    if (p) return String(p).replace(/\.png$/, '');   // inv/<item>: aus den Minecraft-Modellen gerendert (tools/render-inventory-icons.py)
     return forName(name, enName) || 'item/barrier';
   }
   /** Item-Bild als HTML (gleiche 3D-/Flach-Regel wie ueberall: data-iso-label -> mg-iso.js); leer, wenn es keine Textur gibt */
   function imgFor(label, size) {
-    label = String(label == null ? '' : label).trim(); if (!label || /^[-d.,s]+$/.test(label)) return '';
+    label = String(label == null ? '' : label).trim(); if (!label || /^[-\d.,\s]+$/.test(label)) return '';
     var p = forLabel(label, ''); if (!p || p === 'item/barrier') return '';
     var e = label.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), z = size || 24;
     return '<img class="mc-icon" width="' + z + '" height="' + z + '" alt="" data-iso-label="' + e + '" src="' + BASE + p + '.png" style="vertical-align:middle;margin-right:4px" onerror="this.hidden=true">';

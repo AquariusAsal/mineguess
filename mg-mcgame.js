@@ -44,6 +44,7 @@
       '<button class="mc-btn w204" data-a="back"><span>Back to Game</span></button>' +
       (MP ? '' : '<div class="r"><button class="mc-btn w98" data-a="adv"><span>Advancements</span></button><button class="mc-btn w98" data-a="stats"><span>Statistics</span></button></div>') +
       '<div class="r"><button class="mc-btn w98" data-a="how"><span>How to Play</span></button><button class="mc-btn w98" data-a="rep"><span>Report\u2026</span></button></div>' +
+      (MP ? '' : '<button class="mc-btn w204" data-a="rounds"><span>Round Overview</span></button>') +
       '<button class="mc-btn w204" data-a="set"><span>Settings\u2026</span></button>' +
       '<button class="mc-btn w204" data-a="quit"><span>' + (MP ? 'Leave Room' : 'Quit to Title') + '</span></button></div>' + (MP ? '<p class="nt">The game keeps running while this menu is open.</p>' : '') + '</div>');
     MCUI.reg('title', { el: p, parent: null, onShow: function () { var b = p.querySelector('[data-a=back]'); if (b) b.focus({ preventScroll: true }); } });
@@ -56,12 +57,13 @@
       if (a === 'quit') { if (MP) { try { leaveRoom(); } catch (x) {} setTimeout(function () { home('#mp'); }, 120); } else home('#sp'); return; }
       if (a === 'adv') { closePause(); if (global.showBadges) showBadges(); return; }
       if (a === 'stats') { closePause(); if (global.showCatStats) showCatStats(); return; }
+      if (a === 'rounds') { closePause(); if (global.MGRounds) MGRounds.open(); return; }
       if (a === 'rep') { closePause(); if (global.MGReport) MGReport.open(); return; }
       if (a === 'how') MCUI.howTab = MP ? 'mp' : 'basics';
       MCUI.show(a, true);
     });
   }
-  function openPause() { if (!host) return; host.hidden = false; MCUI.apply(); MCUI.show('title', true); }
+  function openPause() { if (!host) return; host.hidden = false; var ro = host.querySelector('[data-a=rounds]'), rb = d.getElementById('rounds-btn'); if (ro) ro.disabled = !rb || rb.hidden; MCUI.apply(); MCUI.show('title', true); }
   function closePause() { if (host) host.hidden = true; if (pauseBtn) pauseBtn.focus({ preventScroll: true }); }
   global.MCGame.pause = openPause;
   d.addEventListener('keydown', function (e) {

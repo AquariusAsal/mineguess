@@ -31,7 +31,8 @@
       catalog = arr.map(function (it) {
         // Suchnamen je Spielsprache: DE = deutsch + englisch, TR = tuerkisch + englisch, EN = nur englisch
         var l = lang(), names = l === 'en' ? [it.en] : (l === 'tr' ? [it.tr, it.en] : [it.de, it.en].concat(it.aliases || []));
-        return { key: it.key, de: it.de || it.en || it.key, en: it.en || '', tr: it.tr || '', icon: String(it.icon || '').replace(/\.png$/, ''), f: names.map(fold).filter(Boolean), fd: fold(it.de) };
+        var fl = names.map(fold).filter(Boolean);
+        return { keys: global.MGFind ? names.filter(Boolean).map(MGFind.fold) : fl, key: it.key, de: it.de || it.en || it.key, en: it.en || '', tr: it.tr || '', icon: String(it.icon || '').replace(/\.png$/, ''), f: names.map(fold).filter(Boolean), fd: fold(it.de) };
       });
       catalog.forEach(function (it) { byKey[it.key] = it; });
       var w = waiters; waiters = []; w.forEach(function (f) { f(catalog); });
@@ -72,6 +73,8 @@
       if (best) out.push({ it: it, s: best - Math.min(20, it.fd.length / 4) });
     });
     out.sort(function (a, b) { return b.s - a.s; });
+    search.guess = false;
+    if (!out.length && global.MGFind) { var g = MGFind.rank(catalog, text, 24); search.guess = g.length > 0; return g.map(function (x) { return x.it; }); }   // Zweitname, andere Reihenfolge, Tippfehler
     return out.slice(0, 120).map(function (x) { return x.it; });
   }
 
@@ -247,7 +250,10 @@
       if (demo || !catalog) return first;
       return first.concat(catalog.filter(function (it) { return recent.indexOf(it.key) < 0; }).sort(function (a, b) { return dispName(a) < dispName(b) ? -1 : 1; }));
     }
-    function refresh() { openResults(qEl.value.trim() ? search(qEl.value) : allItems()); }
+    function refresh() {
+      var q = qEl.value.trim(), list = q ? search(q) : allItems(); openResults(list);
+      if (q && search.guess && list[0]) setStatus(((global.MGI18n && MGI18n.t) ? MGI18n.t('Do you mean') : 'Do you mean') + ' ' + dispName(list[0]) + '?'); else if (/^Do you mean/.test(statusEl.textContent)) setStatus('');
+    }
     function choose(key) {
       var had = !!qEl.value.trim(); setCursor(key); if (had) { qEl.value = ''; refresh(); }
       setStatus(nameOf(key) + ' ' + ((global.MGI18n && MGI18n.t) ? MGI18n.t('ausgewählt') : 'ausgewählt'));

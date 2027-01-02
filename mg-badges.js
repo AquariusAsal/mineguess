@@ -107,7 +107,10 @@
     { id: 'mp_closest_win', name: 'Am nächsten dran', desc: 'Eine Runde durch die kleinste Abweichung gewonnen', texture: 'item/compass_00', rarity: 'uncommon', check: function (s) { return s.mpClosestWins >= 1; } },
     { id: 'totem_used',     name: 'Unsterblich',      desc: 'Ein Totem im Multiplayer eingesetzt', texture: 'item/totem_of_undying',  rarity: 'common',    check: function (s) { return s.totems >= 1; } },
     { id: 'hardcore_hero', name: 'Hardcore-Held', desc: '10 richtig in Folge im Hardcore-Modus', texture: 'item/netherite_ingot', rarity: 'epic', check: function (s) { return s.hcBest >= 10; } },
-    { id: 'hl_streak_10', name: 'Höher-Tiefer-Profi', desc: '10er Serie bei Höher oder Tiefer', texture: 'item/spyglass', rarity: 'rare', check: function (s) { return s.hlBest >= 10; } }
+    { id: 'hl_streak_10', name: 'Höher-Tiefer-Profi', desc: '10er Serie bei Höher oder Tiefer', texture: 'item/spyglass', rarity: 'rare', check: function (s) { return s.hlBest >= 10; } },
+    // Wiese auf dem Titelbildschirm (secret: Name und Aufgabe bleiben bis zur Freischaltung verborgen)
+    { id: 'meadow_alive', name: 'Es lebt!', desc: 'Auf dem Titelbildschirm ein Tier, einen Baum oder eine Figur angeklickt', texture: 'item/bone', rarity: 'common', check: function (s) { return s.meadow >= 1; } },
+    { id: 'meadow_watcher', name: 'Wer war das?', desc: 'Auf dem Titelbildschirm den stillen Beobachter gestört', texture: 'item/ender_eye', rarity: 'rare', secret: true, check: function (s) { return s.watcher >= 1; } }
   ];
 
   function earned() {
@@ -118,7 +121,7 @@
 
   // ── Zaehler der Advancements (alle beginnen bei null) ──
   var ADV_NUM = ['answered', 'correct', 'streak', 'bestStreak', 'hardCorrect', 'rankUpStreak', 'bestRankUpStreak', 'perfectRuns', 'mpRoundWins',
-                 'mpGameWins', 'mpExactFirst', 'mpClosestWins', 'totems', 'blitzGames', 'blitzBest', 'hcBest', 'hlBest', 'rankedGames'];
+                 'mpGameWins', 'mpExactFirst', 'mpClosestWins', 'totems', 'blitzGames', 'blitzBest', 'hcBest', 'hlBest', 'rankedGames', 'meadow', 'watcher'];
   var RANK_STEPS = [1000, 2000, 3000, 4000];
   function advState() {
     var o = readJSON('mg_adv_stats', {}), r = {};
@@ -180,6 +183,7 @@
   //  mp_round    {won, exactFirst, closest}      Multiplayer-Rundenauswertung (fuer diesen Spieler)
   //  mp_game     {won}                           Multiplayer-Spiel beendet (Platz 1 bei >= 2 Spielern)
   //  totem       {}                              Totem eingesetzt
+  //  meadow      {hero}                          Tier, Baum oder Figur auf dem Titelbildschirm angeklickt
   function record(name, d) {
     d = d || {};
     bump(function (b) { count(b, name, d); });
@@ -193,6 +197,7 @@
     else if (name === 'blitz') { a.blitzGames++; a.blitzBest = Math.max(a.blitzBest, Number(d.score) || 0); }
     else if (name === 'hardcore') a.hcBest = Math.max(a.hcBest, Number(d.streak) || 0);
     else if (name === 'hl') a.hlBest = Math.max(a.hlBest, Number(d.streak) || 0);
+    else if (name === 'meadow') { a.meadow = 1; if (d.hero) a.watcher = 1; }
     else if (name === 'daily') { var t = dayStr(); if (a.days.indexOf(t) < 0) a.days = a.days.concat(t).slice(-60); }
     writeJSON('mg_adv_stats', a);
     return check();
@@ -270,7 +275,8 @@
     var have = earned(), dd = dates();
     return LIST.map(function (a) {
       var p = progress(a.id), got = have.has(a.id);
-      return { id: a.id, name: a.name, desc: a.desc, texture: a.texture, frame: a.frame, rarity: a.rarity, rarityLabel: RARITY_LABEL[a.rarity] || a.rarity,
+      var hid = a.secret && !got;
+      return { id: a.id, name: hid ? '???' : a.name, desc: hid ? 'Geheimes Advancement' : a.desc, texture: a.texture, frame: a.frame, rarity: a.rarity, rarityLabel: RARITY_LABEL[a.rarity] || a.rarity,
                rarityRank: RARITY_ORDER.indexOf(a.rarity), unlocked: got, date: got ? (dd[a.id] || null) : null,
                progress: got ? { value: p.target, target: p.target } : p, countable: p.target > 1 };
     });
